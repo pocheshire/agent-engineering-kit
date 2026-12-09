@@ -1,5 +1,6 @@
 """Backward-compatible runtime packaging and actual installed workflow entry."""
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -50,6 +51,11 @@ class WorkflowInstallation(unittest.TestCase):
                             headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
                             anchors = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
                             self.assertIn(fragment, anchors, link)
+                for filename, heading in (('ROUTES.md', 'Direct work and small change'),
+                                          ('WORKFLOW.md', 'Bugfix with red test')):
+                    text = (runtime / filename).read_text(encoding='utf-8')
+                    section = text.split('## ' + heading + '\n', 1)[1].split('\n## ', 1)[0]
+                    self.assertIn('CONTRACT.md#patch-handoff', re.findall(r'\]\(([^)]+)\)', section))
 
     def test_legacy_upgrade_adds_workflow_and_preserves_local_decisions(self):
         aek.install(self.project, source='../old')
@@ -129,6 +135,74 @@ class WorkflowInstallation(unittest.TestCase):
         small = routes.split('## Direct work and small change\n', 1)[1].split('\n## ', 1)[0]
         self.assertIn('no standalone specification', small)
         self.assertNotIn('work gate', small)
+
+    def test_installed_next_help_example(self):
+        # A missing, nonportable or incorrect example must fail on its actual
+        # generated records, not merely on the words printed by --help.
+        for strategy in ('vendored', 'linked', 'standalone'):
+            with self.subTest(strategy=strategy):
+                consumer = self.root / ('help-' + strategy)
+                consumer.mkdir()
+                if strategy == 'standalone':
+                    skills = consumer / 'skills'
+                    installed = subprocess.run(
+                        [sys.executable, '-B', str(CORE.parents[2] / 'scripts/install_skill.py'),
+                         '--skills-dir', str(skills)], capture_output=True, text=True)
+                    self.assertEqual(installed.returncode, 0, installed.stdout + installed.stderr)
+                    helper = skills / 'agent-engineering-kit/core/aek.py'
+                else:
+                    aek.install(consumer, source='../core-source', strategy=strategy)
+                    helper = (consumer / '.aek/runtime/aek.py' if strategy == 'vendored'
+                              else self.core_source / 'aek.py')
+                example_dir = consumer / 'example'
+                example_dir.mkdir()
+                command = [sys.executable, '-B', str(helper), 'work']
+                before = {p.relative_to(consumer): p.read_bytes()
+                          for p in consumer.rglob('*') if p.is_file()}
+                help_run = subprocess.run(command + ['next', '--help'], cwd=consumer,
+                                          capture_output=True, text=True)
+                self.assertEqual(help_run.returncode, 0, help_run.stderr)
+                self.assertEqual(before, {p.relative_to(consumer): p.read_bytes()
+                                         for p in consumer.rglob('*') if p.is_file()})
+                blocks = re.findall(r'^```python\n(.*?)^```$', help_run.stdout, re.M | re.S)
+                self.assertEqual(len(blocks), 1, 'Installed next help needs one executable Python example')
+                self.assertFalse((consumer / 'docs').exists())
+                example = subprocess.run(
+                    [sys.executable, '-B', '-c', blocks[0], str(helper), str(example_dir)],
+                    cwd=consumer, capture_output=True, text=True)
+                self.assertEqual(example.returncode, 0, example.stdout + example.stderr)
+                shown = json.loads(example.stdout)
+                task = json.loads((example_dir / 'task.json').read_text())
+                history = json.loads((example_dir / 'history.json').read_text())
+                self.assertEqual(task['budgets']['seconds'], 30)
+                self.assertGreater(task['budgets']['attempts'], 2)
+                self.assertEqual(len(history), 2)
+                self.assertEqual(len({a['id'] for a in history}), 2)
+                task_digest = hashlib.sha256(json.dumps(
+                    task, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                previous = None
+                for index, (attempt, seconds, tokens, calls) in enumerate(
+                        zip(history, (10, 7), (100, 70), (2, 1)), 1):
+                    self.assertEqual((attempt['task_id'], attempt['task_digest']),
+                                     (task['id'], task_digest))
+                    self.assertEqual((attempt['sequence'], attempt['previous_attempt_digest']),
+                                     (index, previous))
+                    self.assertEqual(attempt['usage'], {'seconds': seconds, 'tokens': tokens,
+                                                       'tool_calls': calls, 'cost': None})
+                    self.assertTrue(all(c['status'] == 'unknown' and c['executed'] == 0
+                                        and c['evidence'] == [] for c in attempt['checks']))
+                    self.assertIsNone(attempt['review'])
+                    previous = hashlib.sha256(json.dumps(
+                        attempt, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                repeated = subprocess.run(command + ['next', '--task', str(example_dir / 'task.json'),
+                                            '--history', str(example_dir / 'history.json')],
+                                           cwd=consumer, capture_output=True, text=True)
+                self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
+                actual = json.loads(repeated.stdout)
+                self.assertEqual(shown, actual)
+                self.assertEqual((actual['action'], actual['attempts']), ('continue', 2))
+                self.assertEqual(actual['usage'], {'seconds': 17, 'tokens': 170,
+                                                  'tool_calls': 3, 'cost': None})
 
     def test_cli_restore_executes_source_despite_stale_unchecked_bytecode(self):
         aek.install(self.project)

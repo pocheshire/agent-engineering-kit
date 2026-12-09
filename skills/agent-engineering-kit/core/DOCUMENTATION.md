@@ -69,17 +69,25 @@ that version. During work, retain decisions and record significant deviations
 with their reasons and effects. Preserve unresolved questions with an owner or
 next action when known; a follow-up link does not make a blocking decision resolved.
 
+For files currently presented for approval or used as approved specification/plan
+inputs, follow the [file identity rules](WORKFLOW.md#feature-approval-check).
+Their metadata describes the state at presentation. Record later decisions and
+progress in the existing conversation, task or handoff, without changing those
+bytes or requiring a new file. Intentional revisions use the existing approval
+procedure even when the file path stays the same.
+
 After implementation, compare affected documents with the actual diff and check
-results. Update descriptions, links and relevant metadata. Distinguish implemented
-behavior from verified behavior and remaining gaps; do not mark completion merely
-because the document was written. Check affected dependent documents for conflicting
+results. Update mutable descriptions, links and relevant metadata, preserving
+the approved inputs above. Distinguish implemented behavior from verified behavior
+and remaining gaps; do not mark completion merely because the document was written.
+Check affected dependent documents for conflicting
 contracts or instructions, within authorized access and edit scope.
 
 Use project version/status conventions for substantive documents. Revise material
-requirements and approvals under CONTRACT; routine corrections within accepted
-scope need no extra approval. Preserve useful decision history without logging
-every typo. Do not introduce mandatory Git tags, additional reviewers, age-based
-deletion or automatic publication as documentation rituals.
+requirements and approvals under CONTRACT; routine corrections to mutable
+documents within accepted scope need no extra approval. Preserve useful decision
+history without logging every typo. Do not introduce mandatory Git tags, additional
+reviewers, age-based deletion or automatic publication as documentation rituals.
 
 Before handoff, check that the intended reader can act, claims match their sources,
 terms and links are clear, acceptance is observable, and unresolved decisions and

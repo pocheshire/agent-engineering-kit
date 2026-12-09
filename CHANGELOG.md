@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.3 — 2026-12-09
+
+- Keep presented and approved specification/plan files unchanged. Record
+  decisions, progress and checks in the existing conversation, task or handoff;
+  clarify presentation-time status and the effect of any byte change on IDs.
+- Link both small-change and bugfix endings to the existing patch handoff.
+  Include brief examples of separate acceptance and release verdicts.
+- Explain that one `work next` history binds one unchanged JSON task object.
+  After an approved requirements change, preserve the original records and
+  continue manually with cumulative usage, original limits and open findings.
+- Make installed `work next --help` self-contained, including an executable
+  two-attempt example. Verify it in vendored, linked and standalone installs.
+  Record schemas, digest algorithms and runtime dependencies are unchanged.
+
 ## 0.5.2 — 2026-12-09
 
 - Use real examples when they clarify requirements, distinguish possible

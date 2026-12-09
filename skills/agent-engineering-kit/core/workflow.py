@@ -470,9 +470,105 @@ def main(argv=None):
         p.add_argument("kind", choices=KINDS)
         p = sub.add_parser("validate")
         p.add_argument("record")
-        p = sub.add_parser("next")
-        p.add_argument("--task", required=True)
-        p.add_argument("--history", required=True)
+        p = sub.add_parser(
+            "next", help="Assess attempts against one unchanged task contract",
+            description="Read a task and its chronological JSON array of attempts; print the next action.",
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+            epilog=r"""Preparing records
+  Start with `work template task`, fill in the actual contract, then run
+  `work validate task.json`. Put its returned digest in each attempt's
+  task_digest, with the task's id in task_id. Use `work template attempt`
+  for the record shape; the template's IDs and observations are synthetic.
+  The first attempt has sequence 1 and previous_attempt_digest null. Validate
+  each completed attempt. For the next attempt, increment sequence and copy
+  the preceding attempt's validate digest into previous_attempt_digest.
+  Keep all attempts, including failures, in chronological history array order.
+  These digests identify canonical JSON objects, not raw file bytes. JSON
+  whitespace and key order do not affect them; additional object fields do.
+
+Interpreting the result
+  Scopes are exact symbolic labels: src does not include src/a.py. Record
+  only grants verified against the actual host/project authority; this helper
+  neither checks filesystem containment nor grants permission.
+  Usage is per attempt, not a running total. The helper sums all attempts.
+  Use null for unknown usage, never zero. Unknown seconds stop assessment;
+  unknown tokens stop it under an explicit token cap. Unknown cost alone
+  does not stop work. Reaching an attempt/time/token cap returns stop even
+  if checks pass. Missing checks or required current independent review,
+  unresolved material findings and remaining work cannot establish complete.
+  Exit 0 means valid evaluation: read action (continue, stop or complete).
+  Invalid input exits 2. A record or digest never authenticates its evidence.
+
+Changing the task
+  One history supports one unchanged task JSON object. A code revision goes
+  in attempt.revision; checks and review must match that code revision.
+  After an approved change to the task contract, preserve the old task and
+  history unchanged. Do not rebind old attempts to the new task digest.
+  In the existing task record, handoff or chat, identify the changed requirement,
+  its decision and the old records, and continue checking manually. Carry all
+  usage and attempts from the start, original caps, open findings, remaining
+  checks and applicable approvals. Unknown usage stays unknown; a requirement
+  change grants no extra budget and does not override stop conditions.
+  Verify the revised requirements at the current code revision. Earlier complete,
+  check and review results do not prove the revised work complete. Never present
+  a reset helper history as the full history. No new document is required.
+
+Synthetic example
+  Save the Python block outside the example directory, then run:
+    python3 -B example.py /path/to/installed/aek.py /authorized/empty-directory
+  Use an existing empty directory where you have write authority. The block
+  writes synthetic JSON records there; --help itself writes nothing. Only the
+  standard library and the installed helper's CLI are used, without source reads.
+  No real checks or approvals are claimed. Expected: exit 0, action continue,
+  attempts 2, usage seconds 17, tokens 170, tool_calls 3, cost null.
+
+```python
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+helper = Path(sys.argv[1]).resolve(strict=True)
+directory = Path(sys.argv[2]).resolve(strict=True)
+if not directory.is_dir() or any(directory.iterdir()):
+    raise SystemExit("Use an authorized empty directory")
+command = [sys.executable, "-B", str(helper), "work"]
+
+def call(*args):
+    run = subprocess.run(command + list(args), check=True,
+                         capture_output=True, text=True)
+    return json.loads(run.stdout)
+
+def save(name, value):
+    path = directory / name
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    return str(path)
+
+task = call("template", "task")
+task["id"] = "synthetic-example-task"
+task["outcome"] = "Synthetic example only: demonstrate linked attempts"
+task["budgets"]["seconds"] = 30
+task_path = save("task.json", task)
+task_digest = call("validate", task_path)["digest"]
+history = []
+previous = None
+for sequence, seconds, tokens, calls in ((1, 10, 100, 2), (2, 7, 70, 1)):
+    attempt = call("template", "attempt")
+    attempt.update(id="synthetic-example-attempt-" + str(sequence),
+                   task_id=task["id"], task_digest=task_digest,
+                   sequence=sequence, previous_attempt_digest=previous,
+                   usage={"seconds": seconds, "tokens": tokens,
+                          "tool_calls": calls, "cost": None})
+    attempt_path = save("attempt-" + str(sequence) + ".json", attempt)
+    previous = call("validate", attempt_path)["digest"]
+    history.append(attempt)
+history_path = save("history.json", history)
+print(json.dumps(call("next", "--task", task_path, "--history", history_path),
+                 indent=2))
+```
+""")
+        p.add_argument("--task", required=True, help="JSON task whose contract is unchanged across this history")
+        p.add_argument("--history", required=True, help="JSON array of all ordered attempts bound to that task")
         p = sub.add_parser("stability")
         p.add_argument("--required", required=True)
         p.add_argument("--min-repeats", type=int, required=True)

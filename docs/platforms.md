@@ -57,7 +57,7 @@ skills. The portable manifest and Codex compatibility manifest point to the
 same skill directory. Once the release tag is available, install it in Codex CLI.
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.2
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.3
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
@@ -71,12 +71,12 @@ codex plugin marketplace upgrade agent-engineering-kit
 ```
 
 A source pinned to a tag stays on that tag when refreshed. To switch from an
-older tag to `v0.5.2` once it is available, replace the marketplace pin and
+older tag to `v0.5.3` once it is available, replace the marketplace pin and
 install AEK again:
 
 ```sh
 codex plugin marketplace remove agent-engineering-kit
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.2
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.3
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```

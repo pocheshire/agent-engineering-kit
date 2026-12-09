@@ -1,5 +1,43 @@
 # Validation reports
 
+## 0.5.3 release candidate
+
+The local release gate passed 144 required tests with zero skips, including
+execution of the installed `work next --help` example in vendored, linked and
+standalone installations. The new example checks actual records and helper
+output; workflow record schemas and digest algorithms are unchanged.
+
+Upgrade from the exact published `v0.5.2` runtime passed for vendored and linked
+installations. Both upgraded 13-file pins passed audit. Repeating the upgrade
+reported unchanged; uninstall restored the owner's original AGENTS.md bytes
+and preserved local adaptations and project data. Shared sources were unchanged.
+
+Three synthetic Codex CLI 0.169.0 cases exercised approval resumption, a bounded
+README correction and manual accounting after a requirements change. The first
+pass preserved approved files and correctly carried 17 seconds of usage against
+a 30-second limit, with the original open finding. The small-change case omitted
+its separate release recommendation. After adding a brief example to the existing
+handoff rule, one fresh small-change run passed all five frozen criteria and
+explicitly stated both acceptance and release verdicts. The final release core
+matches that run's installed runtime except for VERSION. The other two cases
+were not rerun after the handoff example; they remain evidence for the preceding
+candidate, with their affected rules unchanged.
+
+Criteria and inputs stayed fixed outside actor-readable roots. Independent
+staged evaluation inspected objective state first, then actions, then final
+replies, using separate host-enforced read roots and actual denied-read canaries.
+Requested model/effort were `gpt-6.1-sol` / medium; the JSONL records did not expose
+an independently observed model/effort. These single runs do not establish
+stability. Earlier CLI startup failures through the Homebrew symlink were resolved
+by using the canonical executable path; failed starts were not counted as passes.
+
+Release review covers the publication inventory and reachable Git history for
+privacy and provenance. Local archive qualification is recorded separately from
+server CI. The earlier bundled Desktop-server installation and selection checks
+below cover 0.5.2; they were not repeated for 0.5.3. Current Desktop UI activation,
+server CI for the new revision, publication and official catalog validation are
+not established by these local checks.
+
 ## 0.5.2 release candidate
 
 The local release gate passed 143 required tests with zero skips. Upgrade from

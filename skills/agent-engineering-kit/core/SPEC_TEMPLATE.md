@@ -6,9 +6,13 @@
 | --- | --- |
 | Template version | 1 |
 | Specification version and date | [Version and date] |
-| Status | [Draft, in review, or approved with approval reference] |
+| Status | [Draft or in review at presentation] |
 | Readers | [People who will use this document and their roles] |
 | Sources | [Requirements, design, code, decisions, or original specification] |
+
+While this version awaits a decision or serves as an approved input, keep its
+bytes unchanged. Record the owner's decision in the existing conversation or task
+under the [file identity rules](WORKFLOW.md#feature-approval-check).
 
 ## 1. Goal and scope
 

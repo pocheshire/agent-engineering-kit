@@ -91,6 +91,7 @@ payment behavior, persistence or navigation semantics needs deeper analysis.
 5. Review the diff and report the result and limits. For QA delivery, give one to
    three self-contained cases with observed results where available. Use the
    ticket method only when a ticket is actually requested or part of the task.
+   Finish with the [patch handoff](CONTRACT.md#patch-handoff).
 
 No automatic branch creation, commit, PR, tracker write or background QA agent is
 part of this route. Perform those actions only within existing task authority.

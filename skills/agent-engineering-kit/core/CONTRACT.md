@@ -128,11 +128,14 @@ within approved scope proceed. Preparation and approval never expand file, tool,
 product or publication authority.
 
 When resuming work, match remaining tasks to the approved feature, requirement
-and observable result. Task numbers and checkboxes can change without changing
-that approval. For a status update in an existing checklist, change only the
-verified item's checkbox. Preserve task IDs, descriptions and surrounding text.
-Report the checks in the handoff or designated evidence record. Include them in
-the checklist when the owner requests it or its existing format calls for them.
+and observable result. Task numbers and checkboxes in mutable working records
+can change without changing that approval. For a status update in such a
+checklist, change only the verified item's checkbox; preserve task IDs,
+descriptions and surrounding text. Files currently presented for approval or
+used as approved inputs follow the [file identity rules](WORKFLOW.md#feature-approval-check)
+instead. Report progress and checks in the existing conversation, task or handoff;
+no separate progress file is required. Include checks in a mutable checklist
+when the owner requests it or its existing format calls for them.
 
 If the current specification and the approved revision prescribe
 different results for the same work, show both results and ask which revision
@@ -247,5 +250,8 @@ to hold release and name the outstanding checks and the passing results needed.
 Use the project's release instructions and available evidence to distinguish
 required checks from optional follow-ups. If all applicable checks passed, say
 so. If the release requirements are unknown, identify what must be established
-before recommending release. Publication requires its own authority. A brief
-verdict in chat is sufficient for a small patch.
+before recommending release. Publication requires its own authority. Brief
+verdicts in chat are sufficient for a small patch. Make both explicit, for example,
+when supported by the evidence: "Acceptance: ready. Release: recommended; all
+applicable checks passed." When release is blocked, name the missing check:
+"Release: hold until [required check] passes."

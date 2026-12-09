@@ -115,6 +115,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual((code, result["status"]), (0, "ready_to_implement"))
         self.assertEqual((result["spec_id"], result["plan_id"]), (spec_id, plan_id))
 
+        original_plan = plan_path.read_bytes()
+        for edit in (b'\n- [x] Done\n', b'\nStatus: approved\n', b' '):
+            with self.subTest(plan_edit=edit):
+                plan_path.write_bytes(original_plan + edit)
+                code, result = self.gate("implement", spec_path, plan=plan_path,
+                                         approved_spec=spec_id, approved_plan=plan_id)
+                self.assertEqual((code, result["status"]), (1, "awaiting_plan_approval"))
+        plan_path.write_bytes(original_plan)
+
         plan_path.write_bytes(b"# v1\nImplement output, defer tests.\n")
         code, result = self.gate("implement", spec_path, plan=plan_path, approved_spec=spec_id, approved_plan=plan_id)
         self.assertEqual((code, result["status"]), (1, "awaiting_plan_approval"))
@@ -204,6 +213,11 @@ class WorkflowTests(unittest.TestCase):
         t = self.task()
         a = self.attempt(t)
         b = self.attempt(t, [a])
+        current = self.attempt(t, [a], passed=True)
+        current['revision'] = 'updated-code'
+        current['checks'][0]['revision'] = 'updated-code'
+        current['review']['revision'] = 'updated-code'
+        self.assertEqual(w.next_action(t, [a, current])['action'], 'complete')
         for history in ([b, a], [a, a], [b]):
             with self.assertRaises(w.Invalid):
                 w.next_action(t, history)
@@ -211,6 +225,10 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(w.Invalid):
             w.next_action(t, [a, b])
         t["outcome"] += " changed"
+        with self.assertRaises(w.Invalid):
+            w.next_action(t, [a])
+        t = self.task()
+        t['metadata'] = 'A new field also changes the task object'
         with self.assertRaises(w.Invalid):
             w.next_action(t, [a])
 
@@ -228,6 +246,18 @@ class WorkflowTests(unittest.TestCase):
         t = self.task()
         t["budgets"]["attempts"] = 1
         self.assertEqual(w.next_action(t, [self.attempt(t, passed=True)])["reasons"], ["budget_exhausted"])
+        for metric, action, reasons in (
+            ('seconds', 'stop', ['unknown_time_usage']),
+            ('tokens', 'complete', ['mandatory_checks_verified']),
+            ('cost', 'complete', ['mandatory_checks_verified']),
+        ):
+            with self.subTest(unknown=metric):
+                t = self.task()
+                a = self.attempt(t, passed=True)
+                a['usage'][metric] = None
+                result = w.next_action(t, [a])
+                self.assertEqual((result['action'], result['reasons']), (action, reasons))
+                self.assertIsNone(result['usage'][metric])
 
     def test_authority_native_goals_and_no_progress(self):
         t = self.task()
@@ -326,6 +356,25 @@ class WorkflowTests(unittest.TestCase):
         code, result = self.cli(["validate", "-"], json.dumps(self.task()))
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "valid")
+        task = self.task()
+        compact = json.dumps(task, sort_keys=True, separators=(',', ':'))
+        formatted = json.dumps(dict(reversed(list(task.items()))), indent=4)
+        self.assertNotEqual(hashlib.sha256(compact.encode()).hexdigest(),
+                            hashlib.sha256(formatted.encode()).hexdigest())
+        compact_code, compact_result = self.cli(['validate', '-'], compact)
+        formatted_code, formatted_result = self.cli(['validate', '-'], formatted)
+        self.assertEqual((compact_code, formatted_code), (0, 0))
+        self.assertEqual(compact_result['digest'], formatted_result['digest'])
+        with tempfile.TemporaryDirectory() as directory:
+            history = Path(directory) / 'history.json'
+            history.write_text('[]', encoding='utf-8')
+            for required, action in (('src/a.py', 'stop'), ('src', 'continue')):
+                with self.subTest(required_scope=required):
+                    task['authority']['required_read_scope'] = [required]
+                    code, result = self.cli(['next', '--task', '-', '--history', str(history)],
+                                            json.dumps(task))
+                    self.assertEqual((code, result['action']), (0, action))
+                    self.assertEqual(result['reasons'], ['missing_authority'] if action == 'stop' else [])
         for args, raw in ((["nonsense"], ""), (["validate", "-"], '{"version":1,"version":1}'),
                           (["validate", "-"], '{"version":NaN}'), (["validate", "-"], '[]'),
                           (["next", "--task", "-", "--history", "-"], "{}")):

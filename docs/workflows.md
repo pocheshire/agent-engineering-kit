@@ -14,6 +14,14 @@ shows the commands, how to reuse an existing decision and where an execution
 host can restrict writes. Independent technical review of a shared contract
 uses the resulting patch and its actual checks.
 
+Keep a presented specification or plan unchanged while it awaits a decision or
+serves as an approved input. Its status remains the status at presentation;
+record the owner's decision and progress in the existing conversation, task or
+handoff. No separate progress file or snapshot is required. An intentional edit
+to that file, even a checkbox or typo, changes its ID and needs the applicable
+decisions before the next dependent transition. Ordinary mutable documents keep
+their normal editing workflow.
+
 At delivery the agent gives its recommendation on accepting the exact patch
 within the agreed scope, followed by the checks still needed for release.
 For example, a handoff might say “Ready for acceptance. Both API paths passed
@@ -96,6 +104,9 @@ The installed [task router](../skills/agent-engineering-kit/core/ROUTES.md#task-
 lists the starting sources, minimum outcome and conditions for expanding each search.
 A technical route change preserves answers, evidence and authority. A material
 revision to an approved specification or plan reopens only the affected approval.
+File-based approvals still require matching bytes; use the
+[file identity rules](../skills/agent-engineering-kit/core/WORKFLOW.md#feature-approval-check)
+for any intentional revision of an approved input.
 The [contract](../skills/agent-engineering-kit/core/CONTRACT.md) defines these
 boundaries; the [workflow](../skills/agent-engineering-kit/core/WORKFLOW.md) covers
 sustained work, delegation, modernization and evaluation.
@@ -180,6 +191,15 @@ help a long task survive interruptions. `work next` checks the supplied history,
 mandatory cases, budgets, unresolved findings and actual review receipt. Inspect
 the JSON `action`; exit 0 means the record was evaluated, not that work is done.
 The helper is read-only and can use stdin/stdout within narrow write scopes.
+Its installed `work next --help` supplies a synthetic example and explains the
+record format without requiring this repository. One history belongs to one
+unchanged JSON task; new code revisions use `attempt.revision`. On an approved
+task-contract change, preserve the old files and continue manually in the
+existing task, handoff or conversation with cumulative usage, original limits,
+open findings and applicable decisions. Follow the
+[checkpoint rules](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints);
+an old `complete` does not accept a changed scope, and switching record formats
+does not reset limits or permit continued work after a stopping condition.
 
 For modernization, choose one flow, preserve a baseline, feed the same inputs to
 both implementations and verify observable parity and rollback. Record approved

@@ -12,9 +12,22 @@ For a two-phase feature, identify the two owner decisions in order. For each,
 keep the artifact location, version or ID, the decision maker and the message
 or record containing the decision. The plan identifies its approved specification.
 Reuse that evidence at handoff and on resumption. Keep the presented files
-unchanged; write decisions, checkbox updates and test results in a separate
-record. Read-only discovery and checks of existing behavior can continue while
-a decision is pending.
+unchanged while they await a decision or serve as approved inputs. Record
+decisions, checkbox updates and test results in the existing conversation, task
+or handoff, outside those files. A separate file or automatic snapshot is not
+required. A document's status describes its state at presentation; it may remain
+in review after approval because the owner's original decision establishes the
+current approval. Read-only discovery and checks of existing behavior can
+continue while a decision is pending.
+
+Any byte change, including a status, checkbox or whitespace correction, changes
+the file identity. Note an incidental correction in the existing working record
+without changing the approved input. When a revision is requested, edit within
+authority and present it through the same procedure; the path may stay the same.
+Before the next dependent transition, obtain the decisions for the new IDs.
+Changing the specification also changes the bound plan ID. Never transfer an
+approval automatically to newly calculated IDs. Ordinary corrections to documents
+outside an active presentation or approval remain ordinary document edits.
 
 For new file-based documents, run the pinned `aek.py work gate` at presentation
 and again before crossing the corresponding boundary. For a vendored install:
@@ -96,6 +109,25 @@ findings, remaining delta and next discriminating action. Preserve failures and
 cost across retries; changing a contract requires an explicit recorded revision,
 not resetting history to erase an exhausted budget.
 
+`work next` supports one unchanged JSON task object per history. Its canonical
+digest includes additional fields but ignores JSON whitespace and key order.
+Use `attempt.revision` for a new code revision under the same task contract.
+If an approved requirements change needs a different task object, keep the old
+task and history unchanged and continue manually in the existing task, handoff
+or conversation. Record the changed requirement, its decision, the switch to
+manual checking and references to the original records. No new record format
+or archive file is required.
+
+Carry forward all attempts and usage, original limits, open findings, remaining
+checks and applicable approvals. Add later observations to those totals; keep
+unknown values unknown. Do not rewrite old digests or present a fresh chain as
+the full history of the continuing work. Stop when seconds are unknown, or tokens
+are unknown under an explicit token cap: the remaining budget cannot be confirmed.
+Unknown cost without a cost limit does not itself block work. A requirements
+change does not increase a budget or remove the [stopping conditions](#review--repair--validate).
+Check the revised outcome at its current revision: an old `complete`, test result
+or review does not establish completion of the changed scope.
+
 Native Goals are an optional host facility. Create one only on an explicit user
 request supported by the host. Goals do not replace project rules or evidence,
 and their budget exhaustion is not task completion. Follow the host's lifecycle
@@ -122,7 +154,8 @@ authenticate a command, a reviewer or a model's claim; inspect raw observations.
 The offline `aek.py work` helper emits templates, validates records, derives a
 conservative next action and aggregates repeated runs. It never executes commands
 or starts agents. `work template task` is a synthetic example, not a grant or a
-successful result. Its `--help` explains the interface.
+successful result. Use `work next --help` for the record interface, limits and a
+self-contained synthetic example when using this optional helper.
 
 ## Delegation and cost
 
@@ -282,3 +315,4 @@ when required. Use existing task authority for any commit, PR or publication.
 6. Repeat the same reproducer, relevant regression cases and applicable build or
    type checks. Distinguish pre-existing unrelated failures. Review the diff and
    record passed, failed and unverified cases. Keep unrelated fixes separate.
+   Finish with the [patch handoff](CONTRACT.md#patch-handoff).

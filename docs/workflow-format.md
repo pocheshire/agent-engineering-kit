@@ -23,6 +23,13 @@ it exposes `main(argv)`, `validate`, `assessment`, `task_digest`, `next_action`,
 `stability`, and `template`. Helpers return dictionaries; `main` emits JSON and
 returns an exit code.
 
+For a complete synthetic task-to-history example, run the installed helper's
+`aek.py work next --help`. Its executable Python block uses only the standard
+library and `template`/`validate` commands, and takes the installed helper path
+and an authorized empty directory. It demonstrates two linked attempts and
+cumulative usage without claiming real checks or completion. The installed
+help is self-contained; this repository document is not required to use it.
+
 Every record has integer `version: 1`, a `kind`, and a nonempty `id`. Versions and
 counts reject booleans; counts are nonnegative integers; numbers must be finite.
 IDs in each collection must be unique. Unknown usage is explicit `null`, never
@@ -39,7 +46,8 @@ A task states the outcome and nonempty check catalog. Each check has an ID,
 invariant, and explicit `mandatory` boolean; at least one is mandatory. Authority
 lists granted `read_scope` and `write_scope`, the corresponding required scopes,
 and granted/required publication booleans. Scope membership is exact symbolic
-membership: the helper does not infer filesystem containment or host permissions.
+membership: `src` does not include `src/a.py`. The helper does not infer filesystem
+containment or host permissions.
 The host and human must verify that the recorded grants are real.
 
 Budgets contain positive attempt and elapsed-second caps and an optional positive
@@ -52,12 +60,25 @@ not a host activation.
 History is a JSON array in chronological order, including every failed attempt.
 Each attempt carries the task ID, canonical `task_digest`, sequential number
 starting at 1, and `previous_attempt_digest` (null for the first attempt). Obtain
-the digest through `validate`'s output or the importable digest helpers. Canonical
-hashing uses sorted JSON keys, compact separators, and SHA-256. Editing a task
-invalidates its old history binding; it does not authorize dropping prior usage
-or creating a fresh budget for the same continuing work. Do not omit retries:
+the digest through `validate`'s output or the importable digest helpers, not by
+hashing the JSON file's bytes. Canonical hashing uses sorted JSON keys, compact
+separators, and SHA-256. Whitespace and key order do not affect the digest;
+additional object fields do. One history supports one unchanged task object.
+Code revisions belong in `attempt.revision` and do not require a changed task.
+Do not omit retries:
 the chain detects gaps within supplied history, but cannot discover a concealed
 history or authenticate the start of a task.
+
+After an approved task-contract change, keep the old task and history unchanged
+and continue checking manually in an existing task record, handoff or chat.
+Identify the changed requirement, its decision and the old records. Carry all
+usage and attempts from the start, original caps, open findings, remaining checks
+and applicable approvals. Unknown usage stays unknown; a contract change does
+not expand a budget or override a stop condition. Check the revised requirements
+at the current code revision: old completion, checks and review do not establish
+completion of the revised work. Do not rebind old attempts or present a reset
+chain as the full history. Follow [Outcome and checkpoints](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints);
+no new document or JSON revision mechanism is required.
 
 Attempts record revision, author, actual check outcomes, structured findings,
 remaining delta, failure fingerprints, usage, and optional independent review.
@@ -81,9 +102,11 @@ for proving reviewer identity or independence.
 `next` derives `continue`, `complete`, or `stop`. Completion requires all mandatory
 checks passing on the latest revision, no open material findings, empty remaining
 delta, and the required review receipt. Missing authority stops immediately.
-All attempts contribute tokens, seconds, tool calls, and cost, including failures.
+Each attempt records its own usage, not a running total. All attempts contribute
+tokens, seconds, tool calls, and cost, including failures.
 An unknown value makes that metric's total unknown; unknown seconds stop budget
 assessment, and unknown tokens under an explicit token cap stop assessment.
+Unknown cost alone does not stop work.
 Reaching an attempt, time, or token cap stops even if the latest attempt claims
 success; exhaustion never produces false completion. Repeated unchanged nonempty
 failure fingerprints stop when neither remaining delta shrinks nor passing check

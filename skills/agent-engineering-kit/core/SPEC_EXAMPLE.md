@@ -6,9 +6,12 @@
 | --- | --- |
 | Template version | 1 |
 | Specification version and date | 0.1 · 2026-01-01 |
-| Status | Draft example |
+| Status | Draft example at presentation |
 | Readers | Export implementer and reviewer |
 | Sources | Synthetic brief in the next section. This example describes an invented application. |
+
+The status is recorded at presentation. Subsequent owner decisions belong in the
+existing conversation or task under the [file identity rules](WORKFLOW.md#feature-approval-check).
 
 ## 1. Goal and scope
 
