@@ -109,10 +109,15 @@ documents consistent with implementation. They apply when documentation is neede
 they do not require a new document or approval for a small edit.
 
 The [requirements interview](../skills/agent-engineering-kit/core/DOCUMENTATION.md#requirements-interview)
-classifies gaps by consequence after research. Ordinary preparation groups related
-material questions into small batches; deep interviews use one at a time. Missing
-optional metrics do not block testable behavior. Answers and deferred decisions
-stay in the relevant artifacts instead of being lost in chat.
+starts with the intended outcome when the owner still needs to define it. The
+agent uses the outcome already described and follows up on material gaps that
+remain after research. Ordinary preparation groups independent questions into
+small batches. Dependent questions and deep interviews proceed one question at
+a time. Record answers and deferred decisions in the relevant artifact.
+
+The [Discovery Contract](../skills/agent-engineering-kit/core/CONTRACT.md#discovery-contract)
+uses relevant real examples to clarify requirements, compare possible outcomes
+or verify results. Use the example in the question, criterion or check it informs.
 
 The [task description style](../skills/agent-engineering-kit/core/DOCUMENTATION.md#task-description-style)
 applies to any issue tracker or local task file. Describe observable changes in

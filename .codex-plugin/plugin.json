@@ -1,6 +1,6 @@
 {
   "name": "agent-engineering-kit",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Prepare new and existing projects for autonomous agent development.",
   "author": {
     "name": "Agent Engineering Kit contributors"
@@ -27,6 +27,7 @@
     ],
     "websiteURL": "https://github.com/pocheshire/agent-engineering-kit",
     "supportURL": "https://github.com/pocheshire/agent-engineering-kit/issues",
+    "privacyPolicyURL": "https://github.com/pocheshire/agent-engineering-kit/blob/main/PRIVACY.md",
     "defaultPrompt": [
       "Help me set up this new repository for AI-assisted development.",
       "Adapt AEK to this repository and preserve its existing engineering rules.",

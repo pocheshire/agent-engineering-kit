@@ -10,7 +10,7 @@ its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Version 0.5.1** · [Published releases](https://github.com/pocheshire/agent-engineering-kit/releases) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+**Version 0.5.2** · [Published releases](https://github.com/pocheshire/agent-engineering-kit/releases) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
 ## AEK and GitHub Spec Kit
 
@@ -67,7 +67,7 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 To install this version in Codex CLI once its tag is available, run
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.1
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.2
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
@@ -81,10 +81,11 @@ readiness for AEK.” If you already use an older marketplace tag, follow the
 
 ### Global skill
 
-Install the self-contained skill from the reviewed release checkout.
+Once the tag is available, install the self-contained skill from the reviewed
+release checkout.
 
 ```sh
-git clone --branch v0.5.1 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
+git clone --branch v0.5.2 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
 cd agent-engineering-kit
 python3 -B scripts/install_skill.py
 ```
@@ -145,7 +146,7 @@ uses the exact recorded version. [Installation and recovery guide](docs/installa
    marketplace to the new tag and reinstall the plugin. For the standalone
    skill, rerun its installer from the new tagged checkout. [Tag-switch commands](docs/platforms.md#codex-repository-plugin)
 2. Open the target project in a new chat and ask “Upgrade this project's AEK
-   pin to 0.5.1 and verify its setup.” The project keeps its previous workflow
+   pin to 0.5.2 and verify its setup.” The project keeps its previous workflow
    until this upgrade. For a linked installation, review the shared source
    before changing it. [Compatibility policy](docs/compatibility.md)
 
@@ -170,7 +171,7 @@ telemetry or runtime network dependency.
 | Entry | Status |
 | --- | --- |
 | Portable KIT | Offline release checks cover installation, upgrade, conflict handling and recovery. |
-| Codex repository plugin | Codex CLI 0.169.0 installed 0.5.1 from a local marketplace. Its app-server listed the setup skill and all four workflow skills. Earlier Desktop activation trials are recorded in the validation report. |
+| Codex repository plugin | The bundled Codex Desktop server installed the 0.5.2 candidate, listed all five skills and loaded the selected `aek-spec` in an isolated activation check. [Validation details](docs/validation.md#052-release-candidate) |
 | Codex global skill | The standalone setup skill has installation, update and recovery checks and historical Desktop setup trials. |
 | Claude Code | Adapter available. Runtime verification is pending. |
 | Cursor and other clients | Runtime compatibility is unverified. |

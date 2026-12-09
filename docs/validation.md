@@ -1,5 +1,32 @@
 # Validation reports
 
+## 0.5.2 release candidate
+
+The local release gate passed 143 required tests with zero skips. Upgrade from
+the exact `v0.5.1` runtime passed for vendored and linked installations. Both
+upgraded pins passed audit. A repeated upgrade reported unchanged, and uninstall
+preserved the owner's instructions and local adaptations.
+
+Four Codex CLI workflow cases covered an undefined outcome, a material gap in
+an existing description, a fully specified feature and a direct heading edit.
+The first pass exposed failures in routing and example attribution. Fresh
+checks of both affected cases passed after the rules were clarified. The first
+and fourth cases passed on the earlier candidate, and review checked their
+routes against the final changes. The final tested runtime differs from the
+0.5.2 runtime only in the VERSION file.
+
+The app server bundled with Codex Desktop 26.1201.41126 (runtime
+0.174.0-alpha.17) installed the plugin from an extracted candidate ZIP in an
+isolated profile. All five skills were available and all 13 core files matched.
+The plugin details returned the privacy policy URL. With the standalone AEK
+skill disabled in that profile, explicit selection of `aek-spec` included a line
+from the cached skill instruction once in a request to a local test endpoint. This
+check exercised the bundled server and explicit selection through its protocol.
+Graphical selection and live model behavior in Desktop were outside this check.
+
+The repository marketplace is available in the isolated profile. Server CI,
+publication of the policy URL and official catalog validation remain pending.
+
 ## 0.5.1 release
 
 The 13-file stable runtime matches the final trial installation (0.5.1-rc.9)

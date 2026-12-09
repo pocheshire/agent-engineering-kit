@@ -232,15 +232,17 @@ artifacts; no extra skill or compulsory orchestrator is needed.
 Apply the same route for a plain-language request and for a named feature entry.
 Choose the phase from the requested outcome and the state of the specification.
 
-**Prepare:** apply Discovery, compare requirements with current code and designs,
-and identify conflicts, missing states, errors and unfinished user journeys.
-Resolve technical facts from sources. Before the first draft, ask about remaining
-choices that change user-visible behavior or acceptance. Wait for the answers
-and use them in the draft. If all material choices are settled, draft directly.
-Use the [requirements interview](DOCUMENTATION.md#requirements-interview) to scale the discussion. Do not invent
-success metrics or block work on absent optional metrics. Keep an architectural
-decision record only when a significant choice warrants one; it complements the
-specification rather than replacing it.
+**Prepare:** apply the [Discovery Contract](CONTRACT.md#discovery-contract).
+Compare requirements with current code and designs. Identify conflicts, missing
+states, errors and unfinished user journeys. When a real example helps verify
+the result, name its specific source in the relevant acceptance criterion or check.
+Resolve technical facts from sources. Use the
+[requirements interview](DOCUMENTATION.md#requirements-interview) when the
+intended outcome is missing or has material gaps. Reuse the owner's description
+and resolve remaining material choices before the first draft. If all material
+choices are settled or delegated, draft directly. Include success metrics when
+they are supplied or required. Keep an architectural decision record when a
+significant choice warrants one.
 
 Use the [engineering specification procedure](DOCUMENTATION.md#engineering-specification)
 for the draft, reader check, owner handoff and any supplied specification. If no

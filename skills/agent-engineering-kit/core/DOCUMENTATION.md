@@ -135,28 +135,31 @@ flow, inspect nested states and trace data through its service to the actual
 endpoint/method where accessible. For other platforms, trace the corresponding
 boundary. Record inaccessible sources as limits rather than inventing details.
 Reuse earlier analysis and answers before preparing questions.
+For a standalone specification, use the [Discovery Contract](CONTRACT.md#discovery-contract)
+to ground acceptance criteria and checks in relevant real examples.
 
 On the two-phase feature route, ask about remaining decisions that change the
 observable outcome before writing even the first draft. Ground each question
 in what the project already supplies and wait for the owner's choice or explicit
-delegation. Answers establish requirements. The resulting specification is then
-presented for its own approval. Before drafting, check the proposed scenarios,
-including relevant empty, failure and recovery paths. For each material outcome,
-identify the source, answer or delegation that settles it. If a proposed check
-would reject another reasonable behavior and the owner has not chosen between
-them, ask that question even after earlier questions have been answered.
-Skip scenarios outside the requested scope. A request specifically for a draft with options
-can be fulfilled as requested, with unresolved choices identified.
+delegation. The resulting specification is then presented for its own approval.
+Limit the discussion to the requested scope. A request specifically for a draft
+with options can be fulfilled with unresolved choices identified.
 
 ### Requirements interview
 
-After research, identify ambiguities, contradictions, missing scenarios and gaps
-that prevent acceptance. Check the purpose, relevant success measures, variants,
-errors, interruptions, reused behavior, Impact and architectural choices. For
-acceptance, establish how the reader reaches and completes a meaningful scenario:
-screen, endpoint, command or other relevant surface; access/account/environment
-conditions; action and observable result. Being part of an epic is not itself a
-scope defect. Ask only about categories with a material unresolved gap.
+For a substantial task, use the outcome the owner has already described. If the
+outcome still needs the owner's definition, start the interview by asking what
+a user should be able to do or observe, or what technical result should be
+verifiable. If the description is partial, ask only about gaps that affect the
+outcome, scope or acceptance. Investigate technical facts in the available
+sources.
+
+Use the research to identify ambiguities, contradictions, missing scenarios and
+gaps that prevent acceptance. Check the purpose, relevant success measures,
+variants, errors, interruptions, reused behavior, Impact and architectural
+choices. For acceptance, establish the surface the reader uses, the conditions
+they need, the action they take and the result they can observe. Being part of an
+epic is not itself a scope defect.
 
 | Priority | Consequence | Handling |
 | --- | --- | --- |
@@ -165,11 +168,17 @@ scope defect. Ask only about categories with a material unresolved gap.
 | Contextual | Adds background without changing the task | Optional; never delay a usable draft |
 
 Present a short summary of consequential gaps, not the entire investigation.
-In ordinary preparation, group related questions into small batches, typically
-up to three; ask fewer when answers determine subsequent questions. In an
+In ordinary preparation, group related independent questions into small batches,
+typically up to three. Ask dependent questions in sequence. In an
 explicitly requested or necessary deep interview, ask one question at a time.
 Explain the gap and consequence, propose a source-backed option when available,
-and invite a choice or alternative. Do not ask for information already supplied.
+and invite a choice or alternative. Use a relevant real example when it helps
+explain the choice. See the [Discovery Contract](CONTRACT.md#discovery-contract).
+
+After each answer, check which material scenarios still need a decision,
+including relevant empty, failure and recovery paths. Identify the source, answer
+or delegation that settles each material outcome. Ask a follow-up when different
+plausible answers would change the outcome, scope or acceptance.
 
 Do not manufacture a metric or treat "improve" as a measured success condition.
 When a metric is required, identify its measure and threshold, baseline or
@@ -180,8 +189,8 @@ ask for a product KPI only when the task requires one.
 Record answers in the relevant specification and requested task description,
 including why a significant choice was made. Preserve unanswered decisions with
 their priority, consequence and owner/next action when known. Pause only dependent
-work. If no material questions remain, draft without a ceremonial final
-confirmation. Do not invent questions to fill a batch or populate every category.
+work. Draft directly when the sources, the owner's answers or delegation settle
+the material choices.
 
 Use source-backed requirement IDs, scenarios, relevant state tables, data/error
 contracts, flags, nonfunctional constraints and acceptance checks. Include

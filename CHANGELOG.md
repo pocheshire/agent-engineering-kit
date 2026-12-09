@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2 — 2026-12-09
+
+- Use real examples when they clarify requirements, distinguish possible
+  outcomes or support verification. Inspect the evidence, cite the source in
+  the relevant question or check, and label hypothetical scenarios.
+- Start the interview for a substantial task with the intended outcome when
+  it still needs the owner's definition. Reuse an existing description and
+  follow up on material gaps before drafting. A bounded change with a clear
+  outcome stays on the direct route.
+- Add the AEK privacy policy and link it from the plugin listing metadata.
+
 ## 0.5.1 — 2026-11-28
 
 - Resolve product choices before the first feature specification. Check approval
