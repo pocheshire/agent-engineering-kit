@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 — 2026-12-21
+
+- Use Discovery Loops by default for substantial tasks, including solo and
+  resumed work. For smaller tasks, use them only on request. Test a prediction
+  before making a change and check the result against the original goal.
+- Make delegated work visible to reviewers. When integration reveals a
+  discrepancy, explain what would confirm or rule out the suspected cause
+  before running or assigning the diagnostic check.
+- Carry findings and cumulative usage across handoffs. Track attempts
+  separately from elapsed time.
+- Existing projects keep their pinned workflow until an authorized upgrade.
+  This update adds no commands and leaves data schemas unchanged.
+
 ## 0.5.3 — 2026-12-09
 
 - Keep presented and approved specification/plan files unchanged. Record

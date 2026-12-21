@@ -9,6 +9,11 @@ Extend the search along a concrete dependency, conflict or unresolved decision.
 If the user selected a named skill, use the mapping below to identify the requested
 process. For a plain-language request, start with the task table.
 
+For all substantial tasks, use [Discovery Loops](WORKFLOW.md#discovery-loops)
+within the selected route, including when working alone, resuming work or
+starting at execution. For other tasks, use the loop only on explicit request.
+An approval step or a subagent alone does not make a task substantial.
+
 Before the first implementation edit, identify the requested observable outcome
 and the existing behavior or approved requirement that defines it. When the
 request introduces a first working user journey and the agent would have to

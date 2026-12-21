@@ -170,9 +170,12 @@ configuration, schemas, tests and cross-project contracts where relevant. An emp
 text search does not prove absence of consumers. Explain material boundaries that
 cannot be inspected; do not claim them verified.
 
-Stop discovery when expected behavior and mechanism are grounded, every material
-path has a boundary and check, and residual unknowns explicitly limit conclusions.
-Reopen it for a new consumer, material contradiction or unsupported boundary.
+Stop gathering data for the current decision when expected behavior and mechanism
+are grounded, every material path has a boundary and check, and residual unknowns
+explicitly limit conclusions. Reopen discovery for a new consumer, material
+contradiction or unsupported boundary. In [Discovery Loops](WORKFLOW.md#discovery-loops),
+this evidence guides the next authorized step. Completion still requires
+verification of the overall outcome.
 
 Use the relevant WORKFLOW section when an event occurs:
 

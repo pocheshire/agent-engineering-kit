@@ -1,5 +1,11 @@
 # Compatibility and updates
 
+Version 0.6.0 introduces [Discovery Loops](workflows.md#discovery-loops)
+for substantial tasks. Smaller tasks use them on request. Existing projects
+keep their pinned rules until you upgrade each project. An upgrade from
+0.5.3 changes the instructions while retaining the same 13 core file names,
+project state schema and workflow record formats. Task history needs no migration.
+
 Version 0.5.0 adds two pinned files, SPEC_TEMPLATE.md and
 SPEC_EXAMPLE.md. Earlier installations retain their original required resources.
 Workflow selector entries ship with the native plugin. Global installation

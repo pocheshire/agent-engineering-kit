@@ -7,6 +7,10 @@ currently loaded complete, trusted KIT with Python 3.9+ and `-B`.
 Report the KIT version for maintenance. Product implementation and publication
 require separate authority.
 
+Use [Discovery Loops](WORKFLOW.md#discovery-loops) for substantial setup and
+maintenance work, or on explicit request. Keep the chosen mode's approval
+and access rules throughout.
+
 ## Initialize
 
 To set up a new project, follow the [Initialize procedure](MAINTENANCE.md#initialize).
@@ -44,6 +48,10 @@ for adoption, including scoped policy/access questions under ENTRY.md. Existing
 rules may already satisfy a requirement; no copying is necessary to assess them.
 Do not install, create .aek or modify AGENTS.md to make Audit pass. If policy blocks
 a needed source, review what is accessible and report that specific limit.
+
+For substantial audits or on explicit request, follow
+[Discovery Loops](WORKFLOW.md#discovery-loops) from the permitted, trusted
+runtime. Keep each cycle read-only and evaluate the findings without applying fixes.
 
 For installed projects, inspect actual applicability after the integrity check.
 For both readiness and installed audits, check that instructions route real

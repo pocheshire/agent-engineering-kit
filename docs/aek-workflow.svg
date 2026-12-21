@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="510" viewBox="0 0 688 408" role="img" aria-labelledby="aek-workflow-title aek-workflow-desc" id="aek-workflow-root">
+  <title id="aek-workflow-title">Spec-driven development with AEK</title>
+  <desc id="aek-workflow-desc">You describe the change you want. Your agent uses AEK to study the project, draft the specification, plan the work and delegate tasks to subagents. It tests the integrated feature against the specification and arranges independent review when needed. You get the feature, test and review results, and an assessment of readiness for acceptance.</desc>
+  <defs>
+    <marker id="aek-workflow-next" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7">
+      <path d="M0 0 7 3.5 0 7Z" fill="#514D5C"/>
+    </marker>
+  </defs>
+  <rect width="688" height="408" fill="#FCFBF9"/>
+  <g stroke="#514D5C" stroke-width="2" marker-end="url(#aek-workflow-next)">
+    <path d="M56 84 V156"/>
+    <path d="M56 236 V312"/>
+  </g>
+  <g id="request" font-family="Arial, Helvetica, sans-serif" fill="#292733">
+    <g transform="translate(56 48)" aria-hidden="true" fill="none" stroke="#292733" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-20 -12 Q-20 -17 -14 -17 H14 Q20 -17 20 -11 V7 Q20 13 14 13 H-3 L-14 21 V13 Q-20 13 -20 7Z"/>
+      <path d="M-10 -6 H10 M-10 2 H3"/>
+    </g>
+    <text x="112" y="44" font-size="27" font-weight="700">Your feature request</text>
+    <text x="112" y="72" font-size="22" fill="#514D5C">What you want to change and why</text>
+  </g>
+  <g id="agent" font-family="Arial, Helvetica, sans-serif" fill="#292733">
+    <g aria-hidden="true" transform="translate(24 164) scale(.5)">
+      <rect width="128" height="128" rx="26" fill="#292733"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+        <path d="M45 64h6c7 0 11 4 15 10l5 8c4 6 8 9 15 9h4" stroke="#B2A9BA"/>
+        <path d="M36 64h15c7 0 11-4 15-10l5-8c4-6 8-9 15-9h4" stroke="#FFD097"/>
+        <circle cx="28" cy="64" r="8" stroke="#FFD097"/>
+        <circle cx="98" cy="91" r="8" stroke="#B2A9BA"/>
+      </g>
+      <rect x="86" y="25" width="24" height="24" rx="5" fill="#FFB762"/>
+    </g>
+    <text x="112" y="132" font-size="28" font-weight="700">Your agent with AEK</text>
+    <text x="112" y="168" font-size="22" fill="#514D5C">Studies the code and drafts a <tspan fill="#292733" font-weight="700">specification</tspan></text>
+    <text x="112" y="200" font-size="22" fill="#514D5C">Plans and delegates tasks to subagents</text>
+    <text x="112" y="232" font-size="22" fill="#514D5C">Builds and tests the code against the spec</text>
+    <text x="112" y="264" font-size="22" fill="#514D5C">Arranges independent review as needed</text>
+  </g>
+  <g id="result" font-family="Arial, Helvetica, sans-serif" fill="#292733">
+    <g transform="translate(56 348)" aria-hidden="true" fill="none" stroke="#292733" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="20"/>
+      <path d="M-10 0 -3 7 11 -7"/>
+    </g>
+    <text x="112" y="336" font-size="27" font-weight="700">A verified feature</text>
+    <text x="112" y="364" font-size="22" fill="#514D5C">Test and review results show whether</text>
+    <text x="112" y="392" font-size="22" fill="#514D5C">it’s ready for acceptance</text>
+  </g>
+</svg>

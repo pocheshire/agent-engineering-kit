@@ -1,16 +1,50 @@
 # Agent Engineering Kit (AEK)
 
-AEK helps a team agree on the exact specification and plan a coding agent will
-implement, verify the change through each affected consumer, and get an
-independent verdict on the code it is about to accept. For example, if two
-services load the same configuration through different APIs, the handoff should
-show what happened through each API, which patch the reviewer examined, and
-which checks still stand between that patch and release. Each repository pins
-its own AEK version and chooses when to upgrade.
+AEK is a **spec-driven development (SDD) framework for coding agents**.
+Start with one request in plain language. Your agent inspects the project,
+asks about unresolved product choices and runs the workflow for you.
+Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Version 0.5.3** · [Published releases](https://github.com/pocheshire/agent-engineering-kit/releases) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**Version 0.6.0** · [Published releases](https://github.com/pocheshire/agent-engineering-kit/releases) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+
+[Workflow](#how-work-moves-through-aek) · [Quick start](#quick-start-with-codex) · [Project setup and maintenance](#what-happens-in-your-project)
+
+## How work moves through AEK
+
+For a substantial feature, the agent drafts a specification that defines
+**what to build**. Once you approve it, the agent proposes a plan for
+**how to build it**. Coding starts after you approve the plan.
+
+[![You describe a feature. Your agent uses AEK to draft the specification, plan the work, coordinate subagents and verify the integrated feature against the specification. You get the feature, test and review results, and a recommendation on whether to accept it.](docs/aek-workflow.svg)](docs/aek-workflow.svg)
+
+Suppose you want to export orders as tab-separated values (TSV). The agent
+inspects the existing exporter and asks how to handle missing quantities if
+the project leaves that choice open. It checks that the new format uses tabs
+and that existing scripts still get the same CSV output by default. It reports
+what passed, what failed and what remains open.
+
+The agent chooses a workflow based on your request. You can also name a
+skill directly. A small edit can go straight to a focused change and check.
+
+| Your request | Codex skill | What comes back |
+| --- | --- | --- |
+| “Read the export command and prepare a specification for tab-separated output.” | `aek-spec` | A versioned specification with scope, observable requirements, acceptance checks and decisions for approval. A supplied draft goes through the same template with proposed changes shown to the owner. |
+| “Implement the new export format.” | `aek-feature` | For substantial work, a specification for approval, then a plan for separate approval. Implementation follows plan approval. The lead integrates the work and reports check results. |
+| “Rename this command in the help text.” | `aek-small-change` | A focused edit and a check of the affected help output. |
+| “The exporter drops the last row. Fix it.” | `aek-bugfix` | A reproducer that shows the missing row, a fix and the result of rerunning the same check. |
+
+If you ask only for a specification, the agent stops there. If you later
+request implementation, it reuses the approved specification and proposes
+a plan for your approval. Substantial plans normally get an independent
+review first. After approval, the lead agent delegates independent work when
+the host and project permit it, integrates the changes and verifies the
+result against the specification for each affected consumer.
+
+[Worked export specification](skills/agent-engineering-kit/core/SPEC_EXAMPLE.md) ·
+[Specification template](skills/agent-engineering-kit/core/SPEC_TEMPLATE.md) ·
+[Workflow and delegation](docs/workflows.md#select-a-workflow)
 
 ## AEK and GitHub Spec Kit
 
@@ -29,33 +63,6 @@ capacity waits on the AEK CLI run and operator recovery on the Spec Kit iOS
 run. They describe these two features. [Trial conditions and release verification](docs/validation.md#051-release)
 · [GitHub's stock workflow](https://github.com/github/spec-kit/blob/v1.4.5/workflows/speckit/workflow.yml)
 
-## How work moves through AEK
-
-Describe the task in ordinary language or choose a workflow skill in Codex.
-The agent reads the project's pinned instructions, inspects the relevant code
-and chooses checks that exercise the behavior you asked for.
-
-| Your request | Codex skill | What comes back |
-| --- | --- | --- |
-| “Read the export command and prepare a specification for tab-separated output.” | `aek-spec` | A versioned specification with scope, observable requirements, acceptance checks and decisions for approval. A supplied draft goes through the same template with proposed changes shown to the owner. |
-| “Implement the new export format.” | `aek-feature` | For substantial work, a specification for approval, then a plan for separate approval. Implementation follows plan approval. The lead integrates the work and reports check results. |
-| “Rename this command in the help text.” | `aek-small-change` | A focused edit and a check of the affected help output. |
-| “The exporter drops the last row. Fix it.” | `aek-bugfix` | A reproducer that shows the missing row, a fix and the result of rerunning the same check. |
-
-For example, an agent preparing the export specification can inspect the
-existing CSV output and the scripts that consume it. If the brief leaves the
-handling of incomplete orders open, the agent brings that decision to the
-owner. One possible acceptance check is that an order missing its quantity
-produces a diagnostic and an empty output stream. A document-only request ends
-with the specification. If you then ask to implement it, the agent reuses the
-approved version, presents the plan and waits for plan approval. Substantial
-plans normally get an independent review. After approval the lead delegates
-independent work when the host and project permit it, then verifies the
-combined result.
-[Worked export specification](skills/agent-engineering-kit/core/SPEC_EXAMPLE.md) ·
-[Specification template](skills/agent-engineering-kit/core/SPEC_TEMPLATE.md) ·
-[Workflow and delegation](docs/workflows.md#select-a-workflow)
-
 ## Quick start with Codex
 
 Use the repository plugin for the setup skill and all four named workflow
@@ -67,7 +74,7 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 To install this version in Codex CLI once its tag is available, run
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.5.3
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.6.0
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
@@ -85,7 +92,7 @@ Once the tag is available, install the self-contained skill from the reviewed
 release checkout.
 
 ```sh
-git clone --branch v0.5.3 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
+git clone --branch v0.6.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
 cd agent-engineering-kit
 python3 -B scripts/install_skill.py
 ```
@@ -146,11 +153,27 @@ uses the exact recorded version. [Installation and recovery guide](docs/installa
    marketplace to the new tag and reinstall the plugin. For the standalone
    skill, rerun its installer from the new tagged checkout. [Tag-switch commands](docs/platforms.md#codex-repository-plugin)
 2. Open the target project in a new chat and ask “Upgrade this project's AEK
-   pin to 0.5.3 and verify its setup.” The project keeps its previous workflow
+   pin to 0.6.0 and verify its setup.” The project keeps its previous workflow
    until this upgrade. For a linked installation, review the shared source
    before changing it. [Compatibility policy](docs/compatibility.md)
 
 ## Sustained development and evaluation
+
+Agents use [Discovery Loops](docs/workflows.md#discovery-loops) by default
+for substantial tasks, alone or with subagents. For smaller tasks, ask for
+the loop explicitly. Existing projects keep their pinned rules until you
+[upgrade them](#updating-aek).
+
+<details>
+<summary>How a Discovery Loop works</summary>
+
+[![Collect data, analyze the gap, form and test a hypothesis, implement if allowed, then evaluate the result.](docs/discovery-loops.svg)](docs/discovery-loops.svg)
+
+If the test refutes the hypothesis, skip the change and investigate another
+cause. If a gap remains after a change, use it to choose the next check.
+Each loop stays within the agreed scope and budget.
+
+</details>
 
 AEK's [workflow](docs/workflows.md) guides agents through bounded repair loops,
 current-revision checks, durable checkpoints and actual reviewer results. It
@@ -171,7 +194,7 @@ telemetry or runtime network dependency.
 | Entry | Status |
 | --- | --- |
 | Portable KIT | Offline release checks cover installation, upgrade, conflict handling and recovery. |
-| Codex repository plugin | The bundled Desktop-server installation and selection checks cover 0.5.2. The 0.5.3 candidate has separate CLI behavioral checks; Desktop activation was not repeated. [Validation details](docs/validation.md#053-release-candidate) |
+| Codex repository plugin | Codex CLI and the server bundled with ChatGPT Desktop installed 0.6.0 and loaded each of the five skills on explicit selection. The checks used a local test endpoint. [Validation details](docs/validation.md#060-release-candidate) |
 | Codex global skill | The standalone setup skill has installation, update and recovery checks and historical Desktop setup trials. |
 | Claude Code | Adapter available. Runtime verification is pending. |
 | Cursor and other clients | Runtime compatibility is unverified. |

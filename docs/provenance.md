@@ -33,3 +33,8 @@ examples, links, names or tracker-specific integration. The adaptation separates
 ordinary and deep interviews, makes optional metrics nonblocking, and supports
 technical as well as product audiences. It adds no external runtime dependency,
 publication authority or mandatory document lifecycle ceremony.
+
+The 0.6.0 Discovery Loops instructions adapt a general six-step method supplied
+by the owner. The workflow examples use synthetic data. The README diagrams
+were drawn for this repository and the workflow diagram embeds AEK's own logo.
+No external article text, private transcripts or trial logs ship in the kit.

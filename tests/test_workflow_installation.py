@@ -50,12 +50,25 @@ class WorkflowInstallation(unittest.TestCase):
                         if fragment:
                             headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
                             anchors = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
-                            self.assertIn(fragment, anchors, link)
-                for filename, heading in (('ROUTES.md', 'Direct work and small change'),
-                                          ('WORKFLOW.md', 'Bugfix with red test')):
-                    text = (runtime / filename).read_text(encoding='utf-8')
-                    section = text.split('## ' + heading + '\n', 1)[1].split('\n## ', 1)[0]
-                    self.assertIn('CONTRACT.md#patch-handoff', re.findall(r'\]\(([^)]+)\)', section))
+                            self.assertEqual(anchors.count(fragment), 1, link)
+
+                loops = 'WORKFLOW.md#discovery-loops'
+                handoff = 'CONTRACT.md#patch-handoff'
+                for filename, heading, destination in (
+                    ('ROUTES.md', 'Direct work and small change', handoff),
+                    ('WORKFLOW.md', 'Bugfix with red test', handoff),
+                    ('ROUTES.md', 'Task router', loops),
+                    ('CONTRACT.md', 'Discovery Contract', loops),
+                    ('MODES.md', 'Setup modes', loops),
+                    ('MODES.md', 'Audit', loops),
+                    ('WORKFLOW.md', 'Feature in two phases', '#discovery-loops'),
+                ):
+                    with self.subTest(document=filename, section=heading):
+                        text = (runtime / filename).read_text(encoding='utf-8')
+                        sections = re.split(r'^#+ ', text, flags=re.MULTILINE)[1:]
+                        bodies = [s.partition('\n')[2] for s in sections if s.startswith(heading + '\n')]
+                        self.assertEqual(len(bodies), 1)
+                        self.assertIn(destination, re.findall(r'\]\(([^)]+)\)', bodies[0]))
 
     def test_legacy_upgrade_adds_workflow_and_preserves_local_decisions(self):
         aek.install(self.project, source='../old')

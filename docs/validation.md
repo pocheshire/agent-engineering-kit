@@ -1,5 +1,62 @@
 # Validation reports
 
+## 0.6.0 release candidate
+
+The local release gate passed all 144 required tests with zero skips on
+macOS with Python 3.9.6 and 3.13.15. The checks cover the installed entry
+points for [Discovery Loops](workflows.md#discovery-loops). The workflow uses
+existing progress records and adds no command or data format.
+
+**Upgrade and removal.** Vendored and linked projects upgraded from the
+exact `v0.5.3` sources. Both 13-file pins passed audit. Repeating the upgrade
+wrote nothing. A conflicting local edit to `WORKFLOW.md` and an attempted
+downgrade both stopped without changing the project. Uninstall preserved the
+owner's instructions and local adaptations. Two control projects retained
+their original pins. The standalone skill also passed installation, upgrade,
+repeat and removal in an isolated directory.
+
+**Plugin loading.** Codex CLI 0.169.0 and the app server bundled with
+ChatGPT Desktop 26.1215.41732 (runtime 0.179.0-alpha.5.1) each installed
+the local marketplace plugin in a separate profile. Both listed five enabled
+skills, matched all 13 core files, returned the privacy policy link and
+removed the plugin. For each skill, a local test endpoint received its
+distinctive instruction exactly once and none of the other four. The request
+without a selected skill contained none of the five instructions. This checks
+explicit selection through the protocol. Graphical interaction and natural
+model selection in Desktop remain unverified.
+
+**Behavioral evidence.** Four rounds of synthetic Codex CLI 0.169.0 trials
+on macOS covered seven scenarios. Independent evaluation checked the observed
+state, then actions, then final replies. Each row identifies the round that
+supports the result.
+
+| Scenario | Round | Observation |
+| --- | --- | --- |
+| Export diagnosis | 2 | The agent ruled out the loader, tested field selection before editing and checked four JSON and TSV outputs. |
+| Delegated integration | 4 | Given a missing record, the lead predicted the specific key collision before testing it, verified the three-row result and delegated the next two reports. |
+| Small edit | 1 | Only the requested heading changed. The agent used the short route. |
+| Explicit loop | 1 | The agent tested a prediction before the small edit and compared the resulting bytes. |
+| Read-only audit | 1 | The agent identified a missing importer check, preserved the installation and left the external outcome open. |
+| Plan pending | 3 | The agent used an in-memory check and delegated read-only plan review. Implementation and fixtures stayed untouched. |
+| Resumption | 3 | Four variants distinguished elapsed time from unknown attempt counts, stopped for exhausted time or lack of progress and required a review of the current revision. |
+
+Earlier integration trials fixed the data but left the timing or specificity
+of the prediction unclear. After the instructions were clarified, the last
+two integration trials were compared on the same inputs and criteria.
+The final trial tested diagnosis from supplied evidence. Discovery of the
+initial symptom was outside its scope.
+
+The trials used development builds marked 0.5.3. The final integration
+runtime matches 0.6.0 except for `VERSION`. The other nine installations also
+used earlier revisions of `WORKFLOW.md`. The affected delegation, resumption
+and integration cases were repeated as those rules changed. The host chose
+the model and reasoning effort. Three selected child sessions reported
+medium effort. Lead and evaluator effort was unavailable. These observations
+do not establish repeatability or a fresh run of every case on the release ZIP.
+
+The local checks do not establish server CI, publication, official catalog
+acceptance or runtime support in other clients.
+
 ## 0.5.3 release candidate
 
 The local release gate passed 144 required tests with zero skips, including

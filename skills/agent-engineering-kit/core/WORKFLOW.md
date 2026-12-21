@@ -82,9 +82,11 @@ expected result, model, and reasoning effort. Where model or effort is inherited
 host-selected, or unknown, report that accurately.
 
 For substantial tasks, launch a read-only subagent by default after drafting
-the plan and before presenting it for approval. Provide the draft, the approved
-specification, and the review scope. Ask the reviewer to check for missing work,
-dependency and ownership conflicts, risks, and gaps in verification. Ask them to
+the plan and before presenting it for approval. Before assigning the review,
+make its scope visible as described in [Discovery Loops](#discovery-loops).
+Provide the draft, the approved specification and the review scope.
+Ask the reviewer to check for missing work, dependency and ownership conflicts,
+risks, and gaps in verification. Ask them to
 map requirements to plan items and identify an incorrect implementation that
 could pass the proposed checks. Fix a confirmed gap so the check distinguishes
 the incorrect result. Get the review result and resolve material findings before
@@ -97,6 +99,91 @@ If the contract requires independent review of the implemented result, show who
 will review it or identify the obstacle to arranging that review. Final
 acceptance depends on the evidence required by the contract.
 
+## Discovery Loops
+
+Use this loop for all substantial work, including solo and resumed tasks.
+For other work use it only on explicit request. A required approval or a
+subagent alone does not make a task substantial.
+
+Stay within the selected route at every step. Reuse applicable approvals
+across cycles. Follow the [revision rules](CONTRACT.md#two-phase-procedure)
+when requirements or the plan change materially. Experimental edits to code,
+executable tests, fixtures or configuration require the same authority and
+approvals as implementation, even if temporary or delegated. For analysis,
+audit or document-only requests, skip product implementation, evaluate the
+requested result and state what remains unimplemented.
+
+1. **Collect data.** Name the target outcome and its source. Establish the
+   baseline at a known revision, including environment limits. Reuse valid
+   evidence and gather only what is missing.
+2. **Analyze.** Compare observations with the target. Separate assumptions
+   from facts. Choose a gap and explain its priority by impact and dependencies.
+3. **Form a hypothesis.** Propose a cause or a change that could close the
+   gap. Before checking, state a prediction and what would refute it in the
+   conversation, assignment or check itself. For an integration discrepancy,
+   explain the observed gap and the prediction together in chat as below.
+4. **Test the hypothesis.** Run the smallest authorized check that separates
+   the alternatives. Compare the observation with the prediction. If refuted,
+   skip that change and return to step 1 with the new fact. Reconsider the
+   explanation and affected paths. If inconclusive, identify the observation
+   needed to decide and return to step 1 to seek it within scope. Avoid blind retries.
+5. **Implement.** When the evidence supports a change and the route permits
+   it, make the smallest change that addresses the tested hypothesis. For a
+   [bugfix](#bugfix-with-red-test), reproduce the defect before the fix.
+6. **Evaluate the result.** Compare the integrated revision with the baseline,
+   prediction and acceptance criterion. Check affected paths for regressions.
+   Report what changed and what remains. For effects observable only after
+   release, distinguish local results from the missing observation and state
+   how it affects acceptance.
+
+Apply [delegation and cost](#delegation-and-cost) to independent work. Give
+each worker a question or hypothesis and the evidence to return. If the brief
+is hidden or its visibility uncertain, **before delegating** share a safe
+summary in the chat or another authorized record visible to the reviewer.
+Include the role, task, read-only or permitted edit scope and expected check.
+Omit secrets, label it a summary and update it before changing the assignment.
+Ask workers to confirm scope visibly before starting and return observations,
+method, revision and limits. Compare actual actions with the agreed scope.
+
+**Integration discrepancies.** The lead may inspect inputs and suggest causes
+early. If the supplied evidence already shows a discrepancy, use it. Otherwise
+first gather enough data to establish the difference. **Before running or
+delegating a diagnostic check**, the lead briefly states in the existing chat
+what was expected, what actually happened and how that specific difference
+points to a possible cause. Predict the specific effect the check should
+reveal and what would rule it out. Test the prediction before
+correcting anything. Hold dependent work until the lead checks the raw evidence
+and verifies the integrated result.
+
+> The display shows 68 °C instead of 20 °C. The higher value matches a
+> conversion to Fahrenheit. If the converter used the wrong unit, it will
+> return 68 °F. A return value of 20 °C would rule that out.
+
+Apply the [stopping conditions](#review--repair--validate) throughout. If the
+baseline already satisfies all completion criteria, finish without a change.
+When access or an owner decision blocks one path, identify what would unblock
+it and continue independent authorized work within budget. While work can
+proceed, take any remaining gap, regression or newly available work back to
+step 1 and reassess assignments. Explain which observation led to that choice.
+
+In the existing conversation or [checkpoint](#outcome-and-checkpoints),
+connect the fact, prediction, test result, change or reason to skip it,
+assessment and next decision. On handoff or resumption recheck the revision
+and carry forward negative results, open questions, approvals and cumulative
+team usage. Changing the hypothesis, worker or session never resets limits.
+
+Use a reliable explicit attempt count or an unambiguous history. Without
+either, mark attempts used and remaining as unknown. Never infer them from
+time intervals, steps or workers. Under an attempt cap, verify that attempts
+remain before starting another. Honor established stop conditions and finish
+without another cycle when completion is already verified.
+
+**Example checkpoint**
+
+> At r3 the export lacks status. A loader fault would leave the field empty
+> before export. The input row contains `paid`, so we left the loader unchanged.
+> The export still fails. Next check which fields the writer selects.
+
 ## Outcome and checkpoints
 
 Before a long task, record the outcome, authoritative requirements, invariants,
@@ -105,9 +192,10 @@ requirement and bounded attempt/time budget. Use a token cap only when usage is
 observable. Unknown usage cannot establish compliance with a token cap. Budgets
 bound delegated work too; they do not grant resources or extend authority.
 Keep a short durable checkpoint: current revision, verified results, unresolved
-findings, remaining delta and next discriminating action. Preserve failures and
-cost across retries; changing a contract requires an explicit recorded revision,
-not resetting history to erase an exhausted budget.
+findings, remaining delta and next discriminating action. Track attempts
+separately from time as described in [Discovery Loops](#discovery-loops).
+Preserve failures and cost across retries. A contract change requires an
+explicit recorded revision. Never reset history to erase an exhausted budget.
 
 `work next` supports one unchanged JSON task object per history. Its canonical
 digest includes additional fields but ignores JSON whitespace and key order.
@@ -179,9 +267,11 @@ solo work. When keeping a ready item for local implementation, briefly record
 the specific dependency, limit, or cost that motivated that decision.
 
 The lead owns the technical decisions, integration, and quality of the final
-result. Give each subagent a precise brief covering the specific review or edits,
-input locations, authorized read/write scope, expected result, acceptance checks,
-budget, model and effort, and when to stop or escalate. For implementation,
+result. When using [Discovery Loops](#discovery-loops), make assignment
+boundaries and any prediction about an integration discrepancy visible in
+advance. Give each subagent a precise brief covering the specific review or
+edits, input locations, authorized read/write scope, expected result, acceptance
+checks, budget, model and effort, and when to stop or escalate. For implementation,
 include the approved specification and plan versions when the route requires
 them. The lead inspects the actual changes, resolves conflicts, and verifies the
 integrated result against the specification.
@@ -264,6 +354,8 @@ artifacts; no extra skill or compulsory orchestrator is needed.
 
 Apply the same route for a plain-language request and for a named feature entry.
 Choose the phase from the requested outcome and the state of the specification.
+Use [Discovery Loops](#discovery-loops) for substantial work or on request
+in either phase, including when resuming an approved plan.
 
 **Prepare:** apply the [Discovery Contract](CONTRACT.md#discovery-contract).
 Compare requirements with current code and designs. Identify conflicts, missing
@@ -287,8 +379,10 @@ through the [feature approval check](#feature-approval-check) before drafting
 or assigning the plan. Reuse existing approvals. Follow
 the [execution plan](#execution-plan) procedure and present the plan for separate
 approval before changing product behavior or delegating implementation. Then
-implement in coherent steps with dependencies and checks. Review the integrated
-result against the approved scenarios and their requirement IDs. End with the
+implement in coherent steps with dependencies and checks. When resuming
+[Discovery Loops](#discovery-loops), use any integration gap in the handoff
+to explain the next prediction before testing it. Review the integrated result
+against the approved scenarios and their requirement IDs. End with the
 [patch handoff](CONTRACT.md#patch-handoff) in the final reply and in any
 delivery record, including the independent review of the delivered revision
 when required. Use existing task authority for any commit, PR or publication.

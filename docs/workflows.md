@@ -173,23 +173,67 @@ piece, then inspect its result. Compare total cost per accepted outcome, includi
 retries; unknown pricing remains unknown. The [record helper](workflow-format.md)
 has delegation and task templates; templates do not start workers.
 
+When the host hides an assignment, state its scope in the conversation before
+delegating. For example, “The plan reviewer will inspect the draft and fixtures
+read-only and report any missing acceptance cases.” Have the reviewer confirm
+that scope before starting. Check the actual commands and file changes against
+it, and flag gaps in the record. Keep the private message confidential.
+
+## Discovery Loops
+
+The [loop](../skills/agent-engineering-kit/core/WORKFLOW.md#discovery-loops)
+applies by default to substantial tasks, including solo and resumed work.
+For smaller tasks, request it explicitly, for example “Use Discovery Loops
+to check and fix the broken setup link.” Projects pinned to an earlier
+workflow keep their existing rules until an authorized upgrade.
+
+The agent collects data, analyzes the gap, forms a hypothesis and tests it.
+If the evidence supports a change and the current route permits it, the agent
+implements the change and evaluates its effect. Each remaining gap feeds the
+next cycle within the existing scope and budget. A read-only audit ends with
+an assessment of the findings. No cycle grants permission to edit or publish.
+
+An early diagnosis can be right. If integration contradicts it, use the
+unexpected result to test a different explanation. Suppose two workers report
+passing parser tests, yet order B is missing from the combined output. The lead
+pauses dependent reports. If a parser dropped B, it should be absent from the
+merge input. All three orders reached the merge, including B. The lead now
+suspects another order overwrote B. This predicts a shared merge key. Distinct
+keys would rule it out. Before any fix, the lead traces the merge and sees C
+replace B under the same customer ID. An authorized change switches the key
+to order ID. Once the integrated check shows all three correct orders, the
+lead delegates the independent reports and verifies both against those rows.
+
+At handoff, two consecutive intervals of 10 and 7 seconds account for 17
+seconds. Count attempts only from an explicit counter or unambiguous history.
+Otherwise report the count as unknown. If an attempt limit applies, confirm
+the remaining allowance before starting another attempt.
+
 ## Repair and modernization
 
-For example, an order must expose its status in both JSON and a tab-separated
-export. A plan that implements both paths but checks only JSON could accept a
-broken export. The reviewer can identify that gap and propose checking the row
-from the export command, including its separators. During acceptance, use the
-same order ID with two different statuses, then run each public command on
-both inputs. If JSON reports `packed` and `cancelled` correctly but
-both exported rows contain only the ID, report the missing export field and
-keep the requirement open. When both rows contain the correct status, tab and
-line ending, report the observed results for both interfaces. A completed task
-list and exit code zero are compatible with either outcome.
+Consider an order that must expose its status in both JSON and a tab-separated
+export (TSV). A reviewer spots that the plan checks only JSON and proposes
+checking the actual TSV rows. Here is how the [loop](#discovery-loops) works.
+For the same order ID, JSON reports `packed` and `cancelled` correctly on
+two inputs. Both TSV rows contain only the ID, even though the command exits
+successfully. Keep the requirement open.
+
+1. If the shared loader drops the status, the field should be missing before
+   the two paths diverge. Inspecting the shared input reveals both expected
+   values on their respective runs. Leave the loader unchanged.
+2. If the TSV writer omits the field, its input should contain the status
+   while its column list excludes it. Check both. Suppose the writer receives
+   the status but selects only the ID. With approval where required, add the
+   missing column and rerun both commands on the original inputs.
+3. Check both JSON statuses and the corresponding TSV values, tab and line
+   ending. Record the observed results in the existing task or conversation.
+   If a separator is still wrong, use that mismatch to guide the next check.
 
 Use `aek.py work template task` and `template attempt` when structured records
 help a long task survive interruptions. `work next` checks the supplied history,
-mandatory cases, budgets, unresolved findings and actual review receipt. Inspect
-the JSON `action`; exit 0 means the record was evaluated, not that work is done.
+mandatory cases, budgets, unresolved findings and review receipt. It cannot
+establish whether a hypothesis holds. Inspect the JSON `action` to see the
+decision. Exit 0 means the helper evaluated the record.
 The helper is read-only and can use stdin/stdout within narrow write scopes.
 Its installed `work next --help` supplies a synthetic example and explains the
 record format without requiring this repository. One history belongs to one
