@@ -1,13 +1,31 @@
 # Changelog
 
-## 1.0.0-rc.5 — 2026-12-24 (prerelease candidate)
+## 1.0.0 — 2026-12-24
+
+- Project overview and Upgrade Preview show what will change before an upgrade.
+  Moving from 0.x requires explicit major-version approval. Restore uses the
+  exact installed pin. Reconnection can reuse preserved project adaptations.
+- Project and standalone skill maintenance support explicit recovery after
+  interruption. Windows upgrades coordinate state replacement with linked
+  recovery through a project pin lock.
+- Generated project hints direct the session to the pinned entry and authority
+  rules before product files. Upgrade refreshes the managed hints for both
+  vendored and linked projects.
+- Check primary sources and weigh the strongest supported arguments on both sides
+  of material factual claims and technical proposals before acting. Reassess
+  conclusions when evidence, reasoning or conditions change.
+- Workflow summaries keep unresolved review requests visible and distinguish
+  insufficient or unstable repeated results. Read the [migration guide](docs/compatibility.md)
+  and the [validation scope](docs/validation.md#100-qualification).
+
+## 1.0.0-rc.5 — 2026-12-24 (unpublished prerelease candidate)
 
 - Check primary sources and weigh the strongest evidence on both sides of
   material factual claims and technical proposals. State when the evidence
   favors rejecting a proposal and revise the conclusion when material evidence
   changes. [Behavioral checks](docs/validation.md#evidence-based-technical-decisions)
 
-## 1.0.0-rc.4 — 2026-12-24 (prerelease candidate)
+## 1.0.0-rc.4 — 2026-12-24 (prerelease)
 
 - Project entry hints put the pinned entry and authority rules before product
   discovery. Project Upgrade replaces the managed hints for both vendored and
