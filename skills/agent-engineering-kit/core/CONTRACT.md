@@ -15,17 +15,20 @@ claim or recommend against the proposal and explain the reason and risk.
 Reassess objections and revise the conclusion when new evidence, a flaw in
 the reasoning or changed conditions warrants it. Hold the conclusion under
 pressure alone. If evidence is insufficient, name the gap and what would
-resolve it. Honor authorized user choices and ground factual conclusions
-in evidence.
+resolve it. In the answer, cite the substantive considerations on both sides
+and explain any change of conclusion. Honor authorized user choices and ground
+factual conclusions in evidence.
 
 Carry authority across investigation and retries. Analysis permits inspection.
-Check the route and approval gates before writing. Before choosing the direct
-route for a new entry point or journey, inspect reused behavior and establish
-the new path's material outcomes and failure paths from governing sources.
-Use feature preparation when plausible outcomes change what users receive,
-what data remains or what acceptance requires. Use it for substantial changes
-or new shared persistence or recovery guarantees even with a defined outcome.
-Escalating impact calls for the corresponding route and checks.
+Check the route and gates before writing. Use feature preparation for new
+user-facing capabilities or caller-facing entry points, public contract changes,
+substantial changes, shared persistence or recovery guarantees, and material
+product choices. Keep that route once the outcome is clear. Before asking about
+a choice, state the next required stage. On resumption, recover the route and
+first pending stage. An answer resolves the choice. Implementation requires
+separate decisions on the presented specification and bound plan, and readiness
+from the [approval check](WORKFLOW.md#feature-approval-check) before product,
+test or behavior changes. Escalating impact calls for the corresponding checks.
 
 When a real example informs a question, acceptance criterion or check, inspect
 and name its source there. See the [Discovery Contract](#discovery-contract).
@@ -57,7 +60,7 @@ unrelated changes. Read-only analysis, explanations and review proceed directly.
   the cause, then repeat the reproducer and relevant regression checks. Known,
   bounded fixes need no ceremonial specification or plan approval. Unknown causes
   call for diagnosis; unresolved product decisions call for feature preparation.
-- **Substantial features and high-impact changes:** use the two-phase procedure
+- **New features and high-impact changes:** use the two-phase procedure
   below. Shared contracts, permissions, persistent formats, migrations and
   cross-component invariants require this path even when the diff is short.
 - **Setup:** Initialize, Adopt, Upgrade and Recovery follow the two-phase
@@ -85,7 +88,8 @@ scope; do not require a separate plan just to save a requested draft.
    Investigate technical questions yourself. If plausible choices would give
    users different behavior or change acceptance, ask the owner about the
    remaining choices and wait for answers **before writing or presenting the
-   first specification draft**. Explain the observable tradeoff.
+   first specification draft**. Explain the observable tradeoff and name the
+   next required stage before pausing.
    Reuse decisions already supplied or delegated. After each answer, check the
    outcomes you intend to require against their sources. A decision about the
    ordinary path can leave an alternate path open. When those outcomes can
@@ -117,11 +121,11 @@ scope; do not require a separate plan just to save a requested draft.
    installer changes and releases, obtain [independent review and acceptance
    evidence](#verification-review-and-evidence). Report evidence and remaining gaps.
 
-These two decisions belong to the feature workflow itself. A request to
-implement, permission to write, or the absence of additional project-level
-approvals leaves each outstanding decision pending. Resolve it with the owner
-or their designated representative. A reviewer supplies findings; approval
-requires a separate decision by someone authorized to give it.
+These two decisions belong to the feature workflow itself. A requirements
+answer, request to implement, or permission to write leaves the outstanding
+approvals pending. Resolve them with the owner or their designated
+representative. A reviewer supplies findings. Approval requires a separate
+decision by someone authorized to give it.
 
 For these approval gates, an unambiguous response to the shown version such as
 “approved, proceed” is sufficient. Silence, approval of an unseen artifact, and

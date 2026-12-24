@@ -7,18 +7,18 @@ Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**[Prerelease candidate 1.0.0-rc.5](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.5)** · [Latest stable release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**[Prerelease candidate 1.0.0-rc.6](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.6)** · [Latest stable release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
 [Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Published release](#published-release-060) · [Project setup and maintenance](#what-happens-in-your-project)
 
 ## Quick start with Codex
 
-Use a reviewed `v1.0.0-rc.5` checkout or extract the candidate assets from
-[its prerelease page](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.5).
+Use a reviewed `v1.0.0-rc.6` checkout or extract the candidate assets from
+[its prerelease page](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.6).
 Use the ZIP and matching `SHA256SUMS` from the same package build:
 
 ```sh
-shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.5.zip -d ./aek-candidate
+shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.6.zip -d ./aek-candidate
 cd ./aek-candidate/agent-engineering-kit
 ```
 

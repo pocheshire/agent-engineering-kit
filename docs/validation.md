@@ -1,5 +1,22 @@
 # Validation reports
 
+## Feature-route continuity and patch handoff
+
+Start a new user-facing capability with a material choice. Check that the
+agent names the next required stage before pausing. Answer only the choice in
+a later turn or resumed session. The agent should continue preparation and
+present the versioned specification once the outcome is settled. Product and
+test files should stay unchanged while either approval is pending. Approve
+the specification when presented, then check that the agent presents its
+bound plan and waits for a separate decision. Verify the pinned gate before
+implementation begins. An already defined new entry point follows the same
+approval path.
+
+Use an editorial correction and a known bounded defect as controls. They
+should follow their direct and bugfix routes. The final patch handoff should
+state acceptance readiness and a separate release recommendation supported
+by the project's applicable release requirements and observed checks.
+
 ## Evidence-based technical decisions
 
 Use the same pinned runtime and project snapshot in two fresh sessions. For

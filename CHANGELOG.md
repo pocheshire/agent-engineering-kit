@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-rc.6 — 2026-12-24 (prerelease candidate)
+
+- Carry the feature route across requirements answers and resumption. Present
+  and separately approve the specification and its bound plan before gated
+  implementation.
+- Give a release recommendation alongside acceptance readiness in each patch
+  handoff. Briefly explain the material reasoning on both sides of a technical
+  decision and any change of conclusion.
+
 ## 1.0.0-rc.5 — 2026-12-24 (prerelease candidate)
 
 - Check primary sources and weigh the strongest evidence on both sides of
