@@ -1,13 +1,19 @@
 # Changelog
 
-## 1.0.0-rc.3 — 2026-12-24 (prerelease)
+## 1.0.0-rc.4 — 2026-12-24 (prerelease candidate)
+
+- Project entry hints put the pinned entry and authority rules before product
+  discovery. Project Upgrade replaces the managed hints for both vendored and
+  linked projects. [Validation](docs/validation.md#100-rc4-qualification)
+
+## 1.0.0-rc.3 — 2026-12-24 (unpublished qualification candidate)
 
 - Windows project maintenance uses a system-wide pin lock. Project Upgrade
   can replace the existing state file while remaining coordinated with linked
   recovery. [Windows requirements](docs/installation.md#recover-an-interrupted-operation)
   · [Validation](docs/validation.md#100-rc3-qualification)
 
-## 1.0.0-rc.2 — 2026-12-24 (prerelease)
+## 1.0.0-rc.2 — 2026-12-24 (unpublished qualification candidate)
 
 - Project and global-skill lifecycle operations record interrupted changes for
   explicit recovery. Use `aek.py recover-interrupted` for a project or

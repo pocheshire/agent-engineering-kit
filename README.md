@@ -7,17 +7,18 @@ Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Prerelease candidate 1.0.0-rc.3** · [Published release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**[Prerelease candidate 1.0.0-rc.4](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.4)** · [Latest stable release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
 [Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Published release](#published-release-060) · [Project setup and maintenance](#what-happens-in-your-project)
 
 ## Quick start with Codex
 
-Use a reviewed local `1.0.0-rc.3` checkout or extract a local candidate ZIP.
+Use a reviewed `v1.0.0-rc.4` checkout or extract the candidate assets from
+[its prerelease page](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.4).
 Use the ZIP and matching `SHA256SUMS` from the same package build:
 
 ```sh
-shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.3.zip -d ./aek-candidate
+shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.4.zip -d ./aek-candidate
 cd ./aek-candidate/agent-engineering-kit
 ```
 
@@ -57,7 +58,8 @@ from the candidate directory.
 
 Open the connected project as the primary folder in a fresh Codex chat and ask
 “Read this project's README, tell me its first setup step, and make no edits.”
-Look for reads through `.aek/ENTRY.md` and the selected pinned procedure. The
+Look for reads through `.aek/ENTRY.md` and the pinned authority rules before
+the session reads product files. The
 plugin list shows host installation, the audit checks the project pin, and the
 fresh task shows which instructions the session used. A vendored pin travels
 with the repository. A linked pin needs access to its recorded relative source.

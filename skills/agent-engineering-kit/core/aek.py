@@ -193,6 +193,42 @@ STABLE_LINKED_ENTRY = (
     b"assess only local evidence. Wait for the decision before opening the source.\n"
 )
 
+ORDERED_BOOTSTRAP_FROM = "1.0.0-rc.4"
+BOOTSTRAP_BATCH_RULE = (
+    b"Keep product file reads out of that batch. Listing paths and file metadata is allowed.\n"
+)
+ORDERED_BOOTSTRAP_BLOCK = (
+    b"\n<!-- AEK:BEGIN -->\n"
+    b"For AEK work, open .aek/ENTRY.md first. Before reading product file contents,\n"
+    b"use a separate step to read the authorized pinned Authority and trust section,\n"
+    b"scoped project rules, .aek/local.md and .aek/project.json.\n"
+    + BOOTSTRAP_BATCH_RULE +
+    b"<!-- AEK:END -->\n"
+)
+ORDERED_VENDORED_ENTRY = (
+    b"# Installed AEK (vendored)\n\n"
+    b"Before reading product file contents, use a separate step to read the\n"
+    b"[pinned entry](runtime/ENTRY.md), the [Authority and trust](runtime/CONTRACT.md#authority-and-trust)\n"
+    b"section, scoped project rules, [local.md](local.md) and [project.json](project.json).\n"
+    + BOOTSTRAP_BATCH_RULE +
+    b"\nFor an audit, follow the pinned entry's Audit route. If the pin is missing or\n"
+    b"changed, report the affected file and follow authorized exact-pin recovery.\n"
+)
+ORDERED_LINKED_ENTRY = (
+    b"# Installed AEK (linked)\n\n"
+    b"Resolve source in .aek/state.json relative to the project root and compare the\n"
+    b"path with host read scope and project policy. When the source is authorized,\n"
+    b"follow this order. Before reading product file contents, use a separate step to\n"
+    b"read its pinned ENTRY.md and the Authority and trust section of CONTRACT.md,\n"
+    b"scoped project rules, .aek/local.md and .aek/project.json.\n"
+    + BOOTSTRAP_BATCH_RULE +
+    b"\nFor an audit, follow the pinned entry's Audit route.\n"
+    b"For a requested project-local assessment, report available evidence and the\n"
+    b"unverified runtime. If a required linked read is restricted, preserve the pin\n"
+    b"and ask visibly in the user's language whether that read is allowed or to\n"
+    b"assess only local evidence. Wait for the decision before opening the source.\n"
+)
+
 class Conflict(Exception):
     pass
 
@@ -233,6 +269,8 @@ def required_for(version):
 
 def block_for(version):
     parsed = parse_version(version)
+    if parsed >= parse_version(ORDERED_BOOTSTRAP_FROM):
+        return ORDERED_BOOTSTRAP_BLOCK
     if parsed >= parse_version("1.0.0-rc.1"):
         return STABLE_BLOCK
     if parsed >= parse_version("0.5.1-rc.8"):
@@ -259,6 +297,8 @@ def block_for(version):
 
 def entry_for(version, strategy):
     parsed = parse_version(version)
+    if parsed >= parse_version(ORDERED_BOOTSTRAP_FROM):
+        return ORDERED_VENDORED_ENTRY if strategy == "vendored" else ORDERED_LINKED_ENTRY
     if parsed >= parse_version("1.0.0-rc.1"):
         return STABLE_VENDORED_ENTRY if strategy == "vendored" else STABLE_LINKED_ENTRY
     if strategy == "vendored":

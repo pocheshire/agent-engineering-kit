@@ -79,6 +79,73 @@ class UpgradeRecoveryTests(unittest.TestCase):
             action()
         self.assertEqual(before, self.snapshot(root))
 
+    def test_rc4_bootstrap_upgrade_orders_instruction_reads_and_preserves_owner_files(self):
+        candidate = self.incoming("1.0.0-rc.4")
+        previous_entry_sha = {
+            "vendored": "7fa33780d61937bef180b5cf1d7ecc20d253465282b7d48e8255421c077c6908",
+            "linked": "878c1159bc8cc70c125c020ff4f803a5fd88f6c9810a6831f204a9a507d04f06",
+        }
+        previous_block_sha = "dad5d1e75a37a055352ec47cdc4a4c2acc2f4f07cd21816b2297410ddee42fdd"
+        owner = b"# Owner instructions\r\nKeep this rule.\r\n"
+        for strategy in ("vendored", "linked"):
+            for revision in (1, 2, 3):
+                with self.subTest(strategy=strategy, revision=revision):
+                    target = self.root / (strategy + "-" + str(revision))
+                    target.mkdir()
+                    agents = target / "AGENTS.md"
+                    entry = target / ".aek/ENTRY.md"
+                    agents.write_bytes(owner)
+                    (target / "product.dat").write_bytes(b"\x00owner data\r\n\xff")
+                    (self.source / "VERSION").write_text("1.0.0-rc." + str(revision) + "\n")
+
+                    def cli(*args):
+                        result = subprocess.run(
+                            [sys.executable, "-IB", str(SCRIPT), args[0], str(target), *args[1:]],
+                            cwd=self.root, capture_output=True, text=True, timeout=30,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        return json.loads(result.stdout)
+
+                    self.assertEqual(cli("install", "--strategy", strategy, "--source",
+                                         self.relative(self.source))["status"], "installed")
+                    self.assertTrue(agents.read_bytes().startswith(owner))
+                    self.assertEqual(aek.digest(agents.read_bytes()[len(owner):]), previous_block_sha)
+                    self.assertEqual(aek.digest(entry.read_bytes()), previous_entry_sha[strategy])
+                    self.assertEqual(cli("audit")["static_validation"], "pass")
+                    local = target / ".aek/local.md"
+                    local.write_bytes(local.read_bytes() + b"\nOwner adaptation.\r\n")
+                    before = self.snapshot(target)
+                    old_source = self.snapshot(self.source)
+                    new_source = self.snapshot(candidate)
+
+                    preview = cli("upgrade", "--source", self.relative(candidate), "--preview")
+                    self.assertEqual(self.snapshot(target), before)
+                    self.assertEqual(cli("upgrade", "--source", self.relative(candidate), "--expect-preview",
+                                         preview["preview_id"])["status"], "upgraded")
+                    for text in (agents.read_bytes(), entry.read_bytes()):
+                        self.assertIn(b"Authority and trust", text)
+                        self.assertIn(b"scoped project rules", text)
+                        self.assertIn(b"local.md", text)
+                        self.assertIn(b"project.json", text)
+                        self.assertRegex(text, rb"Before reading product file contents,\s+use a separate step")
+                        self.assertIn(b"Keep product file reads out of that batch.", text)
+                        self.assertIn(b"Listing paths and file metadata is allowed.", text)
+                    self.assertTrue({"AGENTS.md", ".aek/ENTRY.md"} <= {row["path"] for row in preview["changes"]})
+                    if strategy == "vendored":
+                        self.assertIn(b"runtime/CONTRACT.md#authority-and-trust", entry.read_bytes())
+                        self.assertIn(b"report the affected file", entry.read_bytes())
+                    else:
+                        text = entry.read_bytes()
+                        self.assertLess(text.index(b"host read scope"), text.index(b"Authority and trust"))
+                        self.assertIn(b"Wait for the decision before opening the source.", text)
+                    self.assertEqual(cli("audit")["static_validation"], "pass")
+                    self.assertEqual(cli("uninstall")["status"], "uninstalled")
+                    preserved = ("product.dat", ".aek/local.md", ".aek/project.json")
+                    self.assertEqual(self.snapshot(target), {"AGENTS.md": owner,
+                                     **{name: before[name] for name in preserved}})
+                    self.assertEqual(self.snapshot(self.source), old_source)
+                    self.assertEqual(self.snapshot(candidate), new_source)
+
     def test_cli_upgrade_and_restore_reject_unsupported_resources_before_writes(self):
         def cli(*args):
             return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)],

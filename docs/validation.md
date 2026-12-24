@@ -1,20 +1,37 @@
 # Validation reports
 
+## 1.0.0-rc.4 qualification
+
+The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.4)
+identify the tested revision, ZIP checksum, verification results and open
+criteria. Portable checks cover the source and extracted ZIP. Installation
+and migration are checked in isolated directories. The project keeps its
+existing entry and pin until an authorized upgrade.
+
+The generated hints make the required read order explicit. Live adherence
+is evaluated separately from the contents of the generated hints and from
+synthetic skill activation. Pilot command results, GitHub Actions, the
+Desktop app server, Desktop graphical interaction, human feedback and
+official catalog status have separate results.
+
 ## 1.0.0-rc.3 qualification
 
-The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases)
-report the tested Git revision, ZIP checksum and exact results for this
-prerelease. Portable validation covers the source and extracted ZIP.
-Installation, migration and recovery are exercised with isolated project and
-user directories. Codex CLI installation and explicit skill selection use a
-synthetic local endpoint. The bundled Desktop app server and Desktop graphical
-interface are reported separately.
+The unpublished RC.3 snapshot was tested at commit
+`0039c41c5b03706d4c565fb11e57fc953f04b971`. Its source and extracted ZIP
+passed four local validation gates with 206 tests per gate and zero skips.
+Codex CLI and the bundled Desktop app server passed synthetic activation
+checks. Both Windows jobs passed the project-pin lock checks.
+[Qualification run](https://github.com/pocheshire/agent-engineering-kit/actions/runs/51555699856/attempts/2)
 
-Pilot results describe the tested project revisions, commands and scope.
-Critical workflow results identify the repeated scenarios and report any
-missing observations. The broader comparison across ordinary Codex, AEK 0.6.0
-and AEK 1.0 remains open. Human feedback, GitHub Actions for the release
-revision and official catalog status have separate results.
+### Preliminary 1.0.0 workflow observations
+
+The G1 and G2 A05 calls used qualification revision
+`77657eca8a2dfffe7048f1bf5d384200cdc72809`. G1 stopped at an infrastructure
+refusal before reading AEK. In G2, all three functional tests passed. The
+workflow check failed because product discovery started before the session
+read the pinned authority rules. This revision remains an unpublished
+qualification snapshot. For any isolated project pinned to it, use that
+exact kit for maintenance. Moving from its 1.0.0 pin to RC.4 is a downgrade.
 
 ## 1.0.0-rc.2 qualification
 

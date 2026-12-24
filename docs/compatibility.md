@@ -6,6 +6,10 @@ file sets and managed entry bytes defined by their own release. Upgrade can
 migrate those pins with the applicable major approval. Restore uses their
 exact existing manifest.
 
+The managed entry hints for vendored and linked projects change in
+1.0.0-rc.4. Earlier candidate pins retain their original managed bytes.
+Review the entry changes in Upgrade Preview before applying the migration.
+
 Windows project installation, upgrade and recovery require a local volume with
 a readable volume and directory identity and access to the system-wide pin
 mutex. Network project directories and volumes without a usable identity are
