@@ -57,15 +57,17 @@ feature work should not activate the setup skill.
 
 The repository plugin exposes the setup entry and four project workflow
 skills. The portable manifest and Codex compatibility manifest point to the
-same skill directory. Once the release tag is available, install it in Codex CLI.
+same skill directory. Install AEK from the reviewed release tag in Codex CLI.
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.6.0
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.0.0
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
 
 For a local release, use `codex plugin marketplace add /path/to/agent-engineering-kit`.
+If your CLI lacks `--ref`, check out `v1.0.0` with Git and register that checkout
+as a local marketplace.
 Start a new chat and ask the natural setup question. Inspect/refresh with:
 
 ```sh
@@ -74,12 +76,12 @@ codex plugin marketplace upgrade agent-engineering-kit
 ```
 
 A source pinned to a tag stays on that tag when refreshed. To switch from an
-older tag to `v0.6.0` once it is available, replace the marketplace pin and
+older tag to `v1.0.0`, replace the marketplace pin and
 install AEK again:
 
 ```sh
 codex plugin marketplace remove agent-engineering-kit
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.6.0
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.0.0
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```

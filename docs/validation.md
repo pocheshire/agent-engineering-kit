@@ -1,5 +1,18 @@
 # Validation reports
 
+## 1.0.0 qualification
+
+The [release notes for v1.0.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0)
+record the exact Git revision, ZIP checksum and verification outcomes. Portable
+validation covers the source and extracted ZIP. Historical compatibility checks exercise older project and standalone pins. Transaction
+checks cover interruption, rollback, recovery and competing writers.
+
+Report Codex CLI and Desktop app server activation separately from Desktop GUI,
+user feedback and official catalog review. Pilot results identify the tested
+project revisions and commands. The critical workflow observations and broader
+comparison use their own evidence. Results on earlier tags apply to their
+respective revisions.
+
 ## Feature-route continuity and patch handoff
 
 Start a new user-facing capability with a material choice. Check that the

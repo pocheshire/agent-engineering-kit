@@ -7,22 +7,21 @@ Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**[Prerelease candidate 1.0.0-rc.6](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.6)** · [Latest stable release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**Version 1.0.0** · [Release and checksums](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
-[Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Published release](#published-release-060) · [Project setup and maintenance](#what-happens-in-your-project)
+[Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Release installation](#release-installation) · [Project setup and maintenance](#what-happens-in-your-project)
 
 ## Quick start with Codex
 
-Use a reviewed `v1.0.0-rc.6` checkout or extract the candidate assets from
-[its prerelease page](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0-rc.6).
+Use a reviewed `v1.0.0` checkout or extract the release ZIP.
 Use the ZIP and matching `SHA256SUMS` from the same package build:
 
 ```sh
-shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.6.zip -d ./aek-candidate
-cd ./aek-candidate/agent-engineering-kit
+shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0.zip -d ./aek-release
+cd ./aek-release/agent-engineering-kit
 ```
 
-From the candidate root, use Python 3.9 or later to verify the kit and inspect
+From the release root, use Python 3.9 or later to verify the kit and inspect
 the projects you intend to use. This example examines two neighboring project
 directories. Use the actual paths you have chosen.
 
@@ -36,7 +35,7 @@ existing pin, use [upgrade preview](docs/installation.md#overview-and-upgrade-pr
 and the [major-version migration guidance](docs/compatibility.md) before applying
 an update.
 
-In the Codex profile where you want to test the candidate, register this local
+In the Codex profile where you want to use AEK, register this local
 directory and verify that the plugin is installed and enabled. If the profile
 already uses this marketplace name, review its current source before switching.
 The [platform guide](docs/platforms.md#codex-repository-plugin) covers marketplace
@@ -52,7 +51,7 @@ Open `example-a` as the primary folder in Codex and start a chat. Ask “Connect
 to this project and preserve its existing rules.” Review and approve the proposed
 changes, then check the selected pin and its static integrity with
 `python3 -IB skills/agent-engineering-kit/core/aek.py audit ../example-a`
-from the candidate directory.
+from the release directory.
 
 ### Verify the connection
 
@@ -121,7 +120,7 @@ capacity waits on the AEK CLI run and operator recovery on the Spec Kit iOS
 run. They describe these two features. [Trial conditions and release verification](docs/validation.md#051-release)
 · [GitHub's stock workflow](https://github.com/github/spec-kit/blob/v1.4.5/workflows/speckit/workflow.yml)
 
-## Published release 0.6.0
+## Release installation
 
 Use the repository plugin for the setup skill and all four named workflow
 skills. The standalone global skill provides the setup entry. Both use the
@@ -129,10 +128,10 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 
 ### Repository plugin
 
-To install the published 0.6.0 plugin in Codex CLI, run
+To install the 1.0.0 plugin in Codex CLI, run
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.6.0
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.0.0
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
@@ -149,7 +148,7 @@ readiness for AEK.” If you already use an older marketplace tag, follow the
 Install the published standalone skill from a reviewed release checkout.
 
 ```sh
-git clone --branch v0.6.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
+git clone --branch v1.0.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
 cd agent-engineering-kit
 python3 -B scripts/install_skill.py
 ```
