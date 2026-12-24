@@ -1,6 +1,6 @@
 # Validation reports
 
-## 1.0.0-rc.2 qualification
+## 1.0.0-rc.3 qualification
 
 The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases)
 report the tested Git revision, ZIP checksum and exact results for this
@@ -15,6 +15,15 @@ Critical workflow results identify the repeated scenarios and report any
 missing observations. The broader comparison across ordinary Codex, AEK 0.6.0
 and AEK 1.0 remains open. Human feedback, GitHub Actions for the release
 revision and official catalog status have separate results.
+
+## 1.0.0-rc.2 qualification
+
+Four local offline gates passed on the source and extracted ZIP with Python
+3.9.6 and 3.13.15. Codex CLI and the bundled Desktop app server passed the
+synthetic local activation check. The Windows GitHub Actions jobs each
+reported 41 access-denied errors while replacing a project state file.
+All three standalone skill cleanup tests passed in both Windows jobs.
+[Qualification run](https://github.com/pocheshire/agent-engineering-kit/actions/runs/51553340339)
 
 ## 0.6.0 release candidate
 

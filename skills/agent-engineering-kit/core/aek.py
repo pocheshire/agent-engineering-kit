@@ -449,6 +449,17 @@ def locked_pin(root):
 
 @contextmanager
 def locked_project(journal, recovering=False):
+    if os.name == "nt":
+        transactions = transaction_core()
+        try:
+            # Validate and guard the destination before creating filesystem locks,
+            # including the first installation where there is no pin file yet.
+            with transactions.hold_windows_pin(journal.target), locked(journal, recovering=recovering):
+                read(journal.target, ".aek/state.json")
+                yield
+        except transactions.TransactionError as exc:
+            raise Conflict(str(exc)) from exc
+        return
     with locked(journal, recovering=recovering):
         if read(journal.target, ".aek/state.json") is None:
             yield
@@ -473,7 +484,7 @@ def transact(root, changes, journal=None, validate=None, expected=None):
     transactions = transaction_core()
     if journal is None:
         journal = transactions.Journal(project_journal(root), root, "project")
-        with locked(journal):
+        with locked_project(journal):
             return transact(root, changes, journal, validate, expected)
     return transactions.FileTransaction(journal, lambda name: safe(root, name)).apply(changes, validate, expected)
 

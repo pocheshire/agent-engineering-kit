@@ -66,6 +66,30 @@ def read_file(path):
     return path.read_bytes()
 
 
+def windows_open_handle(kernel, path, access, disposition, flags):
+    import ctypes
+    from ctypes import wintypes
+
+    open_file = kernel.CreateFileW
+    open_file.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                          wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    open_file.restype = wintypes.HANDLE
+    # Share read, write and deletion. The caller verifies the object's identity.
+    handle = open_file(str(path), access, 7, None, disposition, flags, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return handle
+
+
+def windows_close_handle(kernel, handle):
+    from ctypes import wintypes
+
+    close = kernel.CloseHandle
+    close.argtypes = (wintypes.HANDLE,)
+    close.restype = wintypes.BOOL
+    close(handle)
+
+
 def open_lock(path, create, read_only=False):
     if os.name != "nt":
         flags = (os.O_RDONLY if read_only else os.O_RDWR) | getattr(os, "O_NOFOLLOW", 0)
@@ -74,38 +98,23 @@ def open_lock(path, create, read_only=False):
             flags |= os.O_CREAT | os.O_EXCL
         return os.open(path, flags, 0o600)
 
-    # Share deletion so the active owner can retire the name before closing it.
-    # An opener always checks that its descriptor still names this path.
     import ctypes
-    from ctypes import wintypes
     import msvcrt
 
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    open_file = kernel.CreateFileW
-    open_file.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
-                          wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
-    open_file.restype = wintypes.HANDLE
     access = 0x80000000 if read_only else 0xC0000000
-    handle = open_file(str(path), access, 7, None, 1 if create else 3, 0x00200080, None)
-    if handle == wintypes.HANDLE(-1).value:
-        raise ctypes.WinError(ctypes.get_last_error())
+    handle = windows_open_handle(kernel, path, access, 1 if create else 3, 0x00200080)
     try:
         return msvcrt.open_osfhandle(handle, (os.O_RDONLY if read_only else os.O_RDWR) | os.O_BINARY)
     except Exception:
-        close = kernel.CloseHandle
-        close.argtypes = (wintypes.HANDLE,)
-        close(handle)
+        windows_close_handle(kernel, handle)
         raise
 
 
-def lock_descriptor(fd, pin=False):
+def lock_descriptor(fd):
     if os.name == "nt":
         import msvcrt
 
-        if pin:
-            # Windows byte-range locks are mandatory. Lock beyond the data a
-            # normal reader consumes, without extending the installed pin file.
-            os.lseek(fd, 1 << 60, os.SEEK_SET)
         msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
     else:
         import fcntl
@@ -160,14 +169,89 @@ def writer(journal, recovering=False):
 
 
 @contextmanager
+def hold_windows_pin(project):
+    # MoveFileExW cannot replace an open destination, even with delete
+    # sharing. Use a host-wide mutex keyed to the directory, not the pin file.
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    drive_type = kernel.GetDriveTypeW
+    drive_type.argtypes = (wintypes.LPCWSTR,)
+    drive_type.restype = wintypes.UINT
+    # Removable, fixed, optical and RAM volumes share this host's namespace.
+    if drive_type(project.anchor) not in (2, 3, 5, 6):
+        raise TransactionError("Windows pin locking requires a known local project volume: " + str(project))
+
+    identity = windows_directory_id(kernel, project)
+    name = "Global\\AEKProjectPin-" + sha256(identity)
+    create = kernel.CreateMutexW
+    create.argtypes = (wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR)
+    create.restype = wintypes.HANDLE
+    wait = kernel.WaitForSingleObject
+    wait.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    wait.restype = wintypes.DWORD
+    release = kernel.ReleaseMutex
+    release.argtypes = (wintypes.HANDLE,)
+    release.restype = wintypes.BOOL
+    handle = create(None, False, name)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        result = wait(handle, 0)
+        if result == 0x102:  # WAIT_TIMEOUT
+            raise TransactionError("Installed pin is busy: " + str(project))
+        if result == 0xFFFFFFFF:  # WAIT_FAILED
+            raise ctypes.WinError(ctypes.get_last_error())
+        if result not in (0, 0x80):  # WAIT_OBJECT_0 or WAIT_ABANDONED
+            raise TransactionError("Unexpected result from Windows pin locking: " + str(result))
+        try:
+            if windows_directory_id(kernel, project) != identity:
+                raise TransactionError("Project directory changed while acquiring the pin lock; retry")
+            yield
+        finally:
+            if not release(handle):
+                raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        windows_close_handle(kernel, handle)
+
+
+def windows_directory_id(kernel, project):
+    import ctypes
+    from ctypes import wintypes
+
+    class FileIdInfo(ctypes.Structure):
+        _fields_ = (("volume", ctypes.c_uint64), ("file_id", ctypes.c_ubyte * 16))
+
+    query = kernel.GetFileInformationByHandleEx
+    query.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
+    query.restype = wintypes.BOOL
+    # FILE_READ_ATTRIBUTES, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS
+    handle = windows_open_handle(kernel, project, 0x80, 3, 0x02000000)
+    try:
+        info = FileIdInfo()
+        if not query(handle, 18, ctypes.byref(info), ctypes.sizeof(info)):  # FileIdInfo
+            raise ctypes.WinError(ctypes.get_last_error())
+        if not info.volume or not any(info.file_id):
+            raise TransactionError("Cannot identify the Windows project directory: " + str(project))
+        return info.volume.to_bytes(8, "little") + bytes(info.file_id)
+    finally:
+        windows_close_handle(kernel, handle)
+
+
+@contextmanager
 def hold_pin(path):
     """Keep cooperating project writers from changing a linked repair's pin."""
     if path.is_symlink() or not path.is_file():
         raise TransactionError("Installed pin is unavailable; preserve the linked source")
+    if os.name == "nt":
+        with hold_windows_pin(path.parent.parent):
+            yield
+        return
     fd = open_lock(path, create=False, read_only=True)
     try:
         try:
-            lock_descriptor(fd, pin=True)
+            lock_descriptor(fd)
         except OSError as exc:
             if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
                 raise

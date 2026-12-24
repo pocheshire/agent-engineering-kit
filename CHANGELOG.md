@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.3 — 2026-12-24 (prerelease)
+
+- Windows project maintenance uses a system-wide pin lock. Project Upgrade
+  can replace the existing state file while remaining coordinated with linked
+  recovery. [Windows requirements](docs/installation.md#recover-an-interrupted-operation)
+  · [Validation](docs/validation.md#100-rc3-qualification)
+
 ## 1.0.0-rc.2 — 2026-12-24 (prerelease)
 
 - Project and global-skill lifecycle operations record interrupted changes for

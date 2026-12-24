@@ -373,6 +373,55 @@ runpy.run_path(script, run_name="__main__")
             if blocked.exists():
                 blocked.chmod(original_mode)
 
+    def test_project_pin_guard_is_isolated_and_released_after_owner_death(self):
+        project = self.project("primary")
+        independent = self.project("independent")
+        self.shell(AEK, "install", project)
+        self.shell(AEK, "install", independent)
+        alias = project.with_name("PRIMARY")
+        if not alias.exists() or not alias.samefile(project):
+            alias = independent / ".." / project.name
+        before = snapshot(project)
+        ready = self.root / "pin-guard-ready"
+        child = """
+import runpy, sys, time
+from pathlib import Path
+
+entry, root, ready = sys.argv[1:]
+api = runpy.run_path(entry)
+with api["locked_pin"](Path(root)):
+    Path(ready).write_text("held")
+    time.sleep(45)
+"""
+        arguments = [sys.executable, "-IB", "-c", child, str(AEK), str(project), str(ready)]
+        active = subprocess.Popen(arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(active.stdout.close)
+        self.addCleanup(active.stderr.close)
+        try:
+            deadline = time.monotonic() + 8
+            while not ready.exists() and active.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(ready.is_file())
+            preview = self.shell(AEK, "upgrade", alias, "--preview")
+            self.assertEqual(preview["changes"], [])
+            self.assertEqual(snapshot(project), before)
+            if os.name == "nt":
+                # A non-cooperating owner can replace the pin while the Windows
+                # guard continues to protect the same physical project.
+                pin = project / ".aek/state.json"
+                replacement = self.root / "owner-pin"
+                replacement.write_bytes(pin.read_bytes())
+                os.replace(replacement, pin)
+            busy = self.shell(AEK, "uninstall", alias, expected=2)
+            self.assertIn("pin is busy", busy["error"])
+            self.assertEqual(snapshot(project), before)
+            self.assertEqual(self.shell(AEK, "uninstall", independent)["status"], "uninstalled")
+        finally:
+            if active.poll() is None:
+                active.kill()
+            active.communicate(timeout=5)
+        self.assertEqual(self.shell(AEK, "uninstall", alias)["status"], "uninstalled")
+
     def test_two_projects_share_live_lock_and_recovery_of_same_physical_source(self):
         shared = self.root / "Shared"
         trusted = self.root / "trusted"

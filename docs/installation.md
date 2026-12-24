@@ -232,6 +232,13 @@ can still race a filesystem replacement itself. The recovery guarantee covers
 process interruption on the available filesystem. Power-loss durability, disk
 loss and backups already lost by older installers are outside that guarantee.
 
+On Windows, project writes, including initial installation, require a local
+project volume, a usable volume and directory identity, and access to a
+system-wide mutex. AEK rejects a remote or unidentified project volume before
+creating its transaction files. Cooperating processes on the same machine
+share the mutex. Linked recovery checks the project pin without creating a
+lock file in the project.
+
 `aek.py uninstall TARGET` removes unchanged managed files and its AGENTS marker.
 User-owned adaptations remain. Removal refuses modified managed content.
 

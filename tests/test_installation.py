@@ -8,6 +8,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -99,6 +100,23 @@ class InstallationTests(unittest.TestCase):
                          original + aek.block_for(installed["kit_version"]))
         aek.uninstall(self.project)
         self.assertEqual((self.project / "AGENTS.md").read_bytes(), original)
+
+    def test_windows_install_checks_the_project_volume_before_opening_a_writer(self):
+        agents = self.project / "AGENTS.md"
+        agents.write_bytes(b"# Owner instructions\n")
+        before = self.snapshot()
+        transactions = aek.transaction_core()
+        unsupported = transactions.TransactionError("Windows pin locking requires a known local project volume")
+        windows_os = SimpleNamespace(name="nt", path=os.path)
+        with patch.object(aek, "os", windows_os), \
+                patch.object(transactions, "hold_windows_pin", side_effect=unsupported) as guard, \
+                patch.object(transactions, "writer") as writer:
+            with self.assertRaisesRegex(aek.Conflict, "known local project volume"):
+                self.install()
+        guard.assert_called_once_with(self.project)
+        writer.assert_not_called()
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(list(self.project.iterdir()), [agents])
 
     def test_generated_marker_follows_source_version(self):
         legacy = "4c87ee649fa18d4433736d7290f65d0d0e0b9e2ca8dc0392bbaecaeb22f688d2"

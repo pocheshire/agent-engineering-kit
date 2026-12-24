@@ -6,6 +6,12 @@ file sets and managed entry bytes defined by their own release. Upgrade can
 migrate those pins with the applicable major approval. Restore uses their
 exact existing manifest.
 
+Windows project installation, upgrade and recovery require a local volume with
+a readable volume and directory identity and access to the system-wide pin
+mutex. Network project directories and volumes without a usable identity are
+outside that write scope. See [interrupted operation recovery](installation.md#recover-an-interrupted-operation)
+for the lock and linked recovery behavior.
+
 Version 0.6.0 introduces [Discovery Loops](workflows.md#discovery-loops)
 for substantial tasks. Smaller tasks use them on request. Existing projects
 keep their pinned rules until you upgrade each project. An upgrade from
