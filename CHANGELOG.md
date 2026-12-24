@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.5 — 2026-12-24 (prerelease candidate)
+
+- Check primary sources and weigh the strongest evidence on both sides of
+  material factual claims and technical proposals. State when the evidence
+  favors rejecting a proposal and revise the conclusion when material evidence
+  changes. [Behavioral checks](docs/validation.md#evidence-based-technical-decisions)
+
 ## 1.0.0-rc.4 — 2026-12-24 (prerelease candidate)
 
 - Project entry hints put the pinned entry and authority rules before product

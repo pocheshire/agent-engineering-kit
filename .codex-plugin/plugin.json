@@ -1,6 +1,6 @@
 {
   "name": "agent-engineering-kit",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0-rc.5",
   "description": "Prepare new and existing projects for autonomous agent development.",
   "author": {
     "name": "Agent Engineering Kit contributors"
