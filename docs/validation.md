@@ -1,20 +1,34 @@
 # Validation reports
 
-## 1.0.0-rc.3 qualification
+## 1.0.0 qualification
 
-The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases)
-report the tested Git revision, ZIP checksum and exact results for this
-prerelease. Portable validation covers the source and extracted ZIP.
-Installation, migration and recovery are exercised with isolated project and
-user directories. Codex CLI installation and explicit skill selection use a
-synthetic local endpoint. The bundled Desktop app server and Desktop graphical
-interface are reported separately.
+The [matching release notes](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0)
+are the acceptance record for this tag. They identify the Git revision, ZIP
+checksum and exact outcomes. Portable validation runs against the source and
+extracted ZIP.
+
+Historical compatibility checks exercise old vendored and linked project pins
+and older standalone installations. Transaction checks cover atomic replacement,
+interruption, rollback, explicit recovery, competing writers and preservation
+of owner changes. Installation and migration use isolated directories.
+
+Codex CLI installation and explicit skill selection use a synthetic loopback
+endpoint. Desktop app server activation is a separate result. Desktop graphical
+interaction, real-user feedback and official catalog review require their own
+evidence. The release record also identifies the public GitHub Actions run.
 
 Pilot results describe the tested project revisions, commands and scope.
 Critical workflow results identify the repeated scenarios and report any
 missing observations. The broader comparison across ordinary Codex, AEK 0.6.0
-and AEK 1.0 remains open. Human feedback, GitHub Actions for the release
-revision and official catalog status have separate results.
+and AEK 1.0 remains open.
+
+## 1.0.0-rc.3 qualification
+
+The Windows 3.9 and 3.13 jobs passed after the project pin lock change,
+including the contention and project-volume checks. Isolated historical checks
+also exercised vendored and linked project pins from 0.1.1, 0.5.3 and 0.6.0,
+and standalone installations from 0.5.3 and 0.6.0.
+[Qualification run](https://github.com/pocheshire/agent-engineering-kit/actions/runs/51555699856)
 
 ## 1.0.0-rc.2 qualification
 
