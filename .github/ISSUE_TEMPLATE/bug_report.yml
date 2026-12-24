@@ -5,10 +5,11 @@ body:
     id: reproduction
     attributes:
       label: Reproduction and expected behavior
-      description: Include AEK and host versions. Remove private data and credentials.
+      description: Include the kit and project pin versions, host and Python versions, connection strategy, and the command or request using an isolated example. Remove private data and credentials.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
       label: Observed results and validation category
+      description: Include the exit code, relevant output and the exact revision tested. Identify whether the result concerns CLI behavior, installation, host activation or project checks.

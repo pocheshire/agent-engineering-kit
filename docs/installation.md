@@ -30,6 +30,22 @@ the affected behavior. For shared policies or conflicts, record the source,
 decision, consumers and verification. On upgrade, repeat the scenario that
 exposed a known previous conflict. See [adapt project rules](../skills/agent-engineering-kit/core/MAINTENANCE.md#adapt-project-rules).
 
+## Reconnect with retained adaptations
+
+After Uninstall, explicitly request reuse of the saved settings:
+
+```sh
+python3 -IB skills/agent-engineering-kit/core/aek.py install example-project --reuse-adaptations
+```
+
+Select the desired installation strategy and its authorized source as for
+adoption. AEK validates both `.aek/project.json` and `.aek/local.md`, preserves
+their bytes, and appends the current marker after the original owner text.
+An empty runtime directory is allowed. A stale marker, an incomplete pair,
+unsupported schema, outstanding transaction or other managed content needs
+reconciliation before the operation can proceed. Review the retained rules
+against the selected pin and the current scope.
+
 ## Linked
 
 Keep the KIT in a stable relative layout, for example sibling directories:
@@ -64,6 +80,10 @@ check reports “AEK is not installed”; the agent then assesses existing workf
 against the loaded KIT and reports strengths, gaps and adoption prerequisites.
 No installation is performed. “Not installed” alone does not mean incompatible;
 file-based findings also do not prove that product tests ran.
+An interrupted linked transaction makes the source unavailable for inspection.
+Audit reports the pending recovery and any independently observed project findings.
+After explicit recovery, rerun Audit to determine which runtime files are missing
+or changed.
 
 First explicitly obtain a trusted newer KIT. Run Upgrade from its core. For linked
 installs pass `--source` with the intended new relative source if it moved. Upgrade
@@ -80,6 +100,10 @@ shared source or state just to bypass the conflict.
 Upgrade also rejects downgrades, changed bytes under equal version precedence,
 and unsupported adaptation schemas.
 
+Upgrade checks the installed version's required runtime files before comparing
+content. A missing required file is named in the error. Restore the exact
+installed pin first, then retry Upgrade.
+
 When an older installation upgrades to 0.3.0-rc.1 or later, Upgrade replaces
 the exact legacy AEK block in AGENTS.md as part of the same transaction as the
 pin update. The new block tells the agent to open the AEK workflow before
@@ -95,9 +119,35 @@ and explicit `--allow-major`; the flag does not grant permission. Resolve the ac
 manually; never delete state or force-install to conceal adaptations.
 
 A preserved local runtime edit can make the static baseline audit fail after a
-successful non-overlapping update. That result is intentional: the edit remains
-local and unverified against upstream. Do not rewrite its hash to manufacture a
-pass. Review/reconcile the adaptation separately.
+successful non-overlapping update. An applied upgrade returns `upgraded` with
+code 0 and reports the separate `resulting_static_validation` and any
+`integrity_findings`. Audit returns code 2 for failed installed integrity.
+Review the local difference while retaining the upstream baseline hash.
+
+## Overview and upgrade preview
+
+```sh
+python3 -IB skills/agent-engineering-kit/core/aek.py overview example-a example-b
+python3 -IB skills/agent-engineering-kit/core/aek.py upgrade example-a --preview
+```
+
+Overview reports each explicitly listed project's pin, installation strategy,
+integrity and availability. With `--source RELATIVE_CORE`, it compares the
+recorded pin with the trusted comparison release. The source path is relative
+to each project. Exit 0 means every requested assessment completed, including an
+assessment that found AEK absent or found a known integrity issue. Exit 1 means
+partial assessment. Exit 2 means invalid input or no assessable target.
+Inspect each project's status and its comparison result.
+
+Preview uses the same preflight as Upgrade. It lists planned managed paths and
+their before/after hashes, changes to the runtime pin, retained differences and
+expected static validity. A blocking condition returns code 2 and its reason.
+After the applicable upgrade approvals, pass `--expect-preview PREVIEW_ID` on
+the corresponding Upgrade to reject changed inputs. Supply the same source and
+major-migration flag when applicable. The preview ID binds the observed files
+and incoming bundle. Review semantic policy conflicts and changes in other
+applicable instructions through the project rules procedure. Overview and
+preview are read-only.
 
 ## Recover unavailable instructions
 
@@ -131,7 +181,11 @@ the damaged file to verify itself.
 
 Linked recovery restores the original relative source. If writing that dependency
 is authorized, add `--allow-linked-write`; otherwise the agent asks for that scope.
-A matching source/version alone grants no external write permission. For global
+A matching source/version alone grants no external write permission. The pin
+does not record the previous mode of a missing file. On POSIX, Restore creates
+the missing file with owner-only permissions (`0600`) and preserves ordinary
+permissions on existing files it replaces. For a shared linked source, verify
+read access for the intended users separately under its access policy. For global
 skills with an installation receipt, run `python3 scripts/install_skill.py --repair`
 from the exact reviewed release. Its source must match every receipt hash;
 confirmed damaged files need, for example, `--replace core/ENTRY.md`.
@@ -141,6 +195,42 @@ installation strategy to conceal an unavailable dependency.
 
 Verify audit, preservation and applicable project checks after recovery. Audit is
 still read-only; a repair request separately authorizes its bounded writes.
+
+## Recover an interrupted operation
+
+Use the complete reviewed kit and explicitly authorize recovery for the affected
+installation. After process termination, the transaction record distinguishes
+an operation that still needs rollback from a committed operation with cleanup
+remaining. Run the command that matches the original scope:
+
+```sh
+python3 -IB skills/agent-engineering-kit/core/aek.py recover-interrupted example-project
+python3 -IB scripts/install_skill.py --recover-interrupted --skills-dir example-skills
+```
+
+For a linked-source transaction, use a project with the same pin and add
+`--allow-linked-write` only with authority to recover the shared directory.
+The physical source is shared across its project paths. Recovery returns
+`rolled_back`, `committed` or `unchanged`. A busy destination, unknown record,
+missing backup or foreign file change requires inspection before retrying.
+Preserve the record and backup for that inspection. Audit and overview can show
+the pending operation without changing it.
+
+The standalone installer stops before moving an installed skill when it cannot
+remove the old copy safely. If explicit recovery identifies a permission
+problem in a committed backup left by an earlier installer, inspect the
+journal and confirm the named path is part of that backup. On POSIX, the owner
+can restore write access to the named directory by adding only the owner-write
+bit. On Windows, the owner can clear the read-only attribute on the named backup
+file while preserving its contents. Run the same explicit recovery command again.
+
+An orderly interrupt reports code 130. The installer rolls back before commit
+or keeps a verified completed commit. A second interrupt or a filesystem error
+can leave work for explicit recovery. AEK serializes its own cooperating writes
+and checks for foreign changes at transaction boundaries. Independent writers
+can still race a filesystem replacement itself. The recovery guarantee covers
+process interruption on the available filesystem. Power-loss durability, disk
+loss and backups already lost by older installers are outside that guarantee.
 
 `aek.py uninstall TARGET` removes unchanged managed files and its AGENTS marker.
 User-owned adaptations remain. Removal refuses modified managed content.

@@ -41,6 +41,8 @@ class WorkflowTests(unittest.TestCase):
         r = w.template("run")
         r.update(id="run-%d" % index, invocation_id="invocation-%d" % index,
                  trace_hash=w.digest(index), live=True, observed=copy.deepcopy(r["requested"]),
+                 source_hash=w.digest("synthetic run source"), fixtures_hash=w.digest("synthetic run fixtures"),
+                 artifacts={"synthetic-trace": w.digest(index)},
                  usage={"tokens": 10, "seconds": 2, "tool_calls": 1, "cost": .1})
         r["cases"][0].update(status="pass" if passed else "fail", executed=1, evidence=["synthetic-result"])
         return r
@@ -187,16 +189,142 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(w.next_action(t, [a])["action"], "complete")
         for mutate, expected in ((lambda x: x.update(review=None), "stop"),
                                  (lambda x: x["review"].update(reviewer=x["author"]), "stop"),
+                                 (lambda x: x["review"].update(reviewer=f' {x["author"]} '), "stop"),
                                  (lambda x: x["review"].update(revision="old"), "stop"),
                                  (lambda x: x["checks"][0].update(revision="old"), "continue"),
+                                 (lambda x: x["checks"][0].update(evidence=["unknown", " <pending>"]), "continue"),
                                  (lambda x: x["checks"][0].update(status="skip"), "continue"),
                                  (lambda x: x.update(checks=[]), "continue")):
             b = copy.deepcopy(a)
             mutate(b)
-            self.assertEqual(w.next_action(t, [b])["action"], expected)
+            with self.subTest(attempt=b):
+                self.assertEqual(w.validate(b), b)
+                self.assertEqual(w.next_action(t, [b])["action"], expected)
+        for required in (True, False):
+            t["independent_review_required"] = required
+            b = self.attempt(t, passed=True)
+            b["revision"] = b["checks"][0]["revision"] = b["review"]["revision"] = " TBD "
+            with self.subTest(review_required=required):
+                self.assertEqual(w.validate(b), b)
+                self.assertEqual(w.next_action(t, [b])["action"], "continue")
+        t["independent_review_required"] = True
         a["checks"][0]["executed"] = 0
         with self.assertRaises(w.Invalid):
             w.next_action(t, [a])
+
+    def test_open_review_requests_stop_until_each_is_explicitly_resolved(self):
+        task = self.task()
+        task["independent_review_required"] = False
+        first = self.attempt(task, passed=True)
+        first["review"]["result"] = "changes_requested"
+        second = self.attempt(task, [first], passed=True)
+        second["review"]["result"] = "changes_requested"
+        history = [first, second]
+        current = self.attempt(task, history, passed=True)
+        current["revision"] = "repaired-revision"
+        current["checks"][0]["revision"] = current["revision"]
+        current["review"]["revision"] = current["revision"]
+        resolutions = [{"attempt_id": attempt["id"], "revision": current["revision"],
+                        "decided_by": attempt["review"]["reviewer"],
+                        "decision": "resolved",
+                        "evidence": ["synthetic-repair-result"]} for attempt in history]
+
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "history.json"
+
+            def assess(attempts):
+                history_path.write_text(json.dumps(attempts), encoding="utf-8")
+                code, result = self.cli(["next", "--task", "-", "--history", str(history_path)], json.dumps(task))
+                self.assertEqual(code, 0)
+                return result
+
+            result = assess([first])
+            self.assertEqual(result["action"], "stop")
+            self.assertEqual(result["reasons"], ["open_review_changes_requested"])
+            self.assertEqual(result["open_review_attempt_ids"], [first["id"]])
+            for receipt in (None, current["review"]):
+                observed = dict(current, review=receipt)
+                result = assess([*history, observed])
+                self.assertEqual(result["action"], "stop")
+                self.assertEqual(result["open_review_attempt_ids"], [first["id"], second["id"]])
+            current["review_resolutions"] = resolutions[:1]
+            result = assess([*history, current])
+            self.assertEqual(result["action"], "stop")
+            self.assertEqual(result["open_review_attempt_ids"], [second["id"]])
+            current["review_resolutions"] = resolutions
+            current["review"] = None  # The task requires no independent review.
+            result = assess([*history, current])
+            self.assertEqual(result["action"], "complete")
+            self.assertEqual(result["open_review_attempt_ids"], [])
+            current_only = self.attempt(task, passed=True)
+            self.assertEqual(assess([current_only])["action"], "complete")
+            current_only["review"] = None
+            self.assertEqual(assess([current_only])["action"], "complete")
+
+    def test_review_resolution_reference_and_independent_review_are_checked(self):
+        task = self.task()
+        first = self.attempt(task, passed=True)
+        first["review"]["result"] = "changes_requested"
+        second = self.attempt(task, [first], passed=True)
+        resolution = {"attempt_id": first["id"], "revision": second["revision"],
+                      "decided_by": "designated-owner", "decision": "resolved",
+                      "evidence": ["synthetic-decision"]}
+        for attempt_id in ("absent-attempt", second["id"]):
+            with self.subTest(reference=attempt_id), self.assertRaisesRegex(w.Invalid, attempt_id):
+                w.next_action(task, [first, dict(second, review_resolutions=[dict(resolution, attempt_id=attempt_id)])])
+        for field in ("revision", "decided_by", "decision", "evidence"):
+            malformed = dict(resolution)
+            del malformed[field]
+            with self.subTest(field=field), self.assertRaisesRegex(w.Invalid, field):
+                w.next_action(task, [first, dict(second, review_resolutions=[malformed])])
+        for field, value in (("revision", "unrelated-code"), ("decision", "changes_requested")):
+            invalid = dict(resolution, **{field: value})
+            with self.subTest(field=field), self.assertRaisesRegex(w.Invalid, field):
+                w.next_action(task, [first, dict(second, review_resolutions=[invalid])])
+        second["review_resolutions"] = [resolution]
+        stale = dict(second, review=dict(second["review"], revision="previous-code"))
+        self.assertEqual(w.next_action(task, [first, stale])["reasons"],
+                         ["missing_independent_review_for_current_revision"])
+        self.assertEqual(w.next_action(task, [first, second])["action"], "complete")
+
+    def test_budget_stop_reports_open_review_requests(self):
+        task = self.task()
+        task["budgets"]["attempts"] = 1
+        first = self.attempt(task, passed=True)
+        first["review"]["result"] = "changes_requested"
+        result = w.next_action(task, [first])
+        self.assertEqual(result["action"], "stop")
+        self.assertEqual(result["reasons"], ["budget_exhausted", "open_review_changes_requested"])
+        self.assertEqual(result["open_review_attempt_ids"], [first["id"]])
+
+    def test_review_placeholders_do_not_count_as_evidence(self):
+        task = self.task()
+        first = self.attempt(task, passed=True)
+        for attempt in (dict(first, author="Unknown "),
+                        dict(first, review=dict(first["review"], reviewer="unknown")),
+                        dict(first, review=dict(first["review"], evidence=["TBD"])),
+                        dict(first, review=dict(first["review"], evidence=[" <pending>"]))):
+            with self.subTest(review=attempt["review"], author=attempt["author"]):
+                self.assertEqual(w.validate(attempt), attempt)
+                result = w.next_action(task, [attempt])
+                self.assertEqual(result["action"], "stop")
+                self.assertEqual(result["reasons"], ["missing_independent_review_for_current_revision"])
+
+        task["independent_review_required"] = False
+        first = self.attempt(task, passed=True)
+        first["review"]["result"] = "changes_requested"
+        second = self.attempt(task, [first], passed=True)
+        closure = {"attempt_id": first["id"], "revision": second["revision"],
+                   "decided_by": "designated-owner", "decision": "resolved",
+                   "evidence": ["synthetic-decision"]}
+        for fields in ({"decided_by": "unknown"}, {"evidence": ["unknown", "<result reference>"]}):
+            attempt = dict(second, review_resolutions=[dict(closure, **fields)])
+            with self.subTest(closure=fields), self.assertRaisesRegex(w.Invalid, "review_resolutions"):
+                w.next_action(task, [first, attempt])
+        attempt = dict(second, revision=" <current-revision>",
+                       review_resolutions=[dict(closure, revision=" <current-revision>")])
+        with self.assertRaisesRegex(w.Invalid, "review_resolutions.revision"):
+            w.next_action(task, [first, attempt])
 
     def test_material_findings_persist_across_retries(self):
         t = self.task()
@@ -206,8 +334,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(w.next_action(t, [a, b])["action"], "continue")
         b["findings"] = [dict(a["findings"][0], severity="low")]
         self.assertEqual(w.next_action(t, [a, b])["action"], "continue")
-        b["findings"] = [dict(a["findings"][0], status="resolved")]
+        b["findings"] = [dict(a["findings"][0], status="resolved", severity="low", evidence=[" <pending>"])]
+        self.assertEqual(w.validate(b), b)
+        self.assertEqual(w.next_action(t, [a, b])["action"], "continue")
+        b["findings"] = [dict(a["findings"][0], status="resolved", evidence=["unknown", "synthetic-result"])]
         self.assertEqual(w.next_action(t, [a, b])["action"], "complete")
+        c = self.attempt(t, [a, b], passed=True)
+        c["findings"] = [dict(b["findings"][0], evidence=["unknown"])]
+        self.assertEqual(w.next_action(t, [a, b, c])["action"], "complete")
 
     def test_history_binding_order_and_contract_changes(self):
         t = self.task()
@@ -291,20 +425,22 @@ class WorkflowTests(unittest.TestCase):
         self.assertIsNone(w.stability(["case-1"], 1, [self.make_run(4, False)])["cost_per_accepted"])
 
     def test_stability_stale_revision_cannot_pass(self):
-        run = self.make_run(1)
-        run["cases"][0]["revision"] = "stale-revision"
-        result = w.stability(["case-1"], 1, [run])
+        runs = [self.make_run(1), self.make_run(2)]
+        for run in runs:
+            run["cases"][0]["revision"] = "stale-revision"
+        result = w.stability(["case-1"], 2, runs)
         self.assertEqual(result["status"], "unstable")
         self.assertEqual(result["accepted_runs"], 0)
         self.assertEqual(result["cases"]["case-1"]["pass_rate"], 0)
         self.assertIsNone(result["cost_per_accepted"])
-        del run["source_revision"]
+        del runs[0]["source_revision"]
         with self.assertRaises(w.Invalid):
-            w.validate(run)
+            w.validate(runs[0])
 
     def test_stability_rejects_false_repeats_and_incomparable_runs(self):
         mutations = [lambda r: r.update(cache_enabled=True), lambda r: r.update(live=False),
-                     lambda r: r.update(invocation_id="invocation-1"), lambda r: r.update(trace_hash=w.digest(1)),
+                     lambda r: r.update(invocation_id="invocation-1"), lambda r: r.update(invocation_id=" invocation-1 "),
+                     lambda r: r.update(trace_hash=w.digest(1)),
                      lambda r: r["observed"].update(model=None), lambda r: r["observed"].update(effort="different"),
                      lambda r: r["observed"].update(version="different"), lambda r: r.update(source_hash="f" * 64),
                      lambda r: r.update(fixtures_hash="f" * 64), lambda r: r.update(source_revision="different"), lambda r: r["cases"][0].update(id="replacement")]
@@ -316,8 +452,81 @@ class WorkflowTests(unittest.TestCase):
         for catalog in ([], ["case-1", "case-1"]):
             with self.assertRaises(w.Invalid):
                 w.stability(catalog, 1, [self.make_run(1)])
-        with self.assertRaises(w.Invalid):
-            w.stability(["case-1"], 2, [self.make_run(1)])
+
+    def test_stability_cli_distinguishes_invalid_insufficient_and_unstable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = Path(directory) / "cases.json"
+            cases.write_text(json.dumps(["case-1"]), encoding="utf-8")
+
+            def assess(minimum, runs):
+                return self.cli(["stability", "--required", str(cases), "--min-repeats", str(minimum), "-"],
+                                json.dumps(runs))
+
+            first = self.make_run(1)
+            second = self.make_run(2)
+            for minimum, runs, missing in ((1, [first], 1), (3, [first, second], 1)):
+                with self.subTest(minimum=minimum):
+                    code, result = assess(minimum, runs)
+                    self.assertEqual((code, result["status"]), (1, "insufficient"))
+                    self.assertEqual(result["repeats"], len(runs))
+                    self.assertEqual(result["missing_repeats"], missing)
+                    self.assertEqual(result["cases"]["case-1"]["pass_rate"], 1)
+            for value in ("unknown", None):
+                with self.subTest(model=value):
+                    incomplete = dict(first, observed=dict(first["observed"], model=value))
+                    code, result = assess(2, [incomplete])
+                    self.assertEqual((code, result["status"]), (2, "error"))
+                    self.assertIn("observed.model", result["error"])
+            malformed = dict(first, version=True)
+            duplicate = dict(second, trace_hash=first["trace_hash"])
+            for runs, diagnostic in (([malformed], "version"), ([first, duplicate], "duplicate trace_hash")):
+                with self.subTest(diagnostic=diagnostic):
+                    code, result = assess(3, runs)
+                    self.assertEqual((code, result["status"]), (2, "error"))
+                    self.assertIn(diagnostic, result["error"])
+            code, result = assess(2, [first, second])
+            self.assertEqual((code, result["status"]), (0, "stable"))
+            code, result = assess(2, [first, self.make_run(2, False)])
+            self.assertEqual((code, result["status"]), (1, "unstable"))
+            self.assertEqual(result["cases"]["case-1"],
+                             {"pass_rate": 0.5, "flips": 1, "all_repeats_pass": False})
+
+    def test_stability_rejects_placeholder_facts_but_reads_legacy_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = Path(directory) / "cases.json"
+            cases.write_text(json.dumps(["case-1"]), encoding="utf-8")
+
+            def assess(runs):
+                return self.cli(["stability", "--required", str(cases), "--min-repeats", "2", "-"],
+                                json.dumps(runs))
+
+            first = self.make_run(1)
+            unknown_source = copy.deepcopy(first)
+            unknown_source["source_revision"] = unknown_source["cases"][0]["revision"] = "unknown"
+            mutations = [(unknown_source, "source_revision")]
+            for key, value in (("id", "unknown"), ("invocation_id", "TBD"),
+                               ("trace_hash", "0" * 64), ("source_hash", "0" * 64),
+                               ("fixtures_hash", "0" * 64), ("artifacts", {"trace": "0" * 64})):
+                mutations.append((dict(first, **{key: value}), key))
+            for key, value in (("tools", ["unknown"]), ("tools", ["read-file", " <other>"]),
+                               ("model", " Unknown "), ("harness", "TBD"), ("permission", "<actual scope>")):
+                mutations.append((dict(first, observed=dict(first["observed"], **{key: value})), "observed." + key))
+            for incomplete, diagnostic in mutations:
+                with self.subTest(diagnostic=diagnostic, run=incomplete):
+                    self.assertEqual(w.validate(incomplete), incomplete)
+                    code, result = assess([incomplete])
+                    self.assertEqual((code, result["status"]), (2, "error"))
+                    self.assertIn(diagnostic, result["error"])
+
+            second = self.make_run(2)
+            for run in (first, second):
+                run["observed"]["tools"] = []  # Observed absence is a real tool set.
+            code, result = assess([first, second])
+            self.assertEqual((code, result["status"]), (0, "stable"))
+            second["cases"][0]["evidence"] = [" <test log>"]
+            code, result = assess([first, second])
+            self.assertEqual((code, result["status"]), (1, "unstable"))
+            self.assertEqual(result["accepted_runs"], 1)
 
     def test_delegation_capabilities_and_modernization_receipts(self):
         d = w.template("delegation")

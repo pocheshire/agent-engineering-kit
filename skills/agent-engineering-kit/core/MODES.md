@@ -18,6 +18,8 @@ To set up a new project, follow the [Initialize procedure](MAINTENANCE.md#initia
 ## Adopt
 
 To connect AEK to an existing project, follow the [Adopt procedure](MAINTENANCE.md#adopt).
+An explicit request to reuse settings retained by Uninstall follows the same
+procedure with `install --reuse-adaptations`.
 
 ## Adapt project rules
 
@@ -64,13 +66,23 @@ the current workflow. Run only artifact-free checks during Audit. Report each
 category as passed, failed, partial, unverified or not applicable with evidence. A file-presence
 pass is not project conformance. Do not silently repair during Audit.
 
+For several explicitly named projects, `aek.py overview TARGET [TARGET ...]`
+produces a read-only report per project. With an authorized comparison source,
+pass its relative location using `--source`. Keep access denials and missing
+or unverified data visible. The project's own policy remains the source of
+authority for any further work.
+
 ## Upgrade
 
 To change the installed pin, follow the [Upgrade procedure](MAINTENANCE.md#upgrade).
+Use `upgrade --preview` from the complete trusted kit to check the bounded
+change without writing.
 
 ## Recover an unavailable runtime
 
 To restore the installed pin, follow the [Recovery procedure](MAINTENANCE.md#recover-an-unavailable-runtime) before choosing a verifier or authorizing writes.
+If the verifier reports a pending transaction, follow the
+[interrupted operation procedure](MAINTENANCE.md#recover-an-interrupted-operation).
 
 ## Runtime and adaptations
 

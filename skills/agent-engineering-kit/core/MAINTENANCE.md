@@ -21,6 +21,13 @@ and choose the [runtime strategy](#runtime-and-adaptations). Preserve local deci
 Use the installer to append the managed pointer to AGENTS.md. Apply approved
 adaptations at the source of each rule and verify behavior after setup.
 
+For an explicit request to reconnect using adaptations retained by Uninstall,
+include `--reuse-adaptations` in the approved Adopt operation. Verify both
+adaptation files, absence of the old marker and pin, and absence of unexpected
+managed content. A validated pair stays byte-identical. An empty old runtime
+directory is allowed. Recheck the retained policy and scope against the chosen
+pin and current owner authorization.
+
 Identify what each local restriction covers: product code, dependencies, copied
 instructions or filesystem access. Vendoring copies MIT engineering instructions
 and a Python helper into the project. Linking still writes project metadata and
@@ -132,6 +139,15 @@ loaded core; otherwise preserve and report the separately trusted source identit
 Revisit the affected [project rules](#adapt-project-rules) against the
 incoming contract and the current project sources. Carry forward decisions that
 still apply. If the installation predates the comparison, use those sources.
+From the reviewed kit, run `aek.py upgrade TARGET --preview` with the selected
+source and applicable migration flag. Review the intended paths, retained local
+differences and the expected static integrity. Use the resulting
+`--expect-preview PREVIEW_ID` in the approved applying command to reject a
+change in the observed inputs. Before applying, recheck the effects of any
+local or shared policy changes that require the agent's semantic review.
+If Upgrade reports an absent required installed file, use exact-pin Restore
+before reconsidering Upgrade.
+
 The CLI compares baseline hashes, current managed content and incoming content.
 For vendored installs it keeps non-overlapping project-local runtime edits while
 applying the incoming snapshot. Linked installs switch a shared relative source;
@@ -219,6 +235,26 @@ preservation of all other project bytes and any applicable project checks.
 Report restored files, verification and material limits. For formal acceptance,
 release or required independent review, use the
 [contract's evidence requirements](CONTRACT.md#verification-review-and-evidence).
+
+## Recover an interrupted operation
+
+Treat an unfinished transaction as a separate maintenance operation for the
+identified destination. Inspect the read-only diagnostics in the complete,
+reviewed kit. Verify the applicable write scope and request the explicit
+recovery decision when it has not already been given. Respect the
+[two-phase procedure](CONTRACT.md#two-phase-procedure) and applicable local
+approvals. Run `aek.py recover-interrupted TARGET` for a project or
+`scripts/install_skill.py --recover-interrupted` for the same global skill
+directory. With a linked transaction, use a project with the same pin and
+explicit `--allow-linked-write` within the authorized external scope. Cooperating
+operations share the transaction boundary at the physical linked directory.
+
+The verifier completes rollback for a prepared transaction and cleanup for a
+verified committed transaction. If a target is busy, the scope is ambiguous,
+or bytes changed outside the transaction, report the specific reason and
+preserve the record and backups. Verify installed integrity and the owner's
+files after successful recovery. Recovering a transaction does not replace
+the exact-pin Restore procedure for missing runtime files.
 
 ## Runtime and adaptations
 

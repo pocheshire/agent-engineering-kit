@@ -36,9 +36,12 @@ a newer reviewed release to update; modified installations stop for analysis.
 Use `python3 scripts/install_skill.py --uninstall` to remove. A receipt-pinned
 unavailable installation can be restored from the exact trusted release with
 `--repair`; confirmed existing damage requires explicit `--replace RELATIVE_FILE`.
-Version/metadata or license mismatches and ambiguous local edits fail before writes.
-Existing vendored
-project installations do not change when the global skill changes.
+Version, metadata or license mismatches and ambiguous local edits fail before
+writes. After process termination, use `--recover-interrupted` from the complete
+reviewed installer with the same `--skills-dir` to explicitly recover the
+pending operation. See [interrupted operation recovery](installation.md#recover-an-interrupted-operation).
+Existing vendored project installations keep their own pin when the global
+skill changes.
 
 Current Codex discovery uses `~/.agents/skills` for the user and `.agents/skills`
 for projects. Name/description drives natural selection. Skills grant no extra

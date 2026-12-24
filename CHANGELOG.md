@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.0.0-rc.2 — 2026-12-24 (prerelease)
+
+- Project and global-skill lifecycle operations record interrupted changes for
+  explicit recovery. Use `aek.py recover-interrupted` for a project or
+  `install_skill.py --recover-interrupted` for the standalone skill.
+- The standalone installer checks cleanup access before moving an installed
+  skill. Explicit recovery can finish a committed backup after the owner
+  restores the required permissions. [Recovery](docs/installation.md#recover-an-interrupted-operation)
+- Project Upgrade stops when a required installed file is missing. Restore
+  it from the exact trusted pin before retrying. An explicit
+  `install --reuse-adaptations` reconnects a project with its saved local rules.
+- `overview` reports pin and integrity status for explicitly named projects.
+  `upgrade --preview` shows the proposed managed changes and upgrade blockers
+  before applying anything. [Installation and recovery](docs/installation.md)
+- `work next` reports open review requests and their original attempt IDs until
+  each request has an explicit resolution. Existing history and digests remain
+  readable. Current independent review still applies when the task requires it.
+- `work stability` requires at least two comparable live observations. It
+  returns 0 for `stable`, 1 for `insufficient` or `unstable`, and 2 for invalid
+  or incomparable input. Scripts that accepted any valid evaluation on exit 0
+  should read the reported status and handle exit 1.
+- The project entry opens the task router and one applicable procedure. The
+  connection guide shows how to verify the installed pin and observe activation
+  in a fresh session.
+- Handoffs carry the pinned rules, approval references, checks, open review
+  requests and cumulative budgets in the existing task or conversation.
+- The [offline comparison tools](docs/program-evaluation.md) check evaluation
+  records, repeat outcomes and budget accounting for ordinary Codex, AEK 0.6.0
+  and the candidate. Live trials and release acceptance require separate evidence.
+
 ## 0.6.0 — 2026-12-21
 
 - Use Discovery Loops by default for substantial tasks, including solo and

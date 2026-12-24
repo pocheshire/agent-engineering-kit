@@ -3,7 +3,10 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -140,18 +143,19 @@ class InstallationTests(unittest.TestCase):
                 path.write_bytes(b"before\n")
                 path.chmod(mode)
                 replace = os.replace
-                calls = 0
+                writes = []
 
                 def fail_second_replace(source, destination):
-                    nonlocal calls
-                    calls += 1
-                    if calls == 2:
+                    writes.append(destination)
+                    if destination == target / "new/file.txt":
                         raise OSError("simulated replace failure")
                     return replace(source, destination)
 
                 with patch.object(aek.os, "replace", side_effect=fail_second_replace):
                     with self.assertRaisesRegex(OSError, "simulated"):
                         aek.transact(target, {"AGENTS.md": b"after\n", "new/file.txt": b"new\n"})
+                self.assertIn(path, writes)
+                self.assertIn(target / "new/file.txt", writes)
                 self.assertEqual(path.read_bytes(), b"before\n")
                 if os.name == "posix":
                     self.assertEqual(stat.S_IMODE(path.stat().st_mode), mode)
@@ -211,10 +215,88 @@ class InstallationTests(unittest.TestCase):
         source = self.next_source()
         (source / "OLD.md").unlink()
         (source / "NEW.md").write_text("new")
+        before = self.snapshot()
+        preview = aek.upgrade(self.project, source="../kit-2", preview=True)
+        self.assertEqual(preview["retained_runtime_changes"], [{"name": "LOCAL.md", "state": "missing"}])
+        self.assertEqual(preview["expected_static_validation"], "fail")
+        self.assertEqual(before, self.snapshot())
         aek.upgrade(self.project, source="../kit-2")
         self.assertFalse((self.project / ".aek/runtime/OLD.md").exists())
         self.assertFalse((self.project / ".aek/runtime/LOCAL.md").exists())
         self.assertEqual((self.project / ".aek/runtime/NEW.md").read_text(), "new")
+
+    def test_upgrade_requires_exact_restore_of_missing_required_file_without_writes(self):
+        source = self.next_source()
+        self.install()
+        workflow = self.project / ".aek/runtime/workflow.py"
+        original = workflow.read_bytes()
+        workflow.unlink()
+        before = self.snapshot()
+        for preview, incoming in ((False, "../kit-1"), (False, "../kit-2"), (True, "../kit-2")):
+            with self.subTest(preview=preview, incoming=incoming):
+                with patch.object(aek.transaction_core(), "open_lock", side_effect=AssertionError("write attempt")):
+                    with self.assertRaisesRegex(aek.Conflict, "workflow.py; restore the exact pin"):
+                        aek.upgrade(self.project, source=incoming, preview=preview)
+                self.assertEqual(before, self.snapshot())
+        self.assertEqual(aek.restore(self.project, source="../kit-1")["static_validation"], "pass")
+        self.assertEqual(workflow.read_bytes(), original)
+        self.assertEqual(aek.upgrade(self.project, source="../kit-2")["kit_version"],
+                         (source / "VERSION").read_text().strip())
+        self.assertEqual(aek.audit(self.project)["static_validation"], "pass")
+        self.assertEqual(aek.upgrade(self.project, source="../kit-2")["status"], "unchanged")
+
+    def test_preview_fingerprints_local_rules_and_matches_bounded_applied_changes(self):
+        self.install()
+        source = self.next_source()
+        (source / "ROUTES.md").write_text("new routes")
+        (self.project / ".aek/runtime/CONTRACT.md").write_text("local contract")
+        before = self.snapshot()
+        with patch.object(aek.transaction_core(), "open_lock", side_effect=AssertionError("write attempt")):
+            first = aek.upgrade(self.project, source="../kit-2", preview=True)
+            self.assertEqual(first, aek.upgrade(self.project, source="../kit-2", preview=True))
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(first["retained_runtime_changes"], [{"name": "CONTRACT.md", "state": "modified"}])
+        (self.project / ".aek/local.md").write_bytes(b"Changed owner authorization\r\n")
+        before = self.snapshot()
+        with self.assertRaisesRegex(aek.Conflict, "review a new --preview"):
+            aek.upgrade(self.project, source="../kit-2", expect_preview=first["preview_id"])
+        self.assertEqual(before, self.snapshot())
+        second = aek.upgrade(self.project, source="../kit-2", preview=True)
+        self.assertNotEqual(first["preview_id"], second["preview_id"])
+        actual = aek.upgrade(self.project, source="../kit-2", expect_preview=second["preview_id"])
+        self.assertEqual(set(actual["changed"]), {change["path"] for change in second["changes"]})
+        self.assertEqual(actual["resulting_static_validation"], "fail")
+        self.assertEqual((self.project / ".aek/local.md").read_bytes(), b"Changed owner authorization\r\n")
+
+    def test_overview_compares_explicit_targets_and_preserves_partial_results(self):
+        self.install()
+        self.next_source()
+        empty = self.root / "not-installed"
+        empty.mkdir()
+        linked = self.root / "linked"
+        linked.mkdir()
+        shared = self.root / "shared"
+        shutil.copytree(self.source, shared)
+        aek.install(linked, source="../shared", strategy="linked")
+        shared.rename(self.root / "other-source")
+        targets = [self.project, empty, linked, self.root / "missing"]
+        before = self.snapshot()
+        with patch.object(aek.transaction_core(), "open_lock", side_effect=AssertionError("write attempt")):
+            result = aek.overview(targets, source="../kit-2")
+        self.assertEqual(result["status"], "partial")
+        installed, missing, degraded, unavailable = result["projects"]
+        self.assertEqual(installed["status"], "installed")
+        self.assertEqual(installed["installed_integrity"], "pass")
+        self.assertIn("VERSION", {change["path"] for change in installed["comparison"]["runtime_pin_difference"]})
+        self.assertEqual(missing["status"], "not_installed")
+        self.assertEqual(degraded["linked_source"], "unavailable")
+        self.assertEqual(unavailable["status"], "unavailable")
+        self.assertEqual(before, self.snapshot())
+        for paths, code in ((targets, 1), ([empty], 0), ([targets[-1]], 2)):
+            command = [sys.executable, "-IB", str(SCRIPT), "overview", *map(str, paths), "--source", "../kit-2"]
+            cli = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(cli.returncode, code, cli.stdout + cli.stderr)
+            self.assertEqual(before, self.snapshot())
 
     def test_missing_linked_source_is_honest(self):
         self.install(strategy="linked")
@@ -290,6 +372,62 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse((self.project / "AGENTS.md").exists())
         self.assertFalse((self.project / ".aek/state.json").exists())
         self.assertEqual((self.project / ".aek/local.md").read_text(), "important decision")
+
+    def test_explicit_reuse_after_uninstall_preserves_owner_files_and_adaptations(self):
+        for strategy in ("vendored", "linked"):
+            with self.subTest(strategy=strategy):
+                target = self.root / strategy
+                target.mkdir()
+                owner = target / "AGENTS.md"
+                owner.write_bytes(b"Original owner policy\r\n")
+                owner.chmod(0o640)
+                aek.install(target, strategy=strategy, source="../kit-1")
+                local = target / ".aek/local.md"
+                project = target / ".aek/project.json"
+                local.write_bytes(b"# Original local decisions\r\n")
+                project.write_bytes(b"\n" + project.read_bytes())
+                original_adaptations = (local.read_bytes(), project.read_bytes())
+                source_snapshot = {path.name: path.read_bytes() for path in self.source.iterdir()}
+                aek.uninstall(target)
+                with self.assertRaisesRegex(aek.Conflict, "Unmanaged .aek"):
+                    aek.install(target, strategy=strategy, source="../kit-1")
+                result = aek.install(target, strategy=strategy, source="../kit-1", reuse_adaptations=True)
+                self.assertTrue(result["reused_adaptations"])
+                self.assertEqual((local.read_bytes(), project.read_bytes()), original_adaptations)
+                self.assertTrue(owner.read_bytes().startswith(b"Original owner policy\r\n"))
+                self.assertEqual(owner.read_bytes().count(aek.BEGIN), 1)
+                if os.name == "posix":
+                    self.assertEqual(stat.S_IMODE(owner.stat().st_mode), 0o640)
+                self.assertEqual(aek.audit(target)["static_validation"], "pass")
+                with patch.object(aek.transaction_core(), "open_lock", side_effect=AssertionError("write attempt")):
+                    self.assertEqual(aek.install(target, strategy=strategy, source="../kit-1",
+                                                 reuse_adaptations=True)["status"], "unchanged")
+                self.assertEqual(source_snapshot, {path.name: path.read_bytes() for path in self.source.iterdir()})
+
+    def test_reuse_adaptations_rejects_partial_unsupported_and_occupied_layout(self):
+        self.install()
+        aek.uninstall(self.project)
+        project = self.project / ".aek/project.json"
+        local = self.project / ".aek/local.md"
+        project_bytes = project.read_bytes()
+        local_bytes = local.read_bytes()
+        local.unlink()
+        before = self.snapshot()
+        with self.assertRaisesRegex(aek.Conflict, "Local adaptation file is missing"):
+            self.install(reuse_adaptations=True)
+        self.assertEqual(before, self.snapshot())
+        local.write_bytes(local_bytes)
+        project.write_bytes(project_bytes.replace(b'"schema_version": 1', b'"schema_version": 99'))
+        before = self.snapshot()
+        with self.assertRaisesRegex(aek.Conflict, "adaptation schema"):
+            self.install(reuse_adaptations=True)
+        self.assertEqual(before, self.snapshot())
+        project.write_bytes(project_bytes)
+        (self.project / ".aek/runtime/owner.md").write_bytes(b"Owner file\n")
+        before = self.snapshot()
+        with self.assertRaisesRegex(aek.Conflict, "Unmanaged .aek content"):
+            self.install(reuse_adaptations=True)
+        self.assertEqual(before, self.snapshot())
 
     def test_linked_upgrade_preserves_active_adaptation_by_conflicting(self):
         self.install(strategy="linked")

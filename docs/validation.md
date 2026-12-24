@@ -1,5 +1,21 @@
 # Validation reports
 
+## 1.0.0-rc.2 qualification
+
+The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases)
+report the tested Git revision, ZIP checksum and exact results for this
+prerelease. Portable validation covers the source and extracted ZIP.
+Installation, migration and recovery are exercised with isolated project and
+user directories. Codex CLI installation and explicit skill selection use a
+synthetic local endpoint. The bundled Desktop app server and Desktop graphical
+interface are reported separately.
+
+Pilot results describe the tested project revisions, commands and scope.
+Critical workflow results identify the repeated scenarios and report any
+missing observations. The broader comparison across ordinary Codex, AEK 0.6.0
+and AEK 1.0 remains open. Human feedback, GitHub Actions for the release
+revision and official catalog status have separate results.
+
 ## 0.6.0 release candidate
 
 The local release gate passed all 144 required tests with zero skips on

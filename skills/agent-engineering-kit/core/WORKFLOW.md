@@ -191,11 +191,20 @@ mandatory check IDs, environment/commands, read/write/publication scopes, review
 requirement and bounded attempt/time budget. Use a token cap only when usage is
 observable. Unknown usage cannot establish compliance with a token cap. Budgets
 bound delegated work too; they do not grant resources or extend authority.
-Keep a short durable checkpoint: current revision, verified results, unresolved
-findings, remaining delta and next discriminating action. Track attempts
-separately from time as described in [Discovery Loops](#discovery-loops).
-Preserve failures and cost across retries. A contract change requires an
-explicit recorded revision. Never reset history to erase an exhausted budget.
+Leave the checkpoint in the existing task, handoff or conversation. Give the
+next worker the goal, current code revision and exact project pin. Include
+the versions and identities of approved inputs with references to the decisions,
+the permitted paths and actions, and the owners of work still in progress.
+Record mandatory check IDs, observed results and evidence references, open
+findings, review requests and the independent review for the delivered revision
+when available. Include the remaining delta and the next check or owner decision.
+On receipt, compare the live revision, pin and approvals with the checkpoint
+before resuming dependent work.
+
+Record attempts separately from time as described in [Discovery Loops](#discovery-loops).
+Combine verified usage from lead and delegated work once. Preserve failures and
+open requests when another worker continues. Keep unknown values visible and
+confirm the remaining allowance before any capped retry.
 
 `work next` supports one unchanged JSON task object per history. Its canonical
 digest includes additional fields but ignores JSON whitespace and key order.
@@ -206,9 +215,9 @@ or conversation. Record the changed requirement, its decision, the switch to
 manual checking and references to the original records. No new record format
 or archive file is required.
 
-Carry forward all attempts and usage, original limits, open findings, remaining
-checks and applicable approvals. Add later observations to those totals; keep
-unknown values unknown. Do not rewrite old digests or present a fresh chain as
+Carry forward all attempts and usage, original limits, open findings and review
+requests, remaining checks and applicable approvals. Add later observations to
+those totals and preserve unknown values. Do not rewrite old digests or present a fresh chain as
 the full history of the continuing work. Stop when seconds are unknown, or tokens
 are unknown under an explicit token cap: the remaining budget cannot be confirmed.
 Unknown cost without a cost limit does not itself block work. A requirements

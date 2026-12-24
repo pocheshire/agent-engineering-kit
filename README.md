@@ -7,9 +7,65 @@ Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Version 0.6.0** · [Published releases](https://github.com/pocheshire/agent-engineering-kit/releases) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**Prerelease candidate 1.0.0-rc.2** · [Published release 0.6.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v0.6.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
-[Workflow](#how-work-moves-through-aek) · [Quick start](#quick-start-with-codex) · [Project setup and maintenance](#what-happens-in-your-project)
+[Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Published release](#published-release-060) · [Project setup and maintenance](#what-happens-in-your-project)
+
+## Quick start with Codex
+
+Use a reviewed local `1.0.0-rc.2` checkout or extract a local candidate ZIP.
+Use the ZIP and matching `SHA256SUMS` from the same package build:
+
+```sh
+shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0-rc.2.zip -d ./aek-candidate
+cd ./aek-candidate/agent-engineering-kit
+```
+
+From the candidate root, use Python 3.9 or later to verify the kit and inspect
+the projects you intend to use. This example examines two neighboring project
+directories. Use the actual paths you have chosen.
+
+```sh
+python3 -IB scripts/validate.py
+python3 -IB skills/agent-engineering-kit/core/aek.py overview ../example-a ../example-b
+```
+
+Review each result. An absent installation is a valid observation. For an
+existing pin, use [upgrade preview](docs/installation.md#overview-and-upgrade-preview)
+and the [major-version migration guidance](docs/compatibility.md) before applying
+an update.
+
+In the Codex profile where you want to test the candidate, register this local
+directory and verify that the plugin is installed and enabled. If the profile
+already uses this marketplace name, review its current source before switching.
+The [platform guide](docs/platforms.md#codex-repository-plugin) covers marketplace
+inspection and replacement.
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add agent-engineering-kit@agent-engineering-kit
+codex plugin list --json --marketplace agent-engineering-kit
+```
+
+Open `example-a` as the primary folder in Codex and start a chat. Ask “Connect AEK
+to this project and preserve its existing rules.” Review and approve the proposed
+changes, then check the selected pin and its static integrity with
+`python3 -IB skills/agent-engineering-kit/core/aek.py audit ../example-a`
+from the candidate directory.
+
+### Verify the connection
+
+Open the connected project as the primary folder in a fresh Codex chat and ask
+“Read this project's README, tell me its first setup step, and make no edits.”
+Look for reads through `.aek/ENTRY.md` and the selected pinned procedure. The
+plugin list shows host installation, the audit checks the project pin, and the
+fresh task shows which instructions the session used. A vendored pin travels
+with the repository. A linked pin needs access to its recorded relative source.
+
+[Overview and preview](docs/installation.md#overview-and-upgrade-preview) ·
+[Compatibility and migration](docs/compatibility.md) ·
+[Candidate build and verification](docs/releasing.md#local-candidate) ·
+[Comparative evaluation](docs/program-evaluation.md)
 
 ## How work moves through AEK
 
@@ -63,7 +119,7 @@ capacity waits on the AEK CLI run and operator recovery on the Spec Kit iOS
 run. They describe these two features. [Trial conditions and release verification](docs/validation.md#051-release)
 · [GitHub's stock workflow](https://github.com/github/spec-kit/blob/v1.4.5/workflows/speckit/workflow.yml)
 
-## Quick start with Codex
+## Published release 0.6.0
 
 Use the repository plugin for the setup skill and all four named workflow
 skills. The standalone global skill provides the setup entry. Both use the
@@ -71,7 +127,7 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 
 ### Repository plugin
 
-To install this version in Codex CLI once its tag is available, run
+To install the published 0.6.0 plugin in Codex CLI, run
 
 ```sh
 codex plugin marketplace add pocheshire/agent-engineering-kit --ref v0.6.0
@@ -88,8 +144,7 @@ readiness for AEK.” If you already use an older marketplace tag, follow the
 
 ### Global skill
 
-Once the tag is available, install the self-contained skill from the reviewed
-release checkout.
+Install the published standalone skill from a reviewed release checkout.
 
 ```sh
 git clone --branch v0.6.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
@@ -101,11 +156,9 @@ The installer uses `~/.agents/skills/agent-engineering-kit`. You can rerun it sa
 Conflicting local changes stop the operation. Remove it with
 `python3 -B scripts/install_skill.py --uninstall` from the reviewed checkout.
 
-After installation, open the target project in a new chat and make the same
-setup request. You can select `$agent-engineering-kit` explicitly or ask in
-your own language, for example «Подключи AEK к текущему проекту». In subsequent
-chats, open the project as the primary folder so Codex can read its
-`AGENTS.md` instructions.
+After installing the skill, open the target project in a new chat and ask it to
+connect AEK. You can select `$agent-engineering-kit` or ask in your own language,
+for example «Подключи AEK к текущему проекту».
 
 ## Portable use
 
@@ -118,7 +171,6 @@ or use a reviewed tagged checkout. Give the directory to your agent and say:
 After opening [START_HERE.md](START_HERE.md), the agent discovers the target and
 intent. If only the KIT was supplied, it asks one short question about the missing
 target or whether to audit or adapt. Clear intent needs no repeat question.
-Attaching an archive alone does not guarantee activation on every platform.
 
 ## What happens in your project
 
@@ -152,10 +204,11 @@ uses the exact recorded version. [Installation and recovery guide](docs/installa
 1. Update the Codex entry. For the repository plugin, switch the
    marketplace to the new tag and reinstall the plugin. For the standalone
    skill, rerun its installer from the new tagged checkout. [Tag-switch commands](docs/platforms.md#codex-repository-plugin)
-2. Open the target project in a new chat and ask “Upgrade this project's AEK
-   pin to 0.6.0 and verify its setup.” The project keeps its previous workflow
-   until this upgrade. For a linked installation, review the shared source
-   before changing it. [Compatibility policy](docs/compatibility.md)
+2. Open the target project in a new chat and ask for an upgrade preview against
+   the release you selected. Review the project-pin changes and applicable
+   migration approval before applying them. For a linked installation, review
+   the shared source first. [Preview](docs/installation.md#overview-and-upgrade-preview)
+   · [Compatibility policy](docs/compatibility.md)
 
 ## Sustained development and evaluation
 
@@ -208,7 +261,7 @@ has a separate submission and review process. [Validation reports](docs/validati
 - [Agent entry](START_HERE.md) and [canonical engineering contract](skills/agent-engineering-kit/core/CONTRACT.md)
 - [Installation and recovery](docs/installation.md), [platforms](docs/platforms.md), [compatibility](docs/compatibility.md)
 - [Development workflows](docs/workflows.md) and [workflow record format](docs/workflow-format.md)
-- [Evaluator isolation](docs/evaluation-isolation.md), [Codex permissions](docs/codex-permissions.md), [rollout observation](docs/codex-observation.md)
+- [Comparative evaluation](docs/program-evaluation.md), [evaluator isolation](docs/evaluation-isolation.md), [Codex permissions](docs/codex-permissions.md), [rollout observation](docs/codex-observation.md)
 - [Contributing](CONTRIBUTING.md), [adapter development](docs/adapters.md), [security](SECURITY.md), [provenance](docs/provenance.md)
 
 Licensed under [MIT](LICENSE).

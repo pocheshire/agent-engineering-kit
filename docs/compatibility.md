@@ -1,5 +1,11 @@
 # Compatibility and updates
 
+In 1.0, `transaction.py` is part of the complete kit beginning with
+`1.0.0-rc.1`. Its requirement follows the pin version. Older pins keep the
+file sets and managed entry bytes defined by their own release. Upgrade can
+migrate those pins with the applicable major approval. Restore uses their
+exact existing manifest.
+
 Version 0.6.0 introduces [Discovery Loops](workflows.md#discovery-loops)
 for substantial tasks. Smaller tasks use them on request. Existing projects
 keep their pinned rules until you upgrade each project. An upgrade from
@@ -57,11 +63,14 @@ precedence. Unsupported state/adaptation schemas fail before writes. Major
 transitions require an explicitly reviewed migration. These checks do not replace
 semantic review of contract changes.
 
-Recovery restores exact pinned bytes from a trusted complete release and does
-not change versions. Missing files may be restored; existing divergence requires
-an explicit confirmed-damage replacement. A linked source outside the project
-requires its own write authority. Do not use Upgrade or altered receipts as repair.
+Recovery restores exact pinned bytes from a trusted complete release and
+preserves versions. Upgrade stops before applying if it detects an absent
+required file. Use Restore for missing files and explicitly authorize any
+replacement of existing divergent bytes. A linked source outside the project
+requires its own write authority.
 
-Uninstall removes only unchanged managed content and the AEK marker; user-owned
-adaptations are preserved. Inspect the output for any retained files. Removing a
-host plugin or skill does not uninstall AEK from projects.
+Uninstall removes unchanged managed content and the AEK marker and preserves
+user-owned adaptations. Install can reuse those settings by explicit request.
+Removing a host plugin or skill leaves installed projects on their pins.
+See [installation and recovery](installation.md) for read-only overview and
+preview, exact-pin restoration and explicit transaction recovery.

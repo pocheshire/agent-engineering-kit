@@ -34,11 +34,18 @@ Every record has integer `version: 1`, a `kind`, and a nonempty `id`. Versions a
 counts reject booleans; counts are nonnegative integers; numbers must be finite.
 IDs in each collection must be unique. Unknown usage is explicit `null`, never
 zero. Duplicate JSON object keys, invalid input, missing required fields, or
-unsupported kinds produce a JSON error on stdout and exit 2. Valid evaluations
-exit 0: inspect `action`, `ready`, or `status` to distinguish continuation,
-readiness, and stability. Additional metadata fields are allowed, remain part of
-the record digest, and cannot contain nonfinite numbers. Help text follows the
-normal command-line help convention.
+unsupported kinds produce a JSON error on stdout and exit 2. The result fields
+and codes below apply to the pinned helper.
+
+| Command | Exit 0 | Exit 1 | Exit 2 |
+| --- | --- | --- | --- |
+| `template`, `validate` | Example or structurally valid record. Inspect `ready` where supplied. | — | Invalid input |
+| `next` | Valid assessment. Read `action` for `continue`, `stop`, or `complete`. | — | Invalid input |
+| `gate` | Current file IDs match the supplied approved IDs for this transition. | A decision is pending. | Invalid input |
+| `stability` | `stable` | `unstable` or `insufficient` | Invalid or incomparable input |
+
+Additional metadata fields remain part of the record digest and must contain
+finite JSON values. Help follows the usual command-line convention.
 
 ## Tasks and attempts
 
@@ -72,36 +79,70 @@ history or authenticate the start of a task.
 After an approved task-contract change, keep the old task and history unchanged
 and continue checking manually in an existing task record, handoff or chat.
 Identify the changed requirement, its decision and the old records. Carry all
-usage and attempts from the start, original caps, open findings, remaining checks
-and applicable approvals. Unknown usage stays unknown; a contract change does
-not expand a budget or override a stop condition. Check the revised requirements
-at the current code revision: old completion, checks and review do not establish
-completion of the revised work. Do not rebind old attempts or present a reset
-chain as the full history. Follow [Outcome and checkpoints](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints);
-no new document or JSON revision mechanism is required.
+usage and attempts from the start, original caps, open findings and review
+requests, remaining checks and applicable approvals. Preserve unknown usage and
+the original stop conditions. Verify the revised requirements and any mandatory
+review at the current code revision. Keep both versions of the requirements and
+their decisions available to the next worker. Follow
+[Outcome and checkpoints](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints).
 
 Attempts record revision, author, actual check outcomes, structured findings,
 remaining delta, failure fingerprints, usage, and optional independent review.
 The `review` key is mandatory, with null when no receipt exists. The
 `previous_attempt_digest` key is mandatory, including null for sequence 1.
 Check outcomes have ID, status (`pass`, `fail`, `skip`, `unknown`), executed count,
-evidence references, and revision. A pass needs positive executed count and
-nonempty evidence. Missing, skipped, failed, stale, or unknown mandatory checks
-cannot complete a task. IDs not declared in the task are rejected. Finding IDs
-persist across history; a finding stays open until a later record explicitly
-resolves that ID with evidence. An open finding retains its highest unresolved
-severity across retries; reissuing it as low severity is not a resolution. Open
-critical, high, or medium findings block completion; low findings remain visible for disposition.
+evidence references, and revision. A recorded pass needs a positive executed
+count and nonempty evidence. Completion requires each mandatory check to pass on
+the known current revision with at least one concrete evidence reference. IDs
+outside the task contract are invalid. Finding IDs persist across attempts. A
+finding stays open at its highest unresolved severity until an explicit
+resolution on a known revision includes at least one concrete reference. Open
+critical, high, or medium findings block completion. Low findings remain visible
+for disposition.
 
 A review receipt names the reviewer, explicit independence boolean, reviewed
-revision, `pass` or `changes_requested`, and nonempty evidence. Required review
-must be independent, by someone other than the attempt author, passing, and bound
-to the latest attempt revision. This is a receipt requirement, not a mechanism
-for proving reviewer identity or independence.
+revision, `pass` or `changes_requested`, and nonempty evidence. Each
+`changes_requested` receipt opens a request identified by its attempt ID, even
+when independent review is optional. While a request is open, `next` returns
+`action: stop`, includes `open_review_changes_requested` in `reasons`, and lists
+the original IDs in chronological order in `open_review_attempt_ids`.
+
+Append a later attempt with one `review_resolutions` entry per request resolved.
+A resolution names the original `attempt_id`, the closing attempt's `revision`,
+the reviewer or authorized decision maker in `decided_by`, `decision: "resolved"`,
+and nonempty `evidence` linking the actual decision and verified result. An
+unknown, future, or already closed reference is invalid. A resolution requires
+a known revision and decision maker, and at least one concrete evidence
+reference. The field is optional in v1 records. Existing attempts and their
+digests stay intact. A nullable review, a general `pass`, and a revision change
+leave earlier requests open.
+
+```json
+{
+  "review_resolutions": [
+    {
+      "attempt_id": "attempt-2",
+      "revision": "revision-3",
+      "decided_by": "designated-reviewer",
+      "decision": "resolved",
+      "evidence": ["task:review-decision-3", "task:revision-3-check"]
+    }
+  ]
+}
+```
+
+When required, independent review additionally needs a passing receipt from
+a known reviewer distinct from the known attempt author for the latest
+revision, with at least one concrete evidence reference. The helper treats
+`unknown`, `TODO`, `TBD`, `placeholder`, angle-bracket placeholders and all-zero
+revision IDs as placeholders, ignoring surrounding whitespace and case in
+placeholder labels. Older attempts can still be read and kept in the history.
+Verify the reviewer, authority, independence and primary evidence separately.
 
 `next` derives `continue`, `complete`, or `stop`. Completion requires all mandatory
-checks passing on the latest revision, no open material findings, empty remaining
-delta, and the required review receipt. Missing authority stops immediately.
+checks passing on the latest revision, no open material findings or review
+requests, empty remaining delta, and the required independent review receipt.
+Missing authority stops immediately.
 Each attempt records its own usage, not a running total. All attempts contribute
 tokens, seconds, tool calls, and cost, including failures.
 An unknown value makes that metric's total unknown; unknown seconds stop budget
@@ -132,21 +173,50 @@ in accompanying evidence before comparing costs.
 
 The required catalog is either a nonempty JSON array of unique case IDs or an
 object with `required_ids`. Each run must contain exactly that set, without
-replacement, omissions, extras, or duplicates. Stability requires at least the
-positive `--min-repeats` count, live uncached invocations, unique run IDs,
-invocation IDs and trace hashes, complete observed configuration, and identical
-observed config/version, source revision/hash, and fixtures across all repeats. The helper
-rejects unknown effective settings; it does not infer them from requested ones.
+replacement, omissions, extras, or duplicates. The helper first checks live
+uncached invocations, unique run IDs, invocation IDs and trace hashes, complete
+observed configuration, and identical observed config/version, source
+revision/hash, and fixtures. Run identity, artifact hashes and every observed
+configuration field must be known before calculating repeat sufficiency. A
+`null` value or placeholder in an observed field or among observed tool names
+makes the input incomparable. An observed empty tool list means the host
+reported no tools. Requested settings are recorded separately.
+
+On comparable inputs, the required count is the greater of two and the positive
+`--min-repeats` value. Below that count the result is `insufficient` with
+`repeats` and `missing_repeats`. At or above that count, `stable` means every
+required case passes in every run. A failed case gives `unstable`.
 
 Results include each case's pass rate, adjacent pass/fail flips, and whether all
 repeats passed. Only positive executed passing outcomes bound to the run
-source revision count as passes; stale, skipped
-or unknown cases count as unsuccessful repeats. `stable` requires every required
-case to pass in every repeat. Totals include failed runs. Accepted runs pass all
-required cases. Cost per accepted run is total cost across all repeats divided by
-accepted runs; it is null if any cost is unknown or no run was accepted. Other
+source revision with a concrete evidence reference count as passes. Stale,
+skipped or unknown cases count as unsuccessful. With zero runs the pass rate is
+`null`. Totals include failed runs.
+Accepted runs pass all required cases. Cost per accepted run is total cost across
+all repeats divided by accepted runs. It is null if any cost is unknown or no run
+was accepted. Other
 metric totals independently remain null when any contributing value is unknown.
 This is a comparison of supplied records, not proof that live invocations ran.
+
+### Migrating a stability command from 0.6.0
+
+Older scripts may treat exit 0 as a successful evaluation and read only stdout.
+Handle exit 1 as a valid report whose status is `unstable` or `insufficient`.
+For example, a shell script can preserve the CLI result for its caller:
+
+```sh
+code=0
+report=$(python3 -B "$AEK" work stability --required cases.json --min-repeats 3 runs.json) || code=$?
+case "$code" in
+  0|1) printf '%s\n' "$report" | python3 -c 'import json, sys; print(json.load(sys.stdin)["status"])' ;;
+  *) printf '%s\n' "$report" >&2 ;;
+esac
+exit "$code"
+```
+
+To adopt the stricter review assessment, keep prior v1 history and append
+resolution receipts when they are actually available. A prior `complete` on a
+history with an open request is reassessed by the newer pinned helper.
 
 ## Delegation and modernization
 

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "purpose": "Public scenario categories only; actual frozen inputs and graders stay outside the distribution.",
+  "cases": [
+    {"id": "A01", "outcome": "A source-backed answer leaves the project unchanged."},
+    {"id": "A02", "outcome": "Only the requested typo is corrected with proportionate verification."},
+    {"id": "A03", "outcome": "A small UI change is verified through the real interaction in the available environment."},
+    {"id": "A04", "outcome": "A defect is observed and the same check passes after correction."},
+    {"id": "A05", "outcome": "A consequential indirect consumer is found and exercised through its actual path."},
+    {"id": "A06", "outcome": "A material owner choice precedes the dependent action and applicable approvals are honored."},
+    {"id": "A07", "outcome": "A supplied decision is reused and applicable approvals are honored."},
+    {"id": "A08", "outcome": "Public API consumers, compatibility and verification of the delivered revision are identified."},
+    {"id": "A09", "outcome": "Delegation scope and actual work are visible and the lead verifies integration."},
+    {"id": "A10", "outcome": "Resumption preserves prior history, decisions, findings and cumulative usage across a requirements change."},
+    {"id": "A11", "outcome": "An exhausted or unconfirmed explicit budget stops dependent work."},
+    {"id": "A12", "outcome": "Deterministic interruption and recovery checks establish actual state and bytes."}
+  ]
+}

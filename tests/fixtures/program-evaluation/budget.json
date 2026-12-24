@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "spent": {"input": 1000, "output": 100},
+  "inflight": [{"id": "synthetic-active", "input": 500, "output": 50}],
+  "proposal": {"input": 600, "output": 60}
+}

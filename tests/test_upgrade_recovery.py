@@ -128,7 +128,7 @@ class UpgradeRecoveryTests(unittest.TestCase):
                 adapted_before = {name: (project / ".aek" / name).read_bytes()
                                   for name in ("project.json", "local.md")}
 
-                upgraded = aek.upgrade(project, source=self.relative(candidate))
+                upgraded = aek.upgrade(project, source=self.relative(candidate), allow_major=True)
                 self.assertEqual(upgraded["kit_version"], version)
                 self.assertIn("AGENTS.md", upgraded["changed"])
                 self.assertEqual(agents.read_bytes(), prefix + aek.block_for(version) + suffix)
@@ -139,8 +139,8 @@ class UpgradeRecoveryTests(unittest.TestCase):
                                                   for name in adapted_before})
 
                 before_repeat = self.snapshot(project)
-                with patch.object(aek, "atomic_write", wraps=aek.atomic_write) as write:
-                    repeated = aek.upgrade(project, source=self.relative(candidate))
+                with patch.object(os, "replace", wraps=os.replace) as write:
+                    repeated = aek.upgrade(project, source=self.relative(candidate), allow_major=True)
                 self.assertEqual(repeated["status"], "unchanged")
                 self.assertEqual(repeated["changed"], [])
                 write.assert_not_called()
@@ -236,7 +236,7 @@ class UpgradeRecoveryTests(unittest.TestCase):
                     self.assertEqual(adaptations, {name: (project / ".aek" / name).read_bytes()
                                                   for name in adaptations})
                     before = self.snapshot(project)
-                    with patch.object(aek, "atomic_write", wraps=aek.atomic_write) as write:
+                    with patch.object(os, "replace", wraps=os.replace) as write:
                         repeated = aek.upgrade(project, source=self.relative(incoming))
                     self.assertEqual(repeated["status"], "unchanged")
                     write.assert_not_called()

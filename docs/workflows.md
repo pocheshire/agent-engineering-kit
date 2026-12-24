@@ -145,7 +145,7 @@ agent evaluations do not establish 0.4 behavior.
 
 ## Choose roles deliberately
 
-The managed project entry asks the lead to use a subagent by default to review
+The pinned workflow asks the lead to use a subagent by default to review
 substantial draft plans read-only before showing them for approval. The lead can
 review alone when host or project limits apply or the benefit is too small for
 the cost. After approval, the lead delegates
@@ -229,26 +229,30 @@ successfully. Keep the requirement open.
    ending. Record the observed results in the existing task or conversation.
    If a separator is still wrong, use that mismatch to guide the next check.
 
-Use `aek.py work template task` and `template attempt` when structured records
-help a long task survive interruptions. `work next` checks the supplied history,
-mandatory cases, budgets, unresolved findings and review receipt. It cannot
-establish whether a hypothesis holds. Inspect the JSON `action` to see the
-decision. Exit 0 means the helper evaluated the record.
-The helper is read-only and can use stdin/stdout within narrow write scopes.
-Its installed `work next --help` supplies a synthetic example and explains the
-record format without requiring this repository. One history belongs to one
-unchanged JSON task; new code revisions use `attempt.revision`. On an approved
-task-contract change, preserve the old files and continue manually in the
-existing task, handoff or conversation with cumulative usage, original limits,
-open findings and applicable decisions. Follow the
-[checkpoint rules](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints);
-an old `complete` does not accept a changed scope, and switching record formats
-does not reset limits or permit continued work after a stopping condition.
-
 For modernization, choose one flow, preserve a baseline, feed the same inputs to
 both implementations and verify observable parity and rollback. Record approved
-differences explicitly. `template modernization` is intentionally unfinished;
-placeholder modules or green zero-test suites cannot establish readiness.
+differences explicitly. `template modernization` supplies example record fields.
+Readiness requires executed checks of the candidate revision.
+
+## Hand off a task
+
+Record the current revision, pin, applicable approvals, observed checks, open
+review requests and remaining budget in the existing task or conversation.
+Give the next worker a specific check or decision to resolve. When two sessions
+share a task, use the same verified attempt and usage history. One tested
+resumption carried 17 seconds of a 30-second budget and an open finding into
+the next session. [Checkpoint rules](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints) ·
+[Resumption evidence](validation.md#053-release-candidate)
+
+`aek.py work template task` and `template attempt` provide optional structured
+records. The read-only helper evaluates the supplied history and mandatory
+checks, budgets, findings and review. For `next`, exit 0 means the record was
+evaluated. Read `action` and `open_review_attempt_ids` to identify the outcome.
+The installed `work next --help` includes a synthetic example. For a new code
+revision within the same contract, append an attempt. After an approved change
+to the task contract, retain the original task and history and carry the
+cumulative budget, findings and applicable approvals into manual continuation.
+Verify the changed outcome on the current revision. [Record format](workflow-format.md#tasks-and-attempts)
 
 ## Evaluate in layers
 

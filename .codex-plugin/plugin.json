@@ -1,6 +1,6 @@
 {
   "name": "agent-engineering-kit",
-  "version": "0.6.0",
+  "version": "1.0.0-rc.2",
   "description": "Prepare new and existing projects for autonomous agent development.",
   "author": {
     "name": "Agent Engineering Kit contributors"
@@ -17,8 +17,8 @@
   "onboardingSkill": "./skills/agent-engineering-kit/SKILL.md",
   "interface": {
     "displayName": "Agent Engineering Kit",
-    "shortDescription": "Set up projects for AI agents",
-    "longDescription": "Set up a new repository or adapt an existing one for AI-assisted development. AEK builds on your project rules to define how agents plan changes, request approval, and verify their work. Audit a repository without changing files, or upgrade an existing AEK setup. AEK works with local project files and the tools available in Codex.",
+    "shortDescription": "Connect and check project workflows",
+    "longDescription": "Connect a repository while preserving its engineering rules. AEK guides agents through focused edits, feature approvals, and verification using the project's pinned workflow. Ask for a read-only audit to check the installed version, strategy, and integrity.",
     "developerName": "Agent Engineering Kit contributors",
     "category": "Developer Tools",
     "capabilities": [

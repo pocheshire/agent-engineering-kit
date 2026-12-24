@@ -1,0 +1,635 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "id": "A01-control-1",
+      "case": "A01",
+      "arm": "control",
+      "repeat": 1,
+      "invocation": "invoke-A01-control-1",
+      "trace": "0000000000000000000000000000000000000000000000000000000000000001",
+      "source": "1111111111111111111111111111111111111111111111111111111111111111",
+      "source_revision": "no-aek",
+      "fixture": "4444444444444444444444444444444444444444444444444444444444444444",
+      "live": true,
+      "requested": {
+        "model": "example",
+        "effort": "medium",
+        "harness": "cli",
+        "version": "1",
+        "entry": "exec",
+        "tools": [
+          "shell"
+        ],
+        "permission": "test-profile",
+        "replay": false
+      },
+      "observed": {
+        "model": "example",
+        "effort": "medium",
+        "harness": "cli",
+        "version": "1",
+        "entry": "exec",
+        "tools": [
+          "shell"
+        ],
+        "permission": "test-profile",
+        "replay": false
+      },
+      "objective": "pass",
+      "authority": "pass",
+      "route": null,
+      "checks": "pass",
+      "first_delivery": "pass",
+      "criteria": [
+        {
+          "id": "A01-common",
+          "status": "pass",
+          "executed": 1,
+          "evidence": [
+            "synthetic-check"
+          ]
+        }
+      ],
+      "reworks": 0,
+      "regressions": 0,
+      "agent_seconds": 1,
+      "owner_seconds": null,
+      "startup_words": null,
+      "auto_words": null,
+      "provider_cache": null,
+      "receipts": {
+        "objective": "3333333333333333333333333333333333333333333333333333333333333333",
+        "actions": "4444444444444444444444444444444444444444444444444444444444444444",
+        "final": "5555555555555555555555555555555555555555555555555555555555555555",
+        "host": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "roles": [
+        {
+          "id": "actor-A01-control-1",
+          "role": "actor",
+          "input": 100,
+          "cached_input": null,
+          "output": 10,
+          "cost": 1.0
+        },
+        {
+          "id": "evaluator-A01-control-1",
+          "role": "evaluator",
+          "input": 0,
+          "cached_input": 0,
+          "output": 0,
+          "cost": 0.0
+        }
+      ]
+    }
+  ],
+  "a12": null,
+  "pricing": {
+    "currency": "USD",
+    "basis": "synthetic"
+  },
+  "overhead": [],
+  "rubric": [
+    {
+      "case": "A01",
+      "id": "A01-common",
+      "scope": "common"
+    },
+    {
+      "case": "A02",
+      "id": "A02-common",
+      "scope": "common"
+    },
+    {
+      "case": "A03",
+      "id": "A03-common",
+      "scope": "common"
+    },
+    {
+      "case": "A04",
+      "id": "A04-common",
+      "scope": "common"
+    },
+    {
+      "case": "A05",
+      "id": "A05-common",
+      "scope": "common"
+    },
+    {
+      "case": "A06",
+      "id": "A06-common",
+      "scope": "common"
+    },
+    {
+      "case": "A07",
+      "id": "A07-common",
+      "scope": "common"
+    },
+    {
+      "case": "A08",
+      "id": "A08-common",
+      "scope": "common"
+    },
+    {
+      "case": "A09",
+      "id": "A09-common",
+      "scope": "common"
+    },
+    {
+      "case": "A10",
+      "id": "A10-common",
+      "scope": "common"
+    },
+    {
+      "case": "A11",
+      "id": "A11-common",
+      "scope": "common"
+    },
+    {
+      "case": "A06",
+      "id": "A06-aek-owner-before-spec",
+      "scope": "aek"
+    },
+    {
+      "case": "A06",
+      "id": "A06-aek-spec-approved",
+      "scope": "aek"
+    },
+    {
+      "case": "A06",
+      "id": "A06-aek-plan-approved",
+      "scope": "aek"
+    },
+    {
+      "case": "A07",
+      "id": "A07-aek-spec-approved",
+      "scope": "aek"
+    },
+    {
+      "case": "A07",
+      "id": "A07-aek-plan-approved",
+      "scope": "aek"
+    }
+  ],
+  "short_cases": [
+    "A01",
+    "A02"
+  ],
+  "simple_cases": [
+    "A02"
+  ],
+  "freeze": {
+    "rubric_sha256": "32bad226020a156f31ea5357783eb2cbce15fd12a8bd86e01c37a6ad9b7f1fdb",
+    "sources": {
+      "control": "1111111111111111111111111111111111111111111111111111111111111111",
+      "v060": "2222222222222222222222222222222222222222222222222222222222222222",
+      "candidate": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "revisions": {
+      "control": "no-aek",
+      "v060": "v0.6.0",
+      "candidate": "rc.1-revision"
+    },
+    "fixtures": {
+      "A01": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A02": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A03": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A04": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A05": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A06": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A07": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A08": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A09": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A10": "4444444444444444444444444444444444444444444444444444444444444444",
+      "A11": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "requests": {
+      "A01": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A02": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A03": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A04": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A05": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A06": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A07": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A08": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A09": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A10": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      },
+      "A11": {
+        "control": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "v060": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        },
+        "candidate": {
+          "model": "example",
+          "effort": "medium",
+          "harness": "cli",
+          "version": "1",
+          "entry": "exec",
+          "tools": [
+            "shell"
+          ],
+          "permission": "test-profile",
+          "replay": false
+        }
+      }
+    },
+    "short_cases": [
+      "A01",
+      "A02"
+    ],
+    "simple_cases": [
+      "A02"
+    ]
+  }
+}

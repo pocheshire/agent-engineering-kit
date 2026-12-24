@@ -80,7 +80,7 @@ class WorkflowInstallation(unittest.TestCase):
         # ROUTES upstream has no change; the local edit is non-overlapping.
         incoming = self.root / 'new'
         shutil.copytree(CORE, incoming, ignore=shutil.ignore_patterns('__pycache__'))
-        result = aek.upgrade(self.project, source='../new')
+        result = aek.upgrade(self.project, source='../new', allow_major=True)
         self.assertEqual(result['kit_version'], (CORE / 'VERSION').read_text().strip())
         self.assertEqual(routes.read_bytes(), expected)
         self.assertEqual(local.read_text(), 'Owner decisions retained\n')
@@ -304,29 +304,32 @@ class WorkflowInstallation(unittest.TestCase):
                 with self.subTest(strategy=strategy, resource=name):
                     project = self.root / (strategy + name)
                     project.mkdir()
-                    resource = self.core_source / name
+                    source = self.root / ('source-' + strategy + name)
+                    shutil.copytree(self.core_source, source)
+                    relative_source = '../' + source.name
+                    resource = source / name
                     saved = resource.read_bytes()
                     resource.unlink()
-                    with self.assertRaises(aek.Conflict):
-                        aek.install(project, source='../core-source', strategy=strategy)
+                    with self.assertRaisesRegex(aek.Conflict, 'KIT source is incomplete'):
+                        aek.install(project, source=relative_source, strategy=strategy)
                     self.assertEqual(list(project.iterdir()), [])
                     aek.install(project, source='../stable-core', strategy=strategy)
-                    with self.assertRaises(aek.Conflict):
-                        aek.upgrade(project, source='../core-source')
+                    with self.assertRaisesRegex(aek.Conflict, 'KIT source is incomplete'):
+                        aek.upgrade(project, source=relative_source, allow_major=True)
                     self.assertEqual(aek.audit(project)['static_validation'], 'pass')
                     resource.write_bytes(saved)
-                    aek.upgrade(project, source='../core-source')
+                    aek.upgrade(project, source=relative_source, allow_major=True)
                     incomplete = self.root / ('incomplete-' + strategy + name)
-                    shutil.copytree(self.core_source, incomplete)
+                    shutil.copytree(source, incomplete)
                     (incomplete / name).unlink()
-                    with self.assertRaises(aek.Conflict):
+                    with self.assertRaisesRegex(aek.Conflict, 'KIT source is incomplete'):
                         aek.restore(project, source='../' + incomplete.name,
                                     allow_linked_write=(strategy == 'linked'))
-                    runtime = project / '.aek/runtime' if strategy == 'vendored' else self.core_source
+                    runtime = project / '.aek/runtime' if strategy == 'vendored' else source
                     (runtime / name).unlink()
                     self.assertEqual(aek.audit(project)['static_validation'], 'fail')
                     if strategy == 'vendored':
-                        aek.restore(project, source='../core-source')
+                        aek.restore(project, source=relative_source)
                     else:
                         (incomplete / name).write_bytes(saved)
                         aek.restore(project, source='../' + incomplete.name, allow_linked_write=True)

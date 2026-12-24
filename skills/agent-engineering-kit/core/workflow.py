@@ -80,6 +80,18 @@ def evidence(value, label):
     strings(value, label, nonempty=True)
 
 
+def placeholder(value):
+    if not isinstance(value, str):
+        return False
+    text = value.strip()
+    return (text.casefold() in ("todo", "tbd", "placeholder", "unknown")
+            or text.startswith("<") or text in ("0" * 40, "0" * 64))
+
+
+def has_evidence(references):
+    return any(not placeholder(reference) for reference in references)
+
+
 def checks(value, label):
     found = indexed(value, label)
     for item in found.values():
@@ -180,6 +192,18 @@ def validate(record):
         strings(record.get("failure_fingerprints"), "failure_fingerprints")
         usage(record.get("usage"))
         review(record.get("review"))
+        resolutions = record.get("review_resolutions", [])
+        need(isinstance(resolutions, list), "review_resolutions must be a list")
+        for resolution in resolutions:
+            obj(resolution, "review_resolutions item")
+            for key in ("attempt_id", "revision", "decided_by"):
+                string(resolution.get(key), "review_resolutions." + key)
+            need(not placeholder(resolution["revision"]), "review_resolutions.revision must identify a known revision")
+            need(resolution["revision"] == record["revision"], "review_resolutions.revision must match the closing attempt")
+            need(resolution.get("decision") == "resolved", "review_resolutions.decision must be resolved")
+            evidence(resolution.get("evidence"), "review_resolutions.evidence")
+            need(not placeholder(resolution["decided_by"]) and has_evidence(resolution["evidence"]),
+                 "review_resolutions requires a known decision maker and an evidence reference")
     elif kind == "run":
         string(record.get("source_revision"), "source_revision")
         string(record.get("invocation_id"), "invocation_id")
@@ -234,7 +258,8 @@ def total_usage(records):
 
 def passing(check, revision=None):
     return (check["status"] == "pass" and check["executed"] > 0
-            and bool(check["evidence"]) and (revision is None or check["revision"] == revision))
+            and has_evidence(check["evidence"]) and not placeholder(check["revision"])
+            and (revision is None or check["revision"] == revision))
 
 
 def next_action(task, history):
@@ -242,6 +267,7 @@ def next_action(task, history):
     need(task["kind"] == "task", "--task must contain task")
     need(isinstance(history, list), "history must be an ordered list of attempts")
     identities = set()
+    open_reviews = {}
     for i, attempt in enumerate(history):
         validate(attempt)
         need(attempt["kind"] == "attempt", "history may contain attempts only")
@@ -251,11 +277,20 @@ def next_action(task, history):
         need(attempt["task_id"] == task["id"] and attempt["task_digest"] == digest(task), "attempt is bound to a different task contract")
         need(attempt["previous_attempt_digest"] == (digest(history[i - 1]) if i else None), "previous attempt digest differs")
         need(set(c["id"] for c in attempt["checks"]).issubset(c["id"] for c in task["checks"]), "attempt includes unknown check IDs")
+        for resolution in attempt.get("review_resolutions", []):
+            reviewed_id = resolution["attempt_id"]
+            need(reviewed_id in open_reviews, "review resolution does not reference an earlier open request: " + reviewed_id)
+            del open_reviews[reviewed_id]
+        if attempt["review"] is not None and attempt["review"]["result"] == "changes_requested":
+            open_reviews[attempt["id"]] = None
     totals = total_usage(history)
     result = {"action": "continue", "reasons": [], "usage": totals,
+              "open_review_attempt_ids": list(open_reviews),
               "attempts": len(history), "authenticity": LIMIT, "native_goals_activated": False}
     def decide(action, *reasons):
         result.update(action=action, reasons=list(reasons))
+        if open_reviews:
+            result["reasons"].append("open_review_changes_requested")
         return result
     a, b = task["authority"], task["budgets"]
     if (not set(a["required_read_scope"]).issubset(a["read_scope"])
@@ -270,16 +305,23 @@ def next_action(task, history):
     if (len(history) >= b["attempts"] or totals["seconds"] >= b["seconds"]
             or (b.get("tokens") is not None and totals["tokens"] >= b["tokens"])):
         return decide("stop", "budget_exhausted")
+    if open_reviews:
+        return decide("stop")
     if not history:
         return result
     latest = history[-1]
     observed = {c["id"]: c for c in latest["checks"]}
     mandatory = [c["id"] for c in task["checks"] if c["mandatory"]]
     unresolved = {}
+    severity = ("low", "medium", "high", "critical")
     for attempt in history:
         for finding in attempt["findings"]:
             prior = unresolved.get(finding["id"])
-            severity = ("low", "medium", "high", "critical")
+            if (finding["status"] == "resolved"
+                    and (placeholder(attempt["revision"]) or not has_evidence(finding["evidence"]))):
+                if prior is not None and prior["status"] == "resolved":
+                    continue
+                finding = dict(finding, status="open")
             if prior is not None and prior["status"] == "open" and finding["status"] == "open":
                 # Downgrading a label is not a resolution receipt. Preserve the
                 # highest severity until an explicit resolved finding arrives.
@@ -289,8 +331,11 @@ def next_action(task, history):
     verified = all(key in observed and passing(observed[key], latest["revision"]) for key in mandatory)
     receipt = latest["review"]
     reviewed = (receipt is not None and receipt["independent"]
-                and receipt["reviewer"] != latest["author"] and receipt["revision"] == latest["revision"]
-                and receipt["result"] == "pass")
+                and receipt["result"] == "pass"
+                and not (placeholder(latest["author"]) or placeholder(receipt["reviewer"]))
+                and receipt["reviewer"].strip() != latest["author"].strip()
+                and receipt["revision"] == latest["revision"]
+                and has_evidence(receipt["evidence"]))
     if verified and not material and not latest["remaining_delta"]:
         if task["independent_review_required"] and not reviewed:
             return decide("stop", "missing_independent_review_for_current_revision")
@@ -311,7 +356,7 @@ def stability(required, min_repeats, runs):
         required = required.get("required_ids")
     strings(required, "required case IDs", nonempty=True)
     number(min_repeats, "min_repeats", integer=True, positive=True)
-    need(isinstance(runs, list) and len(runs) >= min_repeats, "insufficient live repeats")
+    need(isinstance(runs, list), "runs must be a list")
     invocations, traces, ids = set(), set(), set()
     identity = None
     for run in runs:
@@ -319,9 +364,19 @@ def stability(required, min_repeats, runs):
         need(run["kind"] == "run", "stability requires run manifests")
         need(run["live"] and not run["cache_enabled"], "stability requires live runs with cache disabled")
         for key, seen in (("id", ids), ("invocation_id", invocations), ("trace_hash", traces)):
-            need(run[key] not in seen, "duplicate " + key)
-            seen.add(run[key])
-        need(all(run["observed"][k] is not None for k in CONFIG), "effective configuration is unknown, not observed")
+            value = run[key].strip()
+            need(not placeholder(value), "run requires a known " + key)
+            need(value not in seen, "duplicate " + key)
+            seen.add(value)
+        for key in ("source_revision", "source_hash", "fixtures_hash"):
+            need(not placeholder(run[key]), "run requires a known " + key)
+        need(not any(placeholder(value) for value in run["artifacts"].values()),
+             "run requires known hashes for artifacts")
+        for key in CONFIG:
+            observed = run["observed"][key]
+            values = observed if key == "tools" else [observed]
+            need(observed is not None and not any(placeholder(value) for value in values),
+                 "effective configuration is unknown: observed." + key)
         effective = {k: run[k] for k in ("observed", "source_revision", "source_hash", "fixtures_hash")}
         if identity is None:
             identity = effective
@@ -330,17 +385,20 @@ def stability(required, min_repeats, runs):
     per_case = {}
     for key in required:
         outcomes = [passing(next(c for c in r["cases"] if c["id"] == key), r["source_revision"]) for r in runs]
-        per_case[key] = {"pass_rate": sum(outcomes) / len(runs), "flips": sum(a != b for a, b in zip(outcomes, outcomes[1:])), "all_repeats_pass": all(outcomes)}
+        per_case[key] = {"pass_rate": sum(outcomes) / len(outcomes) if outcomes else None,
+                         "flips": sum(a != b for a, b in zip(outcomes, outcomes[1:])),
+                         "all_repeats_pass": bool(outcomes) and all(outcomes)}
     accepted = sum(all(passing(c, r["source_revision"]) for c in r["cases"]) for r in runs)
     totals = total_usage(runs)
-    return {"status": "stable" if all(v["all_repeats_pass"] for v in per_case.values()) else "unstable",
-            "repeats": len(runs), "cases": per_case, "accepted_runs": accepted,
+    missing_repeats = max(0, max(2, min_repeats) - len(runs))
+    if missing_repeats:
+        status = "insufficient"
+    else:
+        status = "stable" if accepted == len(runs) else "unstable"
+    return {"status": status, "repeats": len(runs), "missing_repeats": missing_repeats,
+            "cases": per_case, "accepted_runs": accepted,
             "usage": totals, "cost_per_accepted": totals["cost"] / accepted if accepted and totals["cost"] is not None else None,
             "authenticity": LIMIT}
-
-
-def placeholder(value):
-    return isinstance(value, str) and (value.lower().strip() in ("todo", "tbd", "placeholder", "unknown") or value.startswith("<"))
 
 
 def has_placeholder(value):
@@ -348,7 +406,7 @@ def has_placeholder(value):
         return any(has_placeholder(v) for v in value.values())
     if isinstance(value, list):
         return any(has_placeholder(v) for v in value)
-    return placeholder(value) or value == "0" * 64
+    return placeholder(value)
 
 
 def assessment(record):
@@ -496,6 +554,13 @@ Interpreting the result
   does not stop work. Reaching an attempt/time/token cap returns stop even
   if checks pass. Missing checks or required current independent review,
   unresolved material findings and remaining work cannot establish complete.
+  An open changes_requested receipt returns stop with open_review_attempt_ids,
+  even when review is optional. In a later attempt, use review_resolutions to
+  close each request explicitly. Each item requires the original attempt_id,
+  the closing attempt's revision, decided_by, decision "resolved", and evidence
+  linking to the actual authorized decision. A general pass cannot close it.
+  A placeholder identity or evidence consisting only of placeholders cannot
+  establish required review or a resolution.
   Exit 0 means valid evaluation: read action (continue, stop or complete).
   Invalid input exits 2. A record or digest never authenticates its evidence.
 
@@ -506,9 +571,10 @@ Changing the task
   history unchanged. Do not rebind old attempts to the new task digest.
   In the existing task record, handoff or chat, identify the changed requirement,
   its decision and the old records, and continue checking manually. Carry all
-  usage and attempts from the start, original caps, open findings, remaining
-  checks and applicable approvals. Unknown usage stays unknown; a requirement
-  change grants no extra budget and does not override stop conditions.
+  usage and attempts from the start, original caps, open findings and review
+  requests, remaining checks and applicable approvals. Unknown usage stays
+  unknown. A requirement change grants no extra budget and does not override
+  stop conditions.
   Verify the revised requirements at the current code revision. Earlier complete,
   check and review results do not prove the revised work complete. Never present
   a reset helper history as the full history. No new document is required.
@@ -569,7 +635,8 @@ print(json.dumps(call("next", "--task", task_path, "--history", history_path),
 """)
         p.add_argument("--task", required=True, help="JSON task whose contract is unchanged across this history")
         p.add_argument("--history", required=True, help="JSON array of all ordered attempts bound to that task")
-        p = sub.add_parser("stability")
+        p = sub.add_parser("stability", help="Evaluate comparable live repeats",
+                           description="Compare runs. Exit 0 for stable, 1 for unstable or insufficient data, and 2 for invalid or incomparable input.")
         p.add_argument("--required", required=True)
         p.add_argument("--min-repeats", type=int, required=True)
         p.add_argument("runs", nargs="+")
@@ -593,7 +660,7 @@ print(json.dumps(call("next", "--task", task_path, "--history", history_path),
                 runs.extend(value if isinstance(value, list) else [value])
             result = stability(load(args.required), args.min_repeats, runs)
         print(json.dumps(result, sort_keys=True, indent=2, allow_nan=False))
-        return 0
+        return 1 if args.command == "stability" and result["status"] != "stable" else 0
     except (Invalid, OSError, ValueError, UnicodeError) as exc:
         print(json.dumps({"status": "error", "error": str(exc), "authenticity": LIMIT}))
         return 2
