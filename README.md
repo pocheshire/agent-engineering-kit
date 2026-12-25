@@ -7,17 +7,17 @@ Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Version 1.0.0** · [Release and checksums](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**Version 1.1.0** · [Release and checksums](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.1.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
 [Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Release installation](#release-installation) · [Project setup and maintenance](#what-happens-in-your-project)
 
 ## Quick start with Codex
 
-Use a reviewed `v1.0.0` checkout or extract the release ZIP.
+Use a reviewed `v1.1.0` checkout or extract the release ZIP.
 Use the ZIP and matching `SHA256SUMS` from the same package build:
 
 ```sh
-shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.0.0.zip -d ./aek-release
+shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.1.0.zip -d ./aek-release
 cd ./aek-release/agent-engineering-kit
 ```
 
@@ -70,17 +70,23 @@ with the repository. A linked pin needs access to its recorded relative source.
 
 ## How work moves through AEK
 
-For a substantial feature, the agent drafts a specification that defines
-**what to build**. Once you approve it, the agent proposes a plan for
-**how to build it**. Coding starts after you approve the plan.
+For a substantial feature, the agent checks **what to build** and how to
+verify it before sharing the first specification. Once you approve that
+version, the agent proposes a plan for **how to build it**. Coding starts
+after you approve the plan.
 
 [![You describe a feature. Your agent uses AEK to draft the specification, plan the work, coordinate subagents and verify the integrated feature against the specification. You get the feature, test and review results, and a recommendation on whether to accept it.](docs/aek-workflow.svg)](docs/aek-workflow.svg)
 
 Suppose you want to export orders as tab-separated values (TSV). The agent
-inspects the existing exporter and asks how to handle missing quantities if
-the project leaves that choice open. It checks that the new format uses tabs
-and that existing scripts still get the same CSV output by default. It reports
-what passed, what failed and what remains open.
+inspects the exporter and asks how to handle missing quantities if the project
+leaves that choice open. You decide that one missing quantity must block the
+whole export. The first specification already covers a valid order followed
+by an invalid one. Even the header must stay out of the output. This catches
+an exporter that writes rows too early.
+
+The first [ready specification](docs/workflows.md#when-a-specification-is-ready)
+defaults to **1.0, In review**. You can explicitly ask for an interim draft or
+options to discuss open choices without approving anything.
 
 The agent chooses a workflow based on your request. You can also name a
 skill directly. A small edit can go straight to a focused change and check.
@@ -128,10 +134,10 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 
 ### Repository plugin
 
-To install the 1.0.0 plugin in Codex CLI, run
+To install the 1.1.0 plugin in Codex CLI, run
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.0.0
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.1.0
 codex plugin add agent-engineering-kit@agent-engineering-kit
 codex plugin list --json
 ```
@@ -148,7 +154,7 @@ readiness for AEK.” If you already use an older marketplace tag, follow the
 Install the published standalone skill from a reviewed release checkout.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
+git clone --branch v1.1.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
 cd agent-engineering-kit
 python3 -B scripts/install_skill.py
 ```

@@ -5,8 +5,8 @@
 | Field | Value |
 | --- | --- |
 | Template version | 1 |
-| Specification version and date | 0.1 · 2026-01-01 |
-| Status | Draft example at presentation |
+| Specification version and date | 1.0 · 2026-01-01 |
+| Status | In review |
 | Readers | Export implementer and reviewer |
 | Sources | Synthetic brief in the next section. This example describes an invented application. |
 
@@ -45,10 +45,11 @@ the export succeeds. Automation uses the existing CSV output.
 
 ### R3
 
-- **Conditions** — The fixture contains order `A101` with no quantity.
+- **Conditions** — One order lacks a quantity, either the first order
+  or a later one.
 - **Action** — Run `orders export --format tsv`.
 - **Observable result** — Exit status is `2`. Standard error describes the
-  missing quantity for `A101`. Standard output is empty.
+  missing quantity and identifies the affected order. Standard output is empty.
 
 ## 4. Contracts and constraints
 
@@ -67,8 +68,9 @@ consumers that would otherwise accept a partial export.
 | Requirement ID | Verification | Expected result |
 | --- | --- | --- |
 | [R1](#r1) | Run the TSV command on the valid fixture. Compare raw output bytes and exit status. | `order_id\tquantity\nA101\t2\nA102\t5\n`, status `0`. The escaped separators denote single tab and line-feed bytes. |
-| [R2](#r2) | Run the command without a format option and compare it with the existing CSV baseline. | Exact baseline bytes and status `0`. |
-| [R3](#r3) | Run the TSV command on the fixture with a missing quantity. Inspect both streams and exit status. | Empty standard output, a diagnostic identifying `A101` and the missing quantity on standard error, and status `2`. |
+| [R2](#r2) | Run the command without a format option on the valid fixture. Compare stdout with the CSV output captured on the same input before the change. | Exact baseline bytes and status `0`. |
+| [R3](#r3) | Run the TSV command with only `A101`, missing its quantity. | Empty stdout, a diagnostic identifying `A101` and the missing quantity on stderr, and status `2`. |
+| [R3](#r3) | Run the TSV command with `A101` (quantity `2`) followed by `A102` with no quantity. | Zero bytes on stdout, including no header or `A101` row. The diagnostic on stderr identifies `A102` and the missing quantity. Exit status is `2`. |
 
 ## 7. Decisions and open questions
 

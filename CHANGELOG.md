@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — 2026-12-25
+
+- Check [specification readiness](skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness)
+  before sharing the first text or link. Investigate assumptions, resolve material
+  choices and use counterexamples to find gaps in acceptance criteria.
+- Apply the same check to supplied drafts and resumed work. The first ready
+  specification defaults to 1.0, In review. Explicit requests for interim
+  drafts and existing project conventions still apply.
+- The [TSV example](skills/agent-engineering-kit/core/SPEC_EXAMPLE.md#r3)
+  now checks that a late error leaves the output empty, including the header.
+  See the [trial results and limits](docs/validation.md#110-specification-readiness).
+
 ## 1.0.0 — 2026-12-24
 
 - Project overview and Upgrade Preview show what will change before an upgrade.

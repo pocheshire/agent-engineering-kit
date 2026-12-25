@@ -63,11 +63,12 @@ failure/recovery paths. Do not invent a UI or product KPI for a technical system
 
 ## Lifecycle and consistency
 
-Before implementation, label proposed requirements as draft or in review using
-project conventions. An approved status requires an actual owner decision about
-that version. During work, retain decisions and record significant deviations
-with their reasons and effects. Preserve unresolved questions with an owner or
-next action when known; a follow-up link does not make a blocking decision resolved.
+Use project conventions for proposed requirements. For specifications, follow
+[specification readiness](#specification-readiness). An approved status requires
+an actual owner decision about that version. Retain decisions and record
+significant deviations with their reasons and effects. Preserve unresolved
+questions with an owner or next action when known. A follow-up link alone
+cannot resolve a blocking decision.
 
 For files currently presented for approval or used as approved specification/plan
 inputs, follow the [file identity rules](WORKFLOW.md#feature-approval-check).
@@ -97,6 +98,8 @@ into the handoff and final reply. Report only checks actually performed.
 
 ## Engineering specification
 
+Apply [specification readiness](#specification-readiness) to every new or revised
+specification before sharing its first text or link, including on resumption.
 Use the [template](SPEC_TEMPLATE.md) from the pinned runtime and its
 [worked example](SPEC_EXAMPLE.md). Preserve the document metadata, seven section
 headings and their order. Translate the headings and content consistently into
@@ -110,27 +113,57 @@ and confirm its applicability to the current request. Keep the source reference,
 exclusions, requirement IDs and recorded decisions. Fill factual gaps from named
 sources. In the revision, distinguish retained content, source-backed additions
 and changes to behavior. List editorial rearrangements separately from decisions
-about behavior. Present the changed revision and a concise list of changes for
-owner approval. Reuse a complete, applicable specification with a current
-approval when it matches the template. A material requirements change reopens
+about behavior. Include a concise list of changes with the ready revision.
+Reuse a complete, applicable approved specification unchanged, even if its
+version is below 1.0. A material requirements change reopens
 approval for the affected scope under the [contract](CONTRACT.md#two-phase-procedure).
 
-Read the draft as the person who will implement it. Identify each place where
-that person would have to guess product behavior, especially errors, defaults
-and scope boundaries. Resolve what authoritative sources settle and flag
-remaining decisions. For a complex draft, use a separate reader when feasible.
+When presenting a version for approval, give its version and text or link.
+For a new or revised file on the two-phase feature route, include the full
+`spec_id` from the [feature approval check](WORKFLOW.md#feature-approval-check)
+in the same message. A request limited to the document ends with that document.
 
-When presenting a version for approval, give its link and version. For a new
-or revised file on the two-phase feature route, include the full `spec_id`
-from the [feature approval check](WORKFLOW.md#feature-approval-check) in the
-same message. Summarize
-the change, its scope limits, how to verify it and the decisions for approval
-in the conversation's language. For each open decision, write a self-contained
-question in the handoff: name the affected object and property, give the
-alternatives with units, and include the event a duration starts from or the
-scope a limit applies to. Compare those questions with the open decisions in
-the saved version before sending. A request limited to the document ends with
-that document.
+## Specification readiness
+
+Keep working drafts internal, even for discussion. Share observations, focused
+questions and brief comparisons while investigating. Continue available checks
+without asking permission for each pass. If the owner explicitly requests an
+interim draft or options, label it a draft, explain the gaps and consequences
+and omit the approval request. Apply the full procedure when finishing it.
+
+1. **Check assumptions.** Compare the goal with current behavior, constraints,
+   decisions and affected consumers. Reuse valid evidence. For each material
+   gap, identify what would confirm or refute the assumption and check the
+   available sources. Revise dependent requirements when evidence contradicts
+   them. If inconclusive, seek the next observation that separates the options.
+2. **Resolve choices.** Make and justify decisions the owner delegated. Before
+   drafting or saving the first revision, use the
+   [requirements interview](#requirements-interview) for remaining material
+   choices and wait for answers. After each answer, recheck affected paths.
+   If a source or permission is missing or the budget runs out, name the
+   dependent conclusion and what remains to check. Pause only the affected
+   work and continue independent checks within budget.
+3. **Test the working text.** As an implementer, trace each requirement from
+   its source or decision to the observable result. Where could two readers
+   choose different defaults, boundaries, error handling or behavior for an
+   existing consumer? As a tester, check each requirement's conditions, action
+   and expected result. For each material risk, look for a plausible faulty
+   implementation that would pass. Refine the input and expected result to
+   expose it. For complex work, use a separate reader when feasible and verify
+   findings. Investigate or ask about newly discovered gaps, revise the text,
+   recheck affected scenarios and reread the whole document for consistency.
+4. **Present when ready.** The implementer can plan without guessing required
+   behavior. Each requirement has a check, those checks catch the identified
+   material errors, and no remaining question changes scope, feasibility or
+   acceptance. Leave internal implementation choices to the plan. Default to
+   version **1.0** and **In review** for the first ready specification. Respect
+   explicit project rules and existing approved revision numbering. In the
+   conversation's language, summarize the outcome, boundaries, decisions for
+   approval and a decisive check with its source. Match remaining questions to
+   the document and explain why they can wait.
+
+Use the existing conversation or document. No fixed number of passes, questions
+or additional reports is required. Distinguish proposed checks from actual results.
 
 ## Specification interview
 
@@ -146,12 +179,10 @@ Reuse earlier analysis and answers before preparing questions.
 For a standalone specification, use the [Discovery Contract](CONTRACT.md#discovery-contract)
 to ground acceptance criteria and checks in relevant real examples.
 
-On the two-phase feature route, ask about remaining decisions that change the
-observable outcome before writing even the first draft. Ground each question
-in what the project already supplies and wait for the owner's choice or explicit
-delegation. The resulting specification is then presented for its own approval.
-Limit the discussion to the requested scope. A request specifically for a draft
-with options can be fulfilled with unresolved choices identified.
+For both standalone and feature specifications, follow
+[specification readiness](#specification-readiness). Limit discussion to the
+requested scope. A requirements answer settles a choice. Approval of the
+presented specification remains a separate decision.
 
 ### Requirements interview
 
@@ -172,8 +203,8 @@ epic is not itself a scope defect.
 | Priority | Consequence | Handling |
 | --- | --- | --- |
 | Blocking | A safe or testable requirement cannot be decided | Ask before dependent conclusions or implementation |
-| Material | Changes scope, architecture or acceptance | Ask or explicitly defer with its effect and owner decision |
-| Contextual | Adds background without changing the task | Optional; never delay a usable draft |
+| Material | Changes scope, architecture or acceptance | Resolve with the owner or under explicit delegation |
+| Contextual | Adds background without changing the task | Optional, never delay a ready specification |
 
 Present a short summary of consequential gaps, not the entire investigation.
 In ordinary preparation, group related independent questions into small batches,
@@ -182,6 +213,8 @@ explicitly requested or necessary deep interview, ask one question at a time.
 Explain the gap and consequence, propose a source-backed option when available,
 and invite a choice or alternative. Use a relevant real example when it helps
 explain the choice. See the [Discovery Contract](CONTRACT.md#discovery-contract).
+Make each question self-contained. Name the affected object and property, give
+alternatives with units, and specify when a duration starts or where a limit applies.
 
 After each answer, check which material scenarios still need a decision,
 including relevant empty, failure and recovery paths. Identify the source, answer
@@ -197,14 +230,14 @@ ask for a product KPI only when the task requires one.
 Record answers in the relevant specification and requested task description,
 including why a significant choice was made. Preserve unanswered decisions with
 their priority, consequence and owner/next action when known. Pause only dependent
-work. Draft directly when the sources, the owner's answers or delegation settle
-the material choices.
+work. Once material choices are settled, prepare the working text and check
+[specification readiness](#specification-readiness) before sharing it.
 
 Use source-backed requirement IDs, scenarios, relevant state tables, data/error
 contracts, flags, nonfunctional constraints and acceptance checks. Include
-analytics only when supplied or required; label unknown metrics honestly. Save a
-requested document within authorized paths as draft/in_review; approved status
-requires an actual owner decision. A document request does not authorize code.
+analytics only when supplied or required. Label unknown metrics honestly. Save
+requested documents only within authorized paths. A document request does not
+authorize code.
 
 ## Ticket for humans
 

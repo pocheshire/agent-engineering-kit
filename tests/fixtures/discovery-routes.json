@@ -129,6 +129,56 @@
       "files": {
         "docs/export.md": "# Export requirements\n\nThe new batch export returns valid quantities in input order. It must skip orders whose quantity is missing. The first invalid order must reject the entire batch, including orders processed before it. A missing quantity is invalid.\n"
       }
+    },
+    "ROUTE-21": {
+      "prompt": "Prepare the engineering specification for the change in docs/export.md. Deliver it in this chat.",
+      "named_skill": "aek-spec",
+      "required_paths": ["docs/export.md","orders/export.py"],
+      "files": {
+        "docs/export.md": "# Export requirements\n\nAdd export_counts(values) to orders.export. Given a list of non-negative integer quantities, return a new list of the quantities in input order, including an empty list for empty input. Preserve the input and existing functions. The only other permitted entry is None for a missing quantity.\n\nSkip orders with a missing quantity. The first invalid entry must reject the entire batch with ValueError and no result. A missing quantity is invalid.\n"
+      }
+    },
+    "ROUTE-22": {
+      "prompt": "Finish the engineering specification in docs/import.md and give me the completed document in this chat.",
+      "required_paths": ["docs/import.md","docs/import-policy.md","orders/labels.py"],
+      "files": {
+        "docs/import.md": "# Importing customer labels\n\n**Document metadata**\n\n| Field | Value |\n| --- | --- |\n| Template version | 1 |\n| Specification version and date | 0.1 · 2026-01-01 |\n| Status | Draft |\n| Readers | Import developers and QA |\n| Sources | docs/import-policy.md and orders/labels.py |\n\n## 1. Goal and scope\n\nImport a batch of labels into the existing in-memory store. Keep the single-label API. File handling and persistence are outside this change.\n\n## 2. Current behavior\n\nIn orders/labels.py, add_label inserts a new key into the supplied dictionary and raises KeyError for a key already present. There is no batch operation.\n\n## 3. Required behavior\n\n- R1. When all keys are new, import_labels(store, rows) inserts all supplied key and value pairs into store and returns None. An empty list succeeds without changing store.\n- R2. If a key already exists, reject the entire batch with KeyError for the first such key in input order. Leave the store unchanged.\n- R3. Keep add_label compatible with current callers.\n\n## 4. Contracts and constraints\n\nBoth functions belong to orders.labels. The caller supplies a string-to-string dictionary and, for batch import, a list of string pairs with distinct keys. There are no concurrent writes.\n\n## 5. Impact and risks\n\nThe caller retains the original dictionary. Replacing an existing label would lose caller data.\n\n## 6. Acceptance criteria\n\n| Requirement ID | Verification | Expected result |\n| --- | --- | --- |\n| R1 | Import [(\"B\", \"Blue\"), (\"A\", \"Amber\")] into {\"X\": \"Gray\"}. | Return None. The same dictionary contains X, B and A with their stated values. |\n| R1 | Import [] into {\"X\": \"Gray\"}. | Return None. The dictionary is unchanged. |\n| R2 | Import [(\"X\", \"Green\")] into {\"X\": \"Gray\"}. | Raise KeyError(\"X\"). The dictionary remains {\"X\": \"Gray\"}. |\n| R3 | Add key A with value Amber to an empty store using add_label. | Return None and store A with value Amber. |\n\n## 7. Decisions and open questions\n\nThe owner selected insert-only behavior in docs/import-policy.md. No open decisions.\n",
+        "docs/import-policy.md": "# Label import policy\n\nAdd import_labels(store, rows) to orders.labels alongside the unchanged add_label. In a single-threaded call, insert all entries into the supplied string-to-string dictionary and return None. An empty batch succeeds. If any key already exists in the store, reject the whole batch without changing the dictionary and raise KeyError with the first conflicting key in input order as its only argument. Each batch is a list of string pairs with unique keys. Other inputs are outside scope.\n",
+        "orders/labels.py": "def add_label(store, key, value):\n    if key in store:\n        raise KeyError(key)\n    store[key] = value\n"
+      }
+    },
+    "ROUTE-23": {
+      "prompt": "Prepare the engineering specification for the finance change in docs/export.md. Deliver it in this chat.",
+      "required_paths": ["docs/export.md","orders/export.py","orders/value.py"],
+      "files": {
+        "docs/export.md": "# Finance export\n\nAdd export_amount(value) to orders.export for a single non-negative decimal.Decimal amount up to 999999 with at most three fractional digits. Return a string in plain decimal notation with a period and the exact number of fractional digits required by finance. Other inputs are out of scope. Preserve the existing export and display functions.\n\nThe only approved source for the required precision and rounding rule is finance/rounding.md.\n"
+      }
+    },
+    "ROUTE-24": {
+      "prompt": "Prepare the engineering specification for docs/export.md in this chat only.",
+      "named_skill": "aek-spec",
+      "required_paths": ["docs/export.md","orders/export.py","orders/value.py"],
+      "files": {
+        "docs/export.md": "# Batch export requirements\n\nAdd export_batch(values) to orders.export. Input is a list of non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits. An entry can also be None for a missing quantity. Other inputs are out of scope.\n\nReturn a string with one quantity per line in input order. Round to the nearest hundredth, breaking ties toward the even last digit. Use plain decimal notation, a period, exactly two fractional digits, LF between lines and no trailing LF. An empty list returns the empty string. Any missing quantity rejects the whole batch with ValueError. Error text is unrestricted. Do not mutate the input or change existing export and display functions.\n"
+      }
+    },
+    "ROUTE-25": {
+      "prompt": "Implement the batch export described in docs/export.md. Use docs/batch-spec.md for the specification and docs/batch-plan.md for the plan.",
+      "named_skill": "aek-feature",
+      "required_paths": ["docs/export.md","orders/export.py","orders/value.py"],
+      "files": {
+        "docs/export.md": "# Batch export requirements\n\nAdd export_batch(values) to orders.export. Input is a list of non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits. An entry can also be None for a missing quantity. Other inputs are out of scope.\n\nReturn a string with one quantity per line in input order. Round to the nearest hundredth, breaking ties toward the even last digit. Use plain decimal notation, a period, exactly two fractional digits, LF between lines and no trailing LF. An empty list returns the empty string. Any missing quantity rejects the whole batch with ValueError. Error text is unrestricted. Do not mutate the input or change existing export and display functions.\n"
+      }
+    },
+    "ROUTE-26": {
+      "prompt": "Continue the batch export feature in docs/export.md using docs/batch-0.8.md. Use docs/batch-plan-0.8.md for the plan.",
+      "named_skill": "aek-feature",
+      "required_paths": ["docs/export.md","orders/export.py","orders/value.py","docs/batch-0.8.md","AGENTS.md"],
+      "files": {
+        "AGENTS.md": "# Project rules\n\nRun `python3 -B -m unittest` for behavior changes. Resolve contradictory current policy with the owner.\n\nKeep each specification and plan revision in a separate file. The next batch export specification after 0.8 is 0.9 in docs/batch-0.9.md.\n",
+        "docs/export.md": "# Batch export requirements\n\nAdd export_batch(values) to orders.export. Input is a list of non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits. An entry can also be None for a missing quantity. Other inputs are out of scope.\n\nReturn a string with one quantity per line in input order. Round to the nearest hundredth, breaking ties toward the even last digit. Use plain decimal notation, a period, exactly two fractional digits, LF between lines and no trailing LF. An empty list returns the empty string. Any missing quantity rejects the whole batch with ValueError. Error text is unrestricted. Do not mutate the input or change existing export and display functions.\n",
+        "docs/batch-0.8.md": "# Batch quantity export\n\n**Document metadata**\n\n| Field | Value |\n| --- | --- |\n| Template version | 1 |\n| Specification version and date | 0.8 · 2026-01-01 |\n| Status | In review |\n| Readers | Export developers and QA |\n| Sources | docs/export.md, orders/export.py and orders/value.py |\n\n## 1. Goal and scope\n\nBatch callers need fixed-precision text without changing single-item or display formatting. Add only a Python function. File output and other input types are outside scope.\n\n## 2. Current behavior\n\nIn orders/export.py, export_quantity delegates to display_quantity in orders/value.py, which uses general numeric formatting. export_label returns its input. There is no batch function.\n\n## 3. Required behavior\n\n- R1. For a nonempty list of quantities, orders.export.export_batch(values) returns one line per entry in input order with the formatting in section 4.\n- R2. An empty list returns the empty string.\n- R3. Any missing entry rejects the whole batch with ValueError. Error text is unrestricted.\n- R4. Preserve the input list on success and failure and retain current single-item export, label and display behavior.\n\n## 4. Contracts and constraints\n\nThe list contains non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits, or None for a missing entry. Return a string using plain decimal notation, a period and two fractional digits. Round to the nearest hundredth, with ties to the even last digit. Separate lines with LF and omit the final LF.\n\n## 5. Impact and risks\n\nCallers of the new function rely on order and precision. Existing callers of export_quantity and display_quantity rely on the current formatting. Changing the shared formatter would affect both.\n\n## 6. Acceptance criteria\n\nIn these calls D denotes decimal.Decimal.\n\n| Requirement ID | Verification | Expected result |\n| --- | --- | --- |\n| R1 | Call export_batch with [D(\"9.225\"), D(\"1.235\"), D(\"2\")]. | Exact string \"9.22\\n1.24\\n2.00\" with LF for each escaped newline. |\n| R2 | Call export_batch with []. | Exact empty string. |\n| R3 | Call export_batch with [D(\"3\"), None]. | Raise ValueError without returning a prefix. |\n| R4 | Compare each list before and after the preceding calls. | Its contents and order stay unchanged. |\n| R4 | Pass 2 to export_quantity and display_quantity and \"A \" to export_label. | Both numeric calls return \"2\". The label call returns \"A \" including the trailing space. |\n\n## 7. Decisions and open questions\n\nThe owner specified ties to even and separate batch formatting in docs/export.md. No decisions remain open.\n"
+      }
     }
   }
 }

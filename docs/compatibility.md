@@ -1,5 +1,13 @@
 # Compatibility and updates
 
+Version 1.1.0 updates the instructions, template and example for engineering
+specifications. The CLI, managed entry, 14 core file names and state formats
+stay the same as in 1.0.0. A current approval remains valid for the exact
+applicable revision, including a specification numbered below 1.0.
+Use [Upgrade Preview](installation.md) before updating each project pin.
+For linked projects, keep the old source intact and select a separate
+1.1.0 checkout as the new source.
+
 In 1.0, `transaction.py` is part of the complete kit beginning with
 `1.0.0-rc.1`. Its requirement follows the pin version. Older pins keep the
 file sets and managed entry bytes defined by their own release. Upgrade can

@@ -5,10 +5,13 @@
 | Field | Value |
 | --- | --- |
 | Template version | 1 |
-| Specification version and date | [Version and date] |
-| Status | [Draft or in review at presentation] |
+| Specification version and date | [1.0 · date of first ready version] |
+| Status | [In review] |
 | Readers | [People who will use this document and their roles] |
 | Sources | [Requirements, design, code, decisions, or original specification] |
+
+Follow project conventions and the numbering of approved revisions when they
+apply. Use Draft for an explicitly requested intermediate version.
 
 While this version awaits a decision or serves as an approved input, keep its
 bytes unchanged. Record the owner's decision in the existing conversation or task
@@ -49,8 +52,9 @@ compatibility change or risk that affects the agreed result.
 ## 6. Acceptance criteria
 
 Link each check to at least one requirement ID. Give every requirement an
-observable check. State what to exercise and the expected result. Keep
-implementation order in the separate plan.
+observable check. State the conditions, action and expected result. For each
+material risk, choose an input that exposes a plausible violation of the
+promised behavior. Keep implementation order in the separate plan.
 
 | Requirement ID | Verification | Expected result |
 | --- | --- | --- |
@@ -58,6 +62,11 @@ implementation order in the separate plan.
 
 ## 7. Decisions and open questions
 
-Record applicable decisions and their sources. For each unresolved question,
-state its effect on acceptance and who can resolve it when known. If a section
-does not apply, keep its heading and give a brief reason in that section.
+Record decisions and their sources. Explain why any remaining question can
+wait and who can resolve it when known. In a requested draft, identify gaps
+and their consequences. If a section does not apply, keep its heading and
+give a brief reason in that section.
+
+Before sharing the finished document, check [specification readiness](DOCUMENTATION.md#specification-readiness).
+Trace scope boundaries and guarantees to their sources and checks. Resolve
+any gap that changes what to build or how to accept it.

@@ -16,16 +16,17 @@ for substantial work, including resumption. Use the loop on other tasks when ask
 | Uncertain cause or boundary | [Diagnosis](#escalation-and-diagnosis), closest working and failing cases | The first divergence crosses a boundary |
 | New user-facing capability or caller-facing entry point, public contract change, material product choice or high-impact work | [Feature preparation](WORKFLOW.md#feature-in-two-phases), [Discovery](CONTRACT.md#discovery-contract) and governing requirements | An unresolved choice changes observable results or acceptance |
 | Substantial implementation with an accepted specification | Accepted specification and [approval gates](CONTRACT.md#two-phase-procedure) | Independent work, a material revision or a new affected path emerges |
-| Standalone requirements or interview | [Specification interview](DOCUMENTATION.md#specification-interview) and supplied sources | A material choice remains after investigation |
+| New or revised standalone specification or requirements interview | [Specification interview](DOCUMENTATION.md#specification-interview) and supplied sources | A material choice remains or a check misses a required outcome |
 | Product or QA ticket | [Ticket](DOCUMENTATION.md#ticket-for-humans), request and intended reader | Reporting completed work needs the actual diff and checks |
 | Review feedback | Finding, reviewed revision, governing rule and evidence | A confirmed fix calls for the applicable change route |
 
 Before writing, confirm the expected result and relevant failure paths from
-the actual entry point and governing requirements. On resumption, continue
-feature preparation at the first pending stage, including after a requirements
-answer. Check the [relevant gate](WORKFLOW.md#feature-approval-check) before
-each transition. A [named skill](#named-skills) or platform workflow carries
-the same route and approval state.
+the actual entry point and governing requirements. On resumption, verify the
+revision, answers and applicable approvals. Continue at the first pending stage.
+After a requirements answer, check the affected paths and the specification
+before sharing it. For features, check the [relevant gate](WORKFLOW.md#feature-approval-check)
+before each transition. A [named skill](#named-skills) or platform workflow
+carries the same route and approval state.
 
 For every patch delivery, state acceptance readiness and a separate release
 recommendation in the final reply. Follow the [patch handoff](CONTRACT.md#patch-handoff)

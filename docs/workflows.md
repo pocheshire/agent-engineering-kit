@@ -5,8 +5,9 @@
 Two-phase features use separate decisions on the specification and the plan
 before the first implementation edit. When project sources leave a material
 product choice open, the agent asks before the first specification draft.
-The approval request for each new file revision includes its path, version
-and full `spec_id`. After approval, the agent checks for `ready_to_plan`
+After your answer, it checks [specification readiness](#when-a-specification-is-ready).
+Each approval request for a new or revised feature specification file includes
+its path, version and full `spec_id`. After approval, the agent checks for `ready_to_plan`
 before drafting or assigning the plan. The project-pinned `aek.py work gate`
 compares current files with the previously approved version identities. The
 [feature approval check](../skills/agent-engineering-kit/core/WORKFLOW.md#feature-approval-check)
@@ -142,6 +143,30 @@ the exact older entry and preserves surrounding owner instructions. Existing
 installations keep their pinned behavior until an authorized upgrade. See
 [release validation](validation.md#040-release-validation); historical 0.3
 agent evaluations do not establish 0.4 behavior.
+
+### When a specification is ready
+
+Before sharing the first text or link, the agent checks
+[specification readiness](../skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness).
+It traces requirements to sources and decisions, checks where an implementer
+might have to guess and looks for mistakes the acceptance criteria would miss.
+It revises and rechecks the document, including any draft you supply.
+
+For example, the [TSV specification](../skills/agent-engineering-kit/core/SPEC_EXAMPLE.md#r3)
+requires empty output when an order lacks a quantity. Testing an invalid first
+order alone would miss an exporter that writes each valid row immediately.
+The specification includes a second test with a valid order first.
+
+Working drafts stay internal. You can ask for options or an interim draft with
+the open choices and their consequences. The agent skips the approval request
+for that draft and repeats the readiness check when you ask it to finish.
+
+The first ready version defaults to **1.0** with status **In review**. Project
+rules and existing approved revision numbering take precedence. A file ID
+identifies the exact contents. Approval comes from your decision about that
+version. If an approved version 0.8 still applies, the agent reuses it
+unchanged. A material change requires approval of the revised specification
+before the agent can prepare a new plan.
 
 ## Choose roles deliberately
 

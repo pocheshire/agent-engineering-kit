@@ -136,6 +136,12 @@ requested result and state what remains unimplemented.
    release, distinguish local results from the missing observation and state
    how it affects acceptance.
 
+During specification preparation, apply steps 5 and 6 to the working text.
+For example, if a list must preserve insertion order, a check with sorted
+input would also pass if the list sorted every item alphabetically. Revise
+the example to use out-of-order names and verify the expected sequence
+against the requirement. Leave product files and tests unchanged.
+
 Apply [delegation and cost](#delegation-and-cost) to independent work. Give
 each worker a question or hypothesis and the evidence to return. If the brief
 is hidden or its visibility uncertain, **before delegating** share a safe
@@ -373,15 +379,19 @@ the result, name its specific source in the relevant acceptance criterion or che
 Resolve technical facts from sources. Use the
 [requirements interview](DOCUMENTATION.md#requirements-interview) when the
 intended outcome is missing or has material gaps. Reuse the owner's description
-and resolve remaining material choices before the first draft. If all material
-choices are settled or delegated, draft directly. Include success metrics when
-they are supplied or required. Keep an architectural decision record when a
-significant choice warrants one.
+and settle material choices with the owner or under their delegation before
+the first draft. Include success metrics when supplied or required. Keep an
+architectural decision record when a significant choice warrants one.
 
 Use the [engineering specification procedure](DOCUMENTATION.md#engineering-specification)
-for the draft, reader check, owner handoff and any supplied specification. If no
-material decision remains, show the current version for approval. A request only
-for the specification ends with the document, even if an accepted version exists.
+for new and supplied drafts. Before the first handoff of each revision, check
+[specification readiness](DOCUMENTATION.md#specification-readiness), including
+after an answer or on resumption. Look for an incorrect implementation that
+would pass the criteria. Close any gaps and recheck before presenting the
+specification for approval. Only an explicit request for an interim draft
+or options permits sharing unresolved choices in a draft without approval.
+A request only for the specification ends with the document, even if an
+accepted version exists.
 
 **Execute:** when implementation is requested, confirm the applicable specification
 through the [feature approval check](#feature-approval-check) before drafting

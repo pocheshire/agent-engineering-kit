@@ -89,16 +89,22 @@ scope; do not require a separate plan just to save a requested draft.
    users different behavior or change acceptance, ask the owner about the
    remaining choices and wait for answers **before writing or presenting the
    first specification draft**. Explain the observable tradeoff and name the
-   next required stage before pausing.
+   next required stage before pausing. If the owner explicitly requests an
+   interim draft or options, share the unresolved choices and their effects
+   in that draft without seeking approval. Resume preparation when asked to
+   complete it.
    Reuse decisions already supplied or delegated. After each answer, check the
    outcomes you intend to require against their sources. A decision about the
    ordinary path can leave an alternate path open. When those outcomes can
-   still differ materially, ask the remaining question and wait. Draft directly
-   once the choices are settled or delegated.
+   still differ materially, ask the remaining question and wait. Once the choices
+   are settled or delegated, prepare a working draft. Before sharing any new or
+   revised engineering specification in chat or by link, check
+   [specification readiness](DOCUMENTATION.md#specification-readiness).
+   Resolve gaps and recheck the text before the first handoff.
 2. **Specification approval.** Present a versioned specification covering goal,
    scope and exclusions, expected behavior, relevant states and errors, Impact,
-   observable acceptance criteria, verification and open decisions. Scale detail
-   to risk. For each new or revised feature specification file, run the
+   observable acceptance criteria, verification and any nonblocking questions.
+   Scale detail to risk. For each new or revised feature specification file, run the
    [feature approval check](WORKFLOW.md#feature-approval-check) and include the
    path, version and full returned `spec_id` in the approval request. End the
    turn for a decision unless that revision already has an applicable approval.

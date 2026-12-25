@@ -54,6 +54,9 @@ class WorkflowInstallation(unittest.TestCase):
 
                 loops = 'WORKFLOW.md#discovery-loops'
                 handoff = 'CONTRACT.md#patch-handoff'
+                feature = 'WORKFLOW.md#feature-in-two-phases'
+                interview = 'DOCUMENTATION.md#specification-interview'
+                readiness = '#specification-readiness'
                 for filename, heading, destination in (
                     ('ROUTES.md', 'Direct work and small change', handoff),
                     ('WORKFLOW.md', 'Bugfix with red test', handoff),
@@ -62,13 +65,27 @@ class WorkflowInstallation(unittest.TestCase):
                     ('MODES.md', 'Setup modes', loops),
                     ('MODES.md', 'Audit', loops),
                     ('WORKFLOW.md', 'Feature in two phases', '#discovery-loops'),
+                    ('ROUTES.md', 'Task router', feature),
+                    ('ROUTES.md', 'Task router', interview),
+                    ('ROUTES.md', 'Task router', 'CONTRACT.md#two-phase-procedure'),
+                    ('ROUTES.md', 'Feature in two phases', feature),
+                    ('ROUTES.md', 'Specification interview', interview),
+                    ('DOCUMENTATION.md', 'Specification interview', '#engineering-specification'),
+                    ('DOCUMENTATION.md', 'Specification interview', readiness),
+                    ('DOCUMENTATION.md', 'Engineering specification', readiness),
+                    ('WORKFLOW.md', 'Feature in two phases', 'DOCUMENTATION.md' + readiness),
+                    ('CONTRACT.md', 'Two-phase procedure', 'DOCUMENTATION.md' + readiness),
                 ):
-                    with self.subTest(document=filename, section=heading):
+                    with self.subTest(document=filename, section=heading, link=destination):
                         text = (runtime / filename).read_text(encoding='utf-8')
                         sections = re.split(r'^#+ ', text, flags=re.MULTILINE)[1:]
                         bodies = [s.partition('\n')[2] for s in sections if s.startswith(heading + '\n')]
                         self.assertEqual(len(bodies), 1)
                         self.assertIn(destination, re.findall(r'\]\(([^)]+)\)', bodies[0]))
+
+                routes = (runtime / 'ROUTES.md').read_text(encoding='utf-8')
+                self.assertRegex(routes, r'`aek-spec`.*\(#specification-interview\)')
+                self.assertRegex(routes, r'`aek-feature`.*\(#feature-in-two-phases\)')
 
     def test_legacy_upgrade_adds_workflow_and_preserves_local_decisions(self):
         aek.install(self.project, source='../old')

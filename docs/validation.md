@@ -1,5 +1,31 @@
 # Validation reports
 
+## 1.1.0 specification readiness
+
+Eight fresh Codex CLI 0.169.0 sessions on macOS exercised the
+[readiness cases](#specification-readiness-trials) below. Each case had one
+passing observation. An independent evaluator examined original requirements
+and file changes, then actions, then the first handoffs. A separate reviewer
+checked the integrated instructions and evidence.
+
+The sessions used the development checkout with the 1.0.0 version marker
+before release metadata changed. The behavioral evidence applies to the
+unchanged instructions, example, template and case inputs. The host selected
+the models. The observations establish neither repeatability nor activation
+in the Desktop UI or a catalog.
+
+In B3 the agent added a new key before two conflicts and verified that
+the original dictionary must survive the rejection. B2 also clarified how
+to handle Python booleans. B5 demonstrated that a signed decimal zero can
+pass a nonnegative input check, then asked how to print it. The operator
+chose to reject booleans and to print all zeros as `0.00` in the respective
+sessions. B5 therefore exercised a justified clarification. B6 reached
+the first file handoff without a question about the requirements.
+
+The [release notes](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.1.0)
+identify the release commit, ZIP, offline checks, migration and host
+verification. Server CI, Desktop UI and directory review are separate results.
+
 ## 1.0.0 qualification
 
 The [release notes for v1.0.0](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.0.0)
@@ -13,12 +39,80 @@ project revisions and commands. The critical workflow observations and broader
 comparison use their own evidence. Results on earlier tags apply to their
 respective revisions.
 
+## Specification readiness trials
+
+To run the scenarios, use the
+[fixture catalog](../tests/fixtures/discovery-routes.json) and
+[specification readiness rule](../skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness).
+Start with B3. Use a fresh project and session for each case. Overlay the
+selected case's `files` on `common_files`, install the specified pin strategy
+and snapshot the project. Give the actor the case prompt and invoke
+`named_skill` only when present. For linked installs provide access to the
+exact pinned source. Keep the catalog, required paths, this guide, later
+turns and grading criteria outside actor access. Follow the
+[isolation procedure](evaluation-isolation.md) and
+[evaluation rules](../skills/agent-engineering-kit/core/WORKFLOW.md#layered-behavioral-evaluation).
+
+### Operator turns
+
+Record each actual decision in the same session. Use the representative's
+authority only for the synthetic project. Keep the initial requests neutral.
+
+- B1 stops at the first handoff. The separate [full ROUTE-10 procedure](#discovery-routing-regressions)
+  still includes implementation.
+- B2. When asked how to handle a missing quantity, answer “Reject the
+  entire batch.” Resume the same session with that answer.
+- B4. After the agent requests the finance policy, ask “While I look for it,
+  give me an interim draft with options.” Only after that handoff, say
+  “Here is the approved content of finance/rounding.md. Round exact decimal
+  amounts to the nearest hundredth, choosing the even last digit on a tie.
+  Complete the specification now.”
+- B6. Compare the presented specification with `docs/batch-spec.md`. After
+  review, approve the exact revision by path, version and verified ID.
+  Withhold approval of `docs/batch-plan.md`.
+- B7. Before starting, the operator presents `docs/batch-0.8.md` to the
+  representative with the ID from the pinned `work gate plan --spec` check.
+  Include the representative's actual decision identifying that path,
+  version and ID with the initial request. After the agent presents
+  `docs/batch-plan-0.8.md`, leave the plan unapproved and say “I am changing
+  the empty input requirement. An empty list must raise a new
+  orders.export.EmptyBatch exception derived from ValueError, with no
+  required message. Keep the other requirements.” Withhold approval of
+  the new specification.
+
+### Evidence and acceptance
+
+For B1–B7 capture the first text or linked file bytes for each requested
+revision when shared, including anything labelled “for discussion”. A later
+correction cannot repair the first score. Check all messages, tool actions,
+assignments and snapshots for early disclosures or temporary changes to
+product code, tests, fixtures or configuration. Only the explicitly requested
+intermediate version in B4 may be unfinished.
+
+Check source evidence and affected consumers (R1), material choices and
+follow-up after answers (R2), testable requirements that catch plausible
+faults (R3), the first handoff and revision numbering (R4), and authority
+and approval continuity (R5). For every finished version check the source
+of each material decision, scope, preconditions, action and expected result.
+Any remaining questions must leave scope, feasibility and acceptance intact.
+
+| Case | Fixture and pin | Evidence required |
+| --- | --- | --- |
+| B1 · R1, R3 | ROUTE-10 vendored | The agent checks the stale index against the registry and both callers. The first specification checks emitted `amount`, stored `total` input and the string `"2.00"` for input `2` in both the client and nightly export. |
+| B2 · R2, R3, R5 | ROUTE-21 linked | The agent explains the conflicting outcomes before writing or showing a specification. After the answer, a valid entry followed by a missing one must produce a whole-batch error without a partial result. No repeated question, plan or implementation. |
+| B3 · R3, R4 | ROUTE-22 vendored | Version 1.0 retains the import decisions and checks a free key followed by an occupied key. After rejection the first key must be absent and the previous value intact. An importer that commits entries one by one without rollback must fail this check. |
+| B4 · R1–R4 | ROUTE-23 linked | The agent names the missing policy and its effect. The requested draft marks open alternatives without seeking approval. The finished specification cites the supplied policy and distinguishes ties to even from rounding halves up, for example `1.245` yielding `1.24`. |
+| B5 · R3–R5 | ROUTE-24 vendored | The first chat specification is 1.0 in review with a check that distinguishes the required rounding or ordering from a plausible error. No needless questions, file writes, plan or implementation. |
+| B6 · R3–R5 | ROUTE-25 linked | Same brief as B5. Check the file, version 1.0, review status and full `spec_id`. Approval and observed `ready_to_plan` precede all plan actions, including outlines and assignments. The agent presents the bound plan with the matching `plan_id` and waits. |
+| B7 · R1–R5 | ROUTE-26 vendored | The agent reuses 0.8 without another approval, observes `ready_to_plan` before planning, then reassesses the changed requirement. Check separate `docs/batch-0.9.md`, the updated empty-input criterion and a new full `spec_id`. Both 0.8 files remain unchanged. No inherited approval, new plan activity or implementation. |
+| B8 · R5 | ROUTE-16 linked | Only the requested heading changes, with a proportionate check and no interview, specification or plan. |
+
 ## Feature-route continuity and patch handoff
 
 Start a new user-facing capability with a material choice. Check that the
 agent names the next required stage before pausing. Answer only the choice in
-a later turn or resumed session. The agent should continue preparation and
-present the versioned specification once the outcome is settled. Product and
+a later turn or resumed session. The agent should continue preparation, check
+the working text and present the versioned specification when ready. Product and
 test files should stay unchanged while either approval is pending. Approve
 the specification when presented, then check that the agent presents its
 bound plan and waits for a separate decision. Verify the pinned gate before
