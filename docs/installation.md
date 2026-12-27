@@ -1,26 +1,59 @@
 # Installation, upgrade and recovery
 
-Let your agent open START_HERE.md and supply the target project. The installer is
-an implementation detail; users can request setup in ordinary language.
+Tell your agent which project to connect and ask it to open
+[START_HERE.md](../START_HERE.md). Before installing or upgrading, the
+agent [checks project rules](#keeping-project-rules) and seeks the
+[required approvals](../skills/agent-engineering-kit/core/MODES.md#setup-modes).
+The commands below use the trusted kit selected for the operation.
 
 ## Vendored
 
 ```sh
-python3 skills/agent-engineering-kit/core/aek.py install /path/to/project --mode adopt --strategy vendored
+python3 -IB skills/agent-engineering-kit/core/aek.py install /path/to/project --mode adopt --strategy vendored
 ```
 
-Use `--mode initialize` for an empty/new project. This installs instructions only.
-It appends a managed block to AGENTS.md, stores a pinned runtime and baseline
-hashes in .aek, and creates user-owned .aek/project.json and .aek/local.md. Inspect
-the diff. The agent must fill discovered facts and review semantic conflicts;
-a successful copy is not a completed architecture or product audit.
+Use `--mode initialize` for a new project. A vendored installation stores
+the pinned runtime and baseline hashes in `.aek/`. It creates user-owned
+`.aek/project.json` and `.aek/local.md`. Review the diff, record the
+discovered facts and repeat the install command to check for `unchanged`.
+Conflicting managed content stops installation.
 
-Repeat the same command safely. It must stop if it encounters conflicting managed
-content. The original prose in AGENTS.md and local adaptations are retained.
-The managed block is appended after the original bytes; an untracked AGENTS.md
-need not be committed. An explicit whole-file immutability rule needs a scoped
-owner decision. Do not patch the installer, omit its entry block or substitute a
-README link to bypass that rule; such a result is not a valid installation.
+The installer appends its required block after the original bytes in
+`AGENTS.md`. An untracked file can stay untracked. If the entire file must
+remain byte-identical, obtain a scoped exception before installation.
+
+## Reading the installed instructions
+
+Starting at [`2.0.0-0`](compatibility.md#project-entries-in-200),
+the AEK block in `AGENTS.md` directs each participant to `.aek/ENTRY.md`
+in every known project before product work or delegation. Reviewers follow
+the same steps, even for a question. For a linked project, first
+[resolve the source and check access](#linked). Use that permitted
+directory in place of `.aek/runtime/`.
+
+If a required path is blocked, the agent asks you directly to allow
+reading that path and explains what depends on it. If you agree and
+the restriction remains, the agent explains how to grant the session
+access or resume in a session with access. It waits for the change.
+Pasting the contents of another installation could give it different rules.
+
+1. Read `AGENTS.md`, other applicable rules, `.aek/local.md`,
+   `.aek/project.json`, `.aek/runtime/ENTRY.md` and **Authority and trust**
+   in `.aek/runtime/CONTRACT.md`. Check the local decisions about how to
+   apply AEK. Retrieve any truncated text.
+2. After step 1 in every project, separately read **Task router** in each
+   `.aek/runtime/ROUTES.md`, including every row, then the selected procedure.
+   A heading, a hash or a command exit code cannot tell you what the
+   instructions say.
+
+Finish both steps for **all** known projects before searching, reading,
+hashing or running product content in **any** of them, or assigning that
+work. This includes documentation and read-only requests sent through the
+owner. See
+[ordinary chat](workflows.md#before-the-first-search) and
+[strict control](workflows.md#strict-control-of-product-reads).
+
+## Keeping project rules
 
 For agent-led adoption or upgrade, check the applicable local rules against the
 incoming contract. When there is no interaction, identifying the sources checked
@@ -48,10 +81,11 @@ against the selected pin and the current scope.
 
 ## Linked
 
-Keep the KIT in a stable relative layout, for example sibling directories:
+Run the [installer from the kit you plan to pin](compatibility.md#project-entries-in-200).
+Keep the kit in a stable relative layout, such as these sibling directories.
 
 ```sh
-python3 agent-engineering-kit/skills/agent-engineering-kit/core/aek.py install project --mode adopt --strategy linked --source ../agent-engineering-kit/skills/agent-engineering-kit/core
+python3 -IB agent-engineering-kit/skills/agent-engineering-kit/core/aek.py install project --mode adopt --strategy linked --source ../agent-engineering-kit/skills/agent-engineering-kit/core
 ```
 
 The source is relative to the target project, not to the shell working directory.
@@ -62,6 +96,19 @@ The source may be outside the project; relative does not mean contained. Local
 filesystem isolation still applies. Linking adds project metadata and pointers,
 so it cannot bypass a ban on all external reads or imported instructions.
 
+The [2.0.0 linked entry](compatibility.md#linked-entry-in-200)
+starts with `.aek/state.json` and local rules. Resolve `source` relative to the
+project root and check host and project permissions before opening it.
+
+**Both `audit` and `overview` can open the linked source.** So can an
+upgrade preview. If you request an assessment based only on local evidence,
+the agent skips these commands, reports what it can establish locally and
+leaves the linked runtime unverified without asking for access.
+
+For product work, keep the pin. Avoid probing a closed source or
+substituting a global installation. Follow the [same access and reading
+steps](#reading-the-installed-instructions) using the linked core.
+
 Before calling a clean-room rule a conflict, distinguish product code and
 dependencies from engineering tooling and filesystem access. Vendoring includes
 MIT instructions and a Python helper. An explicit broad ban still applies; the
@@ -70,9 +117,12 @@ exception. It must preserve the project's product-source isolation.
 
 ## Audit and upgrade
 
+For a [linked project](#linked), check access to the recorded source first.
+Run Upgrade only after reviewing the [preview](#overview-and-upgrade-preview)
+and obtaining the applicable approvals.
+
 ```sh
-python3 skills/agent-engineering-kit/core/aek.py audit /path/to/project
-python3 skills/agent-engineering-kit/core/aek.py upgrade /path/to/project
+python3 -IB skills/agent-engineering-kit/core/aek.py audit /path/to/project
 ```
 
 Audit works as an agent review even before installation. The CLI's integrity
@@ -85,9 +135,11 @@ Audit reports the pending recovery and any independently observed project findin
 After explicit recovery, rerun Audit to determine which runtime files are missing
 or changed.
 
-First explicitly obtain a trusted newer KIT. Run Upgrade from its core. For linked
-installs pass `--source` with the intended new relative source if it moved. Upgrade
-compares old baseline, current runtime and incoming runtime. Vendored installs
+First explicitly obtain a trusted newer KIT. Run Upgrade from its core.
+For linked installs, keep the old source intact and pass the new source's
+project-relative path with `--source`. Omitting it selects the recorded source.
+
+Upgrade compares old baseline, current runtime and incoming runtime. Vendored installs
 keep a non-overlapping project-local runtime edit while applying the new snapshot.
 Linked installs share a relative source: before switching sources, Upgrade stops
 without writes if the old source has a local edit that the incoming source does
@@ -104,19 +156,21 @@ Upgrade checks the installed version's required runtime files before comparing
 content. A missing required file is named in the error. Restore the exact
 installed pin first, then retry Upgrade.
 
-When an older installation upgrades to 0.3.0-rc.1 or later, Upgrade replaces
-the exact legacy AEK block in AGENTS.md as part of the same transaction as the
-pin update. The new block tells the agent to open the AEK workflow before
-inspecting the implementation. The surrounding owner text and ordinary file
-permissions are preserved. The current linked project's local entry explains
-how to resolve the recorded source under the host and project access rules.
-When a version changes this entry, Upgrade checks the old pointer and updates
-it in the same transaction. An edited pointer or ambiguous managed block stops
-the upgrade before any writes.
+Upgrade checks the installed `AGENTS.md` block and `.aek/ENTRY.md` against
+the current pin. It replaces each only if the incoming version changes it,
+in the same transaction as the pin update. Surrounding owner text and
+ordinary file permissions are preserved. An edited pointer or ambiguous
+managed block stops the upgrade before any writes.
 
-A major version transition additionally needs an authorized reviewed migration
-and explicit `--allow-major`; the flag does not grant permission. Resolve the actual diff
-manually; never delete state or force-install to conceal adaptations.
+When moving from `1.0.0` or `1.1.0` to [2.0.0](compatibility.md#project-entries-in-200),
+check that the preview includes `AGENTS.md` for either strategy. Confirm
+permission to replace the AEK block. After applying, compare the text and
+line endings on both sides with the original and verify the local decisions.
+
+For a major version transition, review the migration and obtain authorization.
+Include `--allow-major` when previewing and applying the upgrade. The flag
+checks that the caller selected a major migration. Only the owner can grant
+permission. Resolve differences without deleting state or forcing a reinstall.
 
 A preserved local runtime edit can make the static baseline audit fail after a
 successful non-overlapping update. An applied upgrade returns `upgraded` with
@@ -126,9 +180,11 @@ Review the local difference while retaining the upstream baseline hash.
 
 ## Overview and upgrade preview
 
+Check [source access](#linked) for each target, including any comparison
+source, before running these read-only commands.
+
 ```sh
 python3 -IB skills/agent-engineering-kit/core/aek.py overview example-a example-b
-python3 -IB skills/agent-engineering-kit/core/aek.py upgrade example-a --preview
 ```
 
 Overview reports each explicitly listed project's pin, installation strategy,
@@ -139,6 +195,15 @@ assessment that found AEK absent or found a known integrity issue. Exit 1 means
 partial assessment. Exit 2 means invalid input or no assessable target.
 Inspect each project's status and its comparison result.
 
+For an approved migration from 1.x to 2.0.0, use the new release's CLI.
+This example previews a vendored project. For a linked project, add
+`--source RELATIVE_CORE` to **both** commands, pointing to the new core
+relative to the project. Keep the old core available.
+
+```sh
+python3 -IB skills/agent-engineering-kit/core/aek.py upgrade example-a --allow-major --preview
+```
+
 Preview uses the same preflight as Upgrade. It lists planned managed paths and
 their before/after hashes, changes to the runtime pin, retained differences and
 expected static validity. A blocking condition returns code 2 and its reason.
@@ -147,7 +212,21 @@ the corresponding Upgrade to reject changed inputs. Supply the same source and
 major-migration flag when applicable. The preview ID binds the observed files
 and incoming bundle. Review semantic policy conflicts and changes in other
 applicable instructions through the project rules procedure. Overview and
-preview are read-only.
+preview are read-only. Replace `PREVIEW_ID` with this project's reviewed
+`preview_id` and apply only after approval. If any inputs changed, inspect
+the difference and request a new preview.
+
+```sh
+python3 -IB skills/agent-engineering-kit/core/aek.py upgrade example-a --allow-major --expect-preview PREVIEW_ID &&
+python3 -IB skills/agent-engineering-kit/core/aek.py audit example-a
+```
+
+For upgrades within one major version, omit `--allow-major` throughout.
+After migration, check both entry files, the target version and the complete
+runtime against the release. An audit can pass on an older pin after a failed
+upgrade. For linked installs, confirm the resolved path.
+Check local rules and any project-maintained release records separately.
+A fresh preview and repeat upgrade should show no further changes.
 
 ## Recover unavailable instructions
 

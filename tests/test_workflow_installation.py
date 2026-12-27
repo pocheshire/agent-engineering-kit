@@ -18,6 +18,79 @@ aek = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(aek)
 
 
+# Direct links a reader needs at each decision. A link from a different
+# procedure, even on the same page, cannot substitute for one of these.
+ROUTER = 'ROUTES.md#task-router'
+DIRECT = 'ROUTES.md#direct-work-and-small-change'
+CHANGES = 'CONTRACT.md#workflow-for-changes'
+DISCOVERY = 'CONTRACT.md#discovery-contract'
+CONSENT = 'CONTRACT.md#simplification-consent'
+TWO_PHASE = 'CONTRACT.md#two-phase-procedure'
+GATE = 'WORKFLOW.md#feature-approval-check'
+PLAN = 'WORKFLOW.md#execution-plan'
+FEATURE = 'WORKFLOW.md#feature-in-two-phases'
+BUGFIX = 'WORKFLOW.md#bugfix-with-red-test'
+INTERVIEW = 'DOCUMENTATION.md#specification-interview'
+READINESS = 'DOCUMENTATION.md#specification-readiness'
+LOOPS = 'WORKFLOW.md#discovery-loops'
+HANDOFF = 'CONTRACT.md#patch-handoff'
+EXAMPLE = 'SPEC_EXAMPLE.md'
+WORKED_INTERVIEW = 'DOCUMENTATION.md#worked-interview'
+WORKED_PLAN = 'WORKFLOW.md#worked-plan'
+
+PROCEDURE_LINKS = {
+    'ENTRY.md': {ROUTER, 'CONTRACT.md#authority-and-trust'},
+    ROUTER: {CHANGES, DISCOVERY, TWO_PHASE, GATE, LOOPS, FEATURE, INTERVIEW, BUGFIX, DIRECT,
+             'ROUTES.md#named-skills', 'WORKFLOW.md#outcome-and-checkpoints'},
+    DIRECT: {CONSENT, HANDOFF},
+    'ROUTES.md#bugfix-with-red-test': {BUGFIX},
+    'ROUTES.md#feature-in-two-phases': {FEATURE},
+    'ROUTES.md#specification-interview': {INTERVIEW},
+    CHANGES: {CONSENT, TWO_PHASE, DISCOVERY},
+    CONSENT: {BUGFIX, INTERVIEW},
+    TWO_PHASE: {INTERVIEW, READINESS, GATE, PLAN},
+    DISCOVERY: {LOOPS},
+    BUGFIX: {CONSENT, HANDOFF},
+    FEATURE: {INTERVIEW, READINESS, GATE, PLAN, LOOPS},
+    GATE: {TWO_PHASE, PLAN},
+    INTERVIEW: {CHANGES, 'DOCUMENTATION.md#engineering-specification', READINESS, WORKED_INTERVIEW},
+    'DOCUMENTATION.md#engineering-specification': {READINESS, 'SPEC_TEMPLATE.md', EXAMPLE},
+    PLAN: {WORKED_PLAN},
+    WORKED_INTERVIEW: {EXAMPLE, WORKED_PLAN},
+    EXAMPLE: {WORKED_INTERVIEW, WORKED_PLAN},
+    WORKED_PLAN: {EXAMPLE, WORKED_INTERVIEW},
+    'MODES.md#setup-modes': {LOOPS},
+    'MODES.md#audit': {LOOPS},
+}
+
+
+def section_bodies(text):
+    """Index the core's ATX headings, stopping at the very next heading."""
+    parts = re.split(r'^#{1,6} +(.+)$', text, flags=re.MULTILINE)
+    for heading, body in zip(parts[1::2], parts[2::2]):
+        anchor = re.sub(r'[^\w -]', '', heading.lower()).replace(' ', '-')
+        yield anchor, body
+
+
+def link_targets(filename, text):
+    """Resolve same-page fragments and explicit filenames to the same target."""
+    # A commented-out link or a literal Markdown example isn't navigable.
+    prose = re.sub(r'<!--.*?-->|\x60{3}.*?\x60{3}|\x60[^\x60]*\x60', '', text, flags=re.DOTALL)
+    for link in re.findall(r'\[[^\]]*\]\(([^)]+)\)', prose):
+        yield filename + link if link.startswith('#') else link
+
+
+def missing_transitions(runtime):
+    missing = set()
+    for source, required in PROCEDURE_LINKS.items():
+        filename, _, fragment = source.partition('#')
+        text = (runtime / filename).read_text(encoding='utf-8')
+        body = dict(section_bodies(text)).get(fragment, '') if fragment else text
+        for target in required.difference(link_targets(filename, body)):
+            missing.add((source, target))
+    return missing
+
+
 class WorkflowInstallation(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -33,59 +106,300 @@ class WorkflowInstallation(unittest.TestCase):
             shutil.copyfile(CORE / name, self.old / name)
         (self.old / 'VERSION').write_text('0.1.1\n')
 
-    def test_routing_links_resolve_within_the_installed_pin(self):
-        for strategy in ("vendored", "linked"):
+    def install_runtime(self, strategy, name=None, *, source=None):
+        project = self.root / (name or strategy)
+        project.mkdir()
+        source = source or self.core_source
+        aek.install(project, source=os.path.relpath(source, project), strategy=strategy)
+        self.assertFalse((project / 'docs').exists())
+        entry = (project / '.aek/ENTRY.md').read_text(encoding='utf-8')
+        state = json.loads((project / '.aek/state.json').read_text(encoding='utf-8'))
+        self.assertEqual(state['strategy'], strategy)
+        if strategy == 'linked':
+            self.assertIn('.aek/state.json', entry)
+            runtime = (project / state['source']).resolve()
+            self.assertEqual(runtime, source)
+        else:
+            self.assertIn('runtime/ENTRY.md', link_targets('ENTRY.md', entry))
+            runtime = project / '.aek/runtime'
+        self.assertEqual(aek.audit(project)['static_validation'], 'pass')
+        return project, runtime
+
+    def test_first_instruction_covers_joint_work_and_delegation(self):
+        # A participant may see only AGENTS.md before issuing an assignment.
+        # Check the visible guidance there, independently of the next page.
+        (self.core_source / 'VERSION').write_bytes(b'2.0.0-0\n')
+        for strategy in ('vendored', 'linked'):
             with self.subTest(strategy=strategy):
-                project = self.root / strategy
-                project.mkdir()
-                aek.install(project, source="../core-source", strategy=strategy)
-                state = json.loads((project / ".aek/state.json").read_text(encoding="utf-8"))
-                runtime = (project / state["source"]).resolve() if state["source"] else project / ".aek/runtime"
-                for document in runtime.glob("*.md"):
-                    for link in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
-                        filename, _, fragment = link.partition("#")
-                        target = (runtime / filename).resolve() if filename else document
+                project, _ = self.install_runtime(strategy)
+                block = (project / 'AGENTS.md').read_text(encoding='utf-8')
+                visible = re.sub(r'<!--.*?-->', ' ', block, flags=re.S)
+                text = ' '.join(visible.split())
+                # The first prerequisite must cover every project, even
+                # when a later paragraph also mentions a joint task.
+                prerequisite, order, work = text.partition('before')
+                self.assertTrue(order, 'Missing the order of entry and product work')
+                self.assertIn('.aek/ENTRY.md', prerequisite)
+                self.assertRegex(prerequisite.lower(), r'\b(?:each|every|all) (?:known )?projects?\b')
+                actions = work.lower().partition('.')[0]
+                self.assertRegex(actions, r'\b(?:assign|delegat)\w*')
+                self.assertRegex(actions, r'\bcontents?\b')
+                text = text.lower()
+                self.assertRegex(text, r'\b(?:each|every|all) (?:participants?|agents?|workers?)\b')
+                self.assertRegex(text, r'\bowner\b[^.]*\b(?:relay|forward|pass)\w*')
+                self.assertRegex(text, r'\b(?:another|other) projects?\b[^.]*\b(?:rules?|limit|restrict)\w*')
+                self.assertRegex(text, r'\bsearch\w*\b[^.]*\b(?:separate|after|until)\b')
+                for term in ('paths', 'metadata', 'instructions'):
+                    self.assertIn(term, text)
+
+    def test_access_request_is_visible_before_the_first_read(self):
+        # A later paragraph or a hint inside the inaccessible pin cannot
+        # help at the first blocked read. Inspect the installed local text.
+        (self.core_source / 'VERSION').write_bytes(b'2.0.0-0\n')
+        for strategy in ('vendored', 'linked'):
+            project, _ = self.install_runtime(strategy)
+            for name in ('AGENTS.md', '.aek/ENTRY.md'):
+                with self.subTest(strategy=strategy, page=name):
+                    page = (project / name).read_text(encoding='utf-8')
+                    prose = re.sub(r'<!--.*?-->', '', page, flags=re.S)
+                    # Check the entry's Markdown conventions. An inline
+                    # command with arguments can open the pin just as
+                    # early as a fenced block. Ignore single identifiers
+                    # and angle-bracketed placeholders in questions.
+                    before = re.split(r'```|~~~|`[^`<\s]+[ \t]+[^`\n]+`', prose, maxsplit=1)[0]
+                    visible = ' '.join(before.lower().split())
+                    self.assertRegex(visible, r'\b(?:ask|request)\b[^.]*\bread access\b')
+                    self.assertRegex(visible, r'\b(?:file|path|directory)\b')
+                    self.assertRegex(visible, r'\b(?:wait|pause|stop)\b')
+
+    def test_vendored_entry_examples_print_complete_instructions_then_router(self):
+        self.check_entry_examples('vendored')
+
+    def test_linked_entry_examples_print_complete_instructions_then_router(self):
+        self.check_entry_examples('linked')
+
+    def check_entry_examples(self, strategy):
+        for label, ending in (('LF', b'\n'), ('CRLF', b'\r\n')):
+            with self.subTest(line_endings=label):
+                source = shutil.copytree(self.core_source, self.root / f'pin with spaces {label}')
+                (source / 'VERSION').write_bytes(b'2.0.0-0\n')
+                for name in ('ENTRY.md', 'CONTRACT.md', 'ROUTES.md'):
+                    path = source / name
+                    path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', ending))
+                project, runtime = self.install_runtime(strategy, f'project with spaces {label}', source=source)
+                (project / '.aek/local.md').write_bytes(b'# Local rules\r\nKeep this decision.\r\n')
+                self.check_instruction_steps(project, runtime, strategy)
+
+    def check_instruction_steps(self, project, runtime, strategy):
+        entry = (project / '.aek/ENTRY.md').read_text(encoding='utf-8')
+        parts = re.split(r'^```sh\n(.*?)^```$', entry, flags=re.M | re.S)
+        self.assertEqual(len(parts), 5, 'Expected two shell blocks')
+        before, first, transition, second, after = parts
+        local = ('.aek/local.md', '.aek/project.json', 'AGENTS.md')
+        linked = strategy == 'linked'
+
+        def prose(text):
+            visible = re.sub(r'<!--.*?-->', ' ', text, flags=re.S)
+            return ' '.join(visible.split())
+
+        if linked:
+            # The local-only exit, access question and wait must be visible
+            # before any example opens the pin. Host enforcement is separate.
+            request, question, wait = prose(before).partition('?')
+            self.assertTrue(question, 'Missing linked access question before opening the pin')
+            for name in ('.aek/state.json', *local):
+                self.assertIn(name, request)
+            request, wait = request.lower(), wait.lower()
+            self.assertRegex(request, r'\bproject-local\b.*\bstop\b')
+            self.assertRegex(request, r'\bask\b[^.]*\bread access\b')
+            self.assertRegex(request, r'\b(?:resolved|exact) path\b[^.]*\bquestion\b')
+            self.assertRegex(request, r'<(?:resolved|exact) path>[^.]*$')
+            self.assertRegex(wait, r'\bwait\b[^.]*\b(?:actual|effective) access\b')
+            for command in ('audit', 'overview'):
+                self.assertIn(command, wait)
+
+        # Step numbers differ across installations. The router's own
+        # prerequisites must name the complete inputs for every project.
+        prerequisites = prose(transition.rsplit('\n## ', 1)[-1]).lower()
+        self.assertRegex(prerequisites, r'\b(?:full|complete)\b')
+        self.assertRegex(prerequisites, r'\b(?:(?:each|every) project|all projects)\b')
+        for requirement in ('local rules', 'pinned entry', 'authority'):
+            self.assertIn(requirement, prerequisites)
+        self.assertIn('procedure', prose(after).lower())
+
+        def section(filename, title):
+            # Independently locate the entire section, including the closing
+            # heading printed by sed. Compare the body through its final line.
+            lines = (runtime / filename).read_bytes().replace(b'\r\n', b'\n').splitlines(keepends=True)
+            start = lines.index(f'## {title}\n'.encode())
+            end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith(b'## '))
+            return b''.join(lines[start:end + 1])
+
+        # Run the real shell blocks, including PIN expansion and quoting. Check
+        # every line in both blocks against a closed list before executing any.
+        def pinned(name):
+            return '"${PIN:?}/' + name + '"' if linked else '.aek/runtime/' + name
+
+        show = 'cat ' + pinned('ENTRY.md')
+        if not linked:
+            show += ' ' + ' '.join(local)
+        authority = "sed -n '/^## Authority and trust[[:space:]]*$/,/^## /p' " + pinned('CONTRACT.md')
+        route = "sed -n '/^## Task router[[:space:]]*$/,/^## /p' "
+        router = route + pinned('ROUTES.md')
+        # Permit the old read-only sed variant too, so a CRLF regression
+        # fails on the actual output even when sed exits successfully.
+        allowed = {show, authority, router}
+        allowed.update(cmd.replace('[[:space:]]*', '') for cmd in (authority, router))
+        for block in (first, second):
+            self.assertLessEqual(set(block.rstrip('\n').split('\n')), allowed)
+        pinned_entry = (runtime / 'ENTRY.md').read_bytes()
+        inline = re.findall(r'`(sed [^`\n]+ ROUTES\.md)`', pinned_entry.decode('utf-8'))
+        self.assertEqual(len(inline), 1)
+        self.assertIn(inline[0], {route + 'ROUTES.md', route.replace('[[:space:]]*', '') + 'ROUTES.md'})
+
+        if os.name == 'nt':
+            shell = Path(os.environ['ProgramFiles']) / 'Git/usr/bin/bash.exe'
+            env = {'PATH': str(shell.parent), 'SystemRoot': os.environ['SystemRoot']}
+        else:
+            shell = '/bin/sh'
+            env = {'PATH': os.defpath}
+        if linked:
+            env['PIN'] = runtime.as_posix()
+
+        def run(script, cwd=project):
+            result = subprocess.run([shell, '-s'], input=script.encode(), cwd=cwd, env=env,
+                                    capture_output=True, check=True, timeout=10)
+            return result.stdout.replace(b'\r\n', b'\n')
+
+        rules = pinned_entry
+        if not linked:
+            rules += b''.join((project / file).read_bytes() for file in local)
+        instructions = rules.replace(b'\r\n', b'\n') + section('CONTRACT.md', 'Authority and trust')
+        table = section('ROUTES.md', 'Task router')
+        self.assertEqual(run(first), instructions)
+        self.assertEqual(run(second), table)
+        self.assertEqual(run(inline[0], cwd=runtime), table)
+
+        # A heading alone and a skipped file still yield successful commands.
+        # Also reject all the right text returned in the wrong step.
+        if not linked:
+            self.assertNotEqual(run(first.replace(' .aek/local.md', '')), instructions)
+        self.assertNotEqual(run(first.replace(',/^## /p', 'p')), instructions)
+        self.assertNotEqual(run(second.replace(',/^## /p', 'p')), table)
+        self.assertNotEqual(run(first + second), instructions)
+
+    def test_routing_links_resolve_within_the_installed_pin(self):
+        for strategy in ('vendored', 'linked'):
+            with self.subTest(strategy=strategy):
+                _, runtime = self.install_runtime(strategy)
+                self.assertEqual(missing_transitions(runtime), set())
+                pages = {p.name: p.read_text(encoding='utf-8') for p in runtime.glob('*.md')}
+                anchors = {name: [key for key, _ in section_bodies(text)] for name, text in pages.items()}
+                for name, text in pages.items():
+                    for link in link_targets(name, text):
+                        filename, _, fragment = link.partition('#')
+                        target = (runtime / filename).resolve()
                         self.assertEqual(target.parent, runtime, link)
                         self.assertTrue(target.is_file(), link)
                         if fragment:
-                            headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
-                            anchors = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
-                            self.assertEqual(anchors.count(fragment), 1, link)
+                            self.assertEqual(anchors[target.name].count(fragment), 1, link)
 
-                loops = 'WORKFLOW.md#discovery-loops'
-                handoff = 'CONTRACT.md#patch-handoff'
-                feature = 'WORKFLOW.md#feature-in-two-phases'
-                interview = 'DOCUMENTATION.md#specification-interview'
-                readiness = '#specification-readiness'
-                for filename, heading, destination in (
-                    ('ROUTES.md', 'Direct work and small change', handoff),
-                    ('WORKFLOW.md', 'Bugfix with red test', handoff),
-                    ('ROUTES.md', 'Task router', loops),
-                    ('CONTRACT.md', 'Discovery Contract', loops),
-                    ('MODES.md', 'Setup modes', loops),
-                    ('MODES.md', 'Audit', loops),
-                    ('WORKFLOW.md', 'Feature in two phases', '#discovery-loops'),
-                    ('ROUTES.md', 'Task router', feature),
-                    ('ROUTES.md', 'Task router', interview),
-                    ('ROUTES.md', 'Task router', 'CONTRACT.md#two-phase-procedure'),
-                    ('ROUTES.md', 'Feature in two phases', feature),
-                    ('ROUTES.md', 'Specification interview', interview),
-                    ('DOCUMENTATION.md', 'Specification interview', '#engineering-specification'),
-                    ('DOCUMENTATION.md', 'Specification interview', readiness),
-                    ('DOCUMENTATION.md', 'Engineering specification', readiness),
-                    ('WORKFLOW.md', 'Feature in two phases', 'DOCUMENTATION.md' + readiness),
-                    ('CONTRACT.md', 'Two-phase procedure', 'DOCUMENTATION.md' + readiness),
+                routes = dict(section_bodies(pages['ROUTES.md']))
+                # A standalone reviewer may never visit the implementation
+                # procedure, even if it links to the same evidence rules.
+                review_rows = [row for row in routes['task-router'].splitlines()
+                               if row.startswith('|') and re.search(r'\breview\b', row.split('|')[1], re.I)
+                               and 'feedback' not in row.split('|')[1].lower()]
+                self.assertEqual(len(review_rows), 1)
+                self.assertIn('CONTRACT.md#verification-review-and-evidence',
+                              set(link_targets('ROUTES.md', review_rows[0])))
+
+                named = routes['named-skills']
+                for skill, route in (
+                    ('aek-spec', 'specification-interview'),
+                    ('aek-feature', 'feature-in-two-phases'),
+                    ('aek-small-change', 'direct-work-and-small-change'),
+                    ('aek-bugfix', 'bugfix-with-red-test'),
                 ):
-                    with self.subTest(document=filename, section=heading, link=destination):
-                        text = (runtime / filename).read_text(encoding='utf-8')
-                        sections = re.split(r'^#+ ', text, flags=re.MULTILINE)[1:]
-                        bodies = [s.partition('\n')[2] for s in sections if s.startswith(heading + '\n')]
-                        self.assertEqual(len(bodies), 1)
-                        self.assertIn(destination, re.findall(r'\]\(([^)]+)\)', bodies[0]))
+                    rows = [line for line in named.splitlines() if line.startswith('|') and f'`{skill}`' in line]
+                    self.assertEqual(len(rows), 1, skill)
+                    self.assertEqual(next(link_targets('ROUTES.md', rows[0]), None), 'ROUTES.md#' + route, skill)
 
-                routes = (runtime / 'ROUTES.md').read_text(encoding='utf-8')
-                self.assertRegex(routes, r'`aek-spec`.*\(#specification-interview\)')
-                self.assertRegex(routes, r'`aek-feature`.*\(#feature-in-two-phases\)')
+    def test_missing_transition_is_detected_even_if_link_exists_elsewhere(self):
+        for strategy in ('vendored', 'linked'):
+            _, runtime = self.install_runtime(strategy)
+            self.assertEqual(missing_transitions(runtime), set(), strategy)
+            cases = (
+                (ROUTER, CHANGES), (ROUTER, DISCOVERY), (DIRECT, CONSENT), (BUGFIX, CONSENT),
+                (TWO_PHASE, INTERVIEW), (TWO_PHASE, GATE), (TWO_PHASE, PLAN),
+                (WORKED_INTERVIEW, EXAMPLE), (WORKED_PLAN, EXAMPLE),
+            )
+            for index, (source, target) in enumerate(cases):
+                with self.subTest(strategy=strategy, source=source, target=target):
+                    filename, anchor = source.split('#')
+                    copy = self.root / f'broken-{strategy}-{index}'
+                    shutil.copytree(runtime, copy)
+                    page = copy / filename
+                    text = page.read_text(encoding='utf-8')
+                    body = dict(section_bodies(text))[anchor]
+                    # Preserve the destination and a valid reference elsewhere.
+                    redirected = body.replace(f'({target})', '(ENTRY.md)')
+                    redirected += f'\n`[Old link]({target})`\n'
+                    broken = text.replace(body, redirected, 1) + f'\n## Elsewhere\n[Reference]({target})\n'
+                    page.write_text(broken, encoding='utf-8')
+                    self.assertIn(target, link_targets(filename, broken))
+                    self.assertEqual(missing_transitions(copy), {(source, target)})
+
+    def test_installed_template_and_example(self):
+        headings = [
+            '1. Goal and scope', '2. Current behavior', '3. Required behavior',
+            '4. Contracts and constraints', '5. Impact and risks',
+            '6. Acceptance criteria', '7. Decisions and open questions',
+        ]
+        for strategy in ('vendored', 'linked'):
+            _, runtime = self.install_runtime(strategy)
+            for name in ('SPEC_TEMPLATE.md', EXAMPLE):
+                with self.subTest(strategy=strategy, document=name):
+                    text = (runtime / name).read_text(encoding='utf-8')
+                    parts = re.split(r'^## +(.+)$', text, flags=re.MULTILINE)
+                    self.assertEqual(parts[1::2], headings)
+                    metadata = dict(re.findall(r'^\| *([^|\n]+?) *\| *([^|\n]+?) *\| *$',
+                                               parts[0], re.MULTILINE))
+                    self.assertEqual(metadata.get('Template version'), '1')
+                    for field in ('Specification version and date', 'Status', 'Readers', 'Sources'):
+                        self.assertTrue(metadata.get(field, '').strip(), field)
+
+                    sections = dict(zip(headings, parts[2::2]))
+                    behavior = sections['3. Required behavior']
+                    criteria = sections['6. Acceptance criteria']
+                    self.assertTrue(behavior.partition('### ')[0].strip(), 'Missing solution overview')
+                    ids = re.findall(r'^### +(R\d+)$', behavior, re.MULTILINE)
+                    self.assertTrue(ids)
+                    self.assertEqual(len(ids), len(set(ids)))
+                    checks = re.findall(r'\[(R\d+)\]\(#(r\d+)\)', criteria)
+                    self.assertEqual(set(checks), {(key, key.lower()) for key in ids})
+
+    def test_worked_export_can_be_checked_from_either_document(self):
+        # Derive the two oracle streams independently of both documents.
+        # Checking only equality between the examples would accept a shared
+        # omission or an accidental sort in both.
+        batches = {'Pair': [('A101', 2), ('A102', 5)],
+                   'Triple': [('A102', 5), ('A101', 2), ('A103', 3)]}
+        expected = [(label, r'order_id\tquantity\n' + ''.join(
+            rf'{order}\t{quantity}\n' for order, quantity in batch)) for label, batch in batches.items()]
+        for strategy in ('vendored', 'linked'):
+            _, runtime = self.install_runtime(strategy)
+            spec_text = (runtime / EXAMPLE).read_text(encoding='utf-8')
+            workflow = (runtime / 'WORKFLOW.md').read_text(encoding='utf-8')
+            spec_checks = spec_text.partition('## 6. Acceptance criteria\n')[2].partition('\n## ')[0]
+            worked_plan = workflow.partition('## Worked plan\n')[2].partition('\n## ')[0]
+            for name, body in ((EXAMPLE, spec_checks), (WORKED_PLAN, worked_plan)):
+                with self.subTest(strategy=strategy, section=name):
+                    visible = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+                    outputs = re.findall(r'^\| *(\w+) *\| *`(order_id\\tquantity\\n[^`\n]+)` *\| *$',
+                                         visible, flags=re.M)
+                    self.assertCountEqual(outputs, expected)
+                    self.assertEqual(visible.count(r'order_id\tquantity\n'), len(expected))
 
     def test_legacy_upgrade_adds_workflow_and_preserves_local_decisions(self):
         aek.install(self.project, source='../old')
@@ -139,32 +453,20 @@ class WorkflowInstallation(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertEqual(json.loads(run.stdout)['status'], 'error')
 
-    def test_installed_feature_gate_and_small_change_route(self):
-        aek.install(self.project)
-        runtime = self.project / '.aek/runtime'
-        document = self.project / 'spec.md'
-        document.write_text('# Approved outcome\n', encoding='utf-8')
-        command = [sys.executable, '-B', str(runtime / 'aek.py'), 'work', 'gate', 'plan', '--spec', document.name]
-        run = subprocess.run(command, cwd=self.project, capture_output=True, text=True)
-        blocked = json.loads(run.stdout)
-        self.assertEqual((run.returncode, blocked['status']), (1, 'awaiting_spec_approval'))
-        run = subprocess.run(command + ['--approved-spec', blocked['spec_id']], cwd=self.project,
-                             capture_output=True, text=True)
-        self.assertEqual((run.returncode, json.loads(run.stdout)['status']), (0, 'ready_to_plan'))
-
-        routes = (runtime / 'ROUTES.md').read_text(encoding='utf-8')
-        self.assertRegex(routes, r'\x60aek-feature\x60.*\(#feature-in-two-phases\)')
-        feature = routes.split('## Feature in two phases\n', 1)[1].split('\n## ', 1)[0]
-        self.assertIn('(WORKFLOW.md#feature-in-two-phases)', feature)
-        workflow = (runtime / 'WORKFLOW.md').read_text(encoding='utf-8')
-        self.assertIn('(CONTRACT.md#two-phase-procedure)', workflow)
-        contract = (runtime / 'CONTRACT.md').read_text(encoding='utf-8')
-        self.assertIn('(WORKFLOW.md#feature-approval-check)', contract)
-        gate = workflow.split('## Feature approval check\n', 1)[1].split('\n## ', 1)[0]
-        self.assertIn('work gate', gate)
-        small = routes.split('## Direct work and small change\n', 1)[1].split('\n## ', 1)[0]
-        self.assertIn('no standalone specification', small)
-        self.assertNotIn('work gate', small)
+    def test_installed_feature_gate(self):
+        for strategy in ('vendored', 'linked'):
+            with self.subTest(strategy=strategy):
+                project, runtime = self.install_runtime(strategy)
+                document = project / 'spec.md'
+                document.write_text('# Approved outcome\n', encoding='utf-8')
+                command = [sys.executable, '-B', str(runtime / 'aek.py'), 'work', 'gate',
+                           'plan', '--spec', document.name]
+                run = subprocess.run(command, cwd=project, capture_output=True, text=True)
+                blocked = json.loads(run.stdout)
+                self.assertEqual((run.returncode, blocked['status']), (1, 'awaiting_spec_approval'))
+                run = subprocess.run(command + ['--approved-spec', blocked['spec_id']], cwd=project,
+                                     capture_output=True, text=True)
+                self.assertEqual((run.returncode, json.loads(run.stdout)['status']), (0, 'ready_to_plan'))
 
     def test_installed_next_help_example(self):
         # A missing, nonportable or incorrect example must fail on its actual

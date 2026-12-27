@@ -1,27 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="510" viewBox="0 0 688 408" role="img" aria-labelledby="aek-workflow-title aek-workflow-desc" id="aek-workflow-root">
-  <title id="aek-workflow-title">Spec-driven development with AEK</title>
-  <desc id="aek-workflow-desc">You describe the change you want. Your agent uses AEK to study the project, draft the specification, plan the work and delegate tasks to subagents. It tests the integrated feature against the specification and arranges independent review when needed. You get the feature, test and review results, and an assessment of readiness for acceptance.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="596" viewBox="0 0 900 596" role="img" aria-labelledby="aek-workflow-title aek-workflow-desc" id="aek-workflow-root" font-family="Arial, Helvetica, Liberation Sans, sans-serif" fill="#292733">
+  <title id="aek-workflow-title">How a change moves through AEK 2.0.0</title>
+  <desc id="aek-workflow-desc">After discovery, confirm the scenario in an interview before the first draft. Approve the specification and then the plan before implementation. Only a local correction with explicit consent can skip these steps. The agent checks the result and reports what remains open.</desc>
   <defs>
     <marker id="aek-workflow-next" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" viewBox="0 0 7 7">
       <path d="M0 0 7 3.5 0 7Z" fill="#514D5C"/>
     </marker>
   </defs>
-  <rect width="688" height="408" fill="#FCFBF9"/>
-  <g stroke="#514D5C" stroke-width="2" marker-end="url(#aek-workflow-next)">
-    <path d="M56 84 V156"/>
-    <path d="M56 236 V312"/>
-  </g>
-  <g id="request" font-family="Arial, Helvetica, sans-serif" fill="#292733">
-    <g transform="translate(56 48)" aria-hidden="true" fill="none" stroke="#292733" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-20 -12 Q-20 -17 -14 -17 H14 Q20 -17 20 -11 V7 Q20 13 14 13 H-3 L-14 21 V13 Q-20 13 -20 7Z"/>
-      <path d="M-10 -6 H10 M-10 2 H3"/>
-    </g>
-    <text x="112" y="44" font-size="27" font-weight="700">Your feature request</text>
-    <text x="112" y="72" font-size="22" fill="#514D5C">What you want to change and why</text>
-  </g>
-  <g id="agent" font-family="Arial, Helvetica, sans-serif" fill="#292733">
-    <g aria-hidden="true" transform="translate(24 164) scale(.5)">
+  <rect width="900" height="596" fill="#FCFBF9"/>
+  <g id="request">
+    <g aria-hidden="true" transform="translate(32 22) scale(.5)">
       <rect width="128" height="128" rx="26" fill="#292733"/>
       <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
         <path d="M45 64h6c7 0 11 4 15 10l5 8c4 6 8 9 15 9h4" stroke="#B2A9BA"/>
@@ -31,19 +19,59 @@
       </g>
       <rect x="86" y="25" width="24" height="24" rx="5" fill="#FFB762"/>
     </g>
-    <text x="112" y="132" font-size="28" font-weight="700">Your agent with AEK</text>
-    <text x="112" y="168" font-size="22" fill="#514D5C">Studies the code and drafts a <tspan fill="#292733" font-weight="700">specification</tspan></text>
-    <text x="112" y="200" font-size="22" fill="#514D5C">Plans and delegates tasks to subagents</text>
-    <text x="112" y="232" font-size="22" fill="#514D5C">Builds and tests the code against the spec</text>
-    <text x="112" y="264" font-size="22" fill="#514D5C">Arranges independent review as needed</text>
+    <text x="116" y="46" font-size="29" font-weight="700">Start with the intended change</text>
+    <text x="863" y="44" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.2" fill="#794209">AEK 2.0.0</text>
+    <text x="116" y="77" font-size="20" fill="#514D5C">Your agent checks project rules, affected users and what could break.</text>
   </g>
-  <g id="result" font-family="Arial, Helvetica, sans-serif" fill="#292733">
-    <g transform="translate(56 348)" aria-hidden="true" fill="none" stroke="#292733" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#514D5C" stroke-width="2" aria-hidden="true">
+    <path d="M450 98V115 M225 454V467Q225 475 233 475H667Q675 475 675 467V454"/>
+    <path d="M450 115H233Q225 115 225 123V140" marker-end="url(#aek-workflow-next)"/>
+    <path d="M450 115H667Q675 115 675 123V140" marker-end="url(#aek-workflow-next)"/>
+    <path d="M450 475V500" marker-end="url(#aek-workflow-next)"/>
+    <path d="M450 157V438" stroke="#D7D4DC"/>
+  </g>
+  <g id="agent">
+    <g font-size="27" text-anchor="middle" font-weight="700">
+      <text x="225" y="176">Full workflow</text>
+      <text x="675" y="176">Local correction</text>
+    </g>
+    <g aria-hidden="true">
+      <path d="M51 218V401 M500 218V401" stroke="#B2A9BA" stroke-width="2"/>
+      <g fill="#FFD097">
+        <circle cx="51" cy="218" r="16"/><circle cx="51" cy="310" r="16"/><circle cx="51" cy="401" r="16"/>
+        <circle cx="500" cy="218" r="16"/><circle cx="500" cy="310" r="16"/><circle cx="500" cy="401" r="16"/>
+      </g>
+      <g font-size="18" text-anchor="middle" font-weight="700">
+        <text x="51" y="224">1</text><text x="51" y="316">2</text><text x="51" y="407">3</text>
+        <text x="500" y="224">1</text><text x="500" y="316">2</text><text x="500" y="407">3</text>
+      </g>
+    </g>
+    <g font-size="21" font-weight="700">
+      <text x="83" y="225">Confirm the scenario</text>
+      <text x="83" y="317">Approve the specification</text>
+      <text x="83" y="408">Approve the plan</text>
+      <text x="532" y="225">Review the proposed fix</text>
+      <text x="532" y="317">Give explicit consent</text>
+      <text x="532" y="408">Limit the change</text>
+    </g>
+    <g font-size="19" fill="#514D5C">
+      <text x="83" y="252">Settle key choices in the interview</text>
+      <text x="83" y="275">before the first draft.</text>
+      <text x="83" y="344">The agent can then prepare a plan.</text>
+      <text x="83" y="435">The agent implements each stage.</text>
+      <text x="532" y="252">Only a wording correction or a</text>
+      <text x="532" y="275">reproduced local bug can qualify.</text>
+      <text x="532" y="344">Allow this fix without a separate</text>
+      <text x="532" y="367">interview, specification and plan.</text>
+      <text x="532" y="435">The agent makes only the agreed fix.</text>
+    </g>
+  </g>
+  <g id="result">
+    <g transform="translate(64 542)" aria-hidden="true" fill="none" stroke="#292733" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
       <circle r="20"/>
       <path d="M-10 0 -3 7 11 -7"/>
     </g>
-    <text x="112" y="336" font-size="27" font-weight="700">A verified feature</text>
-    <text x="112" y="364" font-size="22" fill="#514D5C">Test and review results show whether</text>
-    <text x="112" y="392" font-size="22" fill="#514D5C">it’s ready for acceptance</text>
+    <text x="116" y="536" font-size="27" font-weight="700">Check the outcome</text>
+    <text x="116" y="568" font-size="20" fill="#514D5C">The agent reports results, open checks and a separate release recommendation.</text>
   </g>
 </svg>

@@ -1,5 +1,100 @@
 # Compatibility and updates
 
+## Upgrading to 2.0.0
+
+The [2.0.0 workflow](workflows.md#select-a-workflow) changes when an
+agent must wait. A complete brief still requires a confirmed scenario before
+drafting. Even a typo or an isolated, reproduced bug needs explicit consent
+to skip the separate interview, specification and plan. An unattended task
+that used to continue may now pause. Under the [version policy](../skills/agent-engineering-kit/core/MAINTENANCE.md#upgrade)
+this requires a major release and a reviewed, authorized migration.
+
+Updating a plugin or standalone skill leaves project pins in place.
+A linked source inside that installation can still change or disappear.
+[Check those dependencies first](#protect-linked-projects).
+Review each project's local instructions
+before its upgrade. For example, a rule that lets the first request authorize
+a typo fix needs a decision about consent. Record that decision at the source
+and check it through an affected project. Keep stricter requirements.
+
+The CLI commands, state formats and recovery procedures are unchanged.
+Upgrade rejects changed content at the same version precedence.
+
+For a shared task, each participant needs the complete instructions for
+all known projects before accessing product content or assigning work
+in any of them. A restricted linked source can therefore delay work even
+in an accessible project.
+[Ordinary chat](workflows.md#before-the-first-search) follows this rule by
+instruction. [Strict control of reads](workflows.md#strict-control-of-product-reads)
+requires separate host support.
+
+### Protect linked projects
+
+Before replacing or removing a skill, plugin or checkout, check the
+`source` of each linked project in `.aek/state.json`. Resolve the path
+from the project root within the permitted scope. A link into the skill
+directory or plugin cache can break when its contents change. Upgrade
+needs the original core even when you supply a new source.
+
+If a project depends on that directory, keep it intact. Prepare a stable,
+versioned copy of the exact old core and verify every file against the pin.
+With approval, [preview and apply](installation.md#overview-and-upgrade-preview)
+the switch using the same project-relative `--source` for both commands.
+Only the recorded path should change. Audit the project and check that the
+resolved path reaches the new location. Repeat for every dependent project
+before retiring the original directory. If you cannot verify a dependency,
+keep its source in place.
+
+### Project entries in 2.0.0
+
+Starting at `2.0.0-0`, including prereleases such as `2.0.0-rc.1`, the
+installer selects a new AEK block in `AGENTS.md` and a new `.aek/ENTRY.md`
+for each strategy. Build metadata does not affect the choice. Earlier
+pins retain their original blocks and entries. Use the matching older
+release when reproducing an earlier installation.
+
+Both new entries explain how to request a blocked rule before showing
+the first command. The project block includes the same decision in case
+the entry itself is unavailable. These instructions leave host permissions
+unchanged.
+
+Use the incoming kit's `aek.py` for installation and upgrade. An older
+installer given a newer `--source` can write the wrong block or entry.
+The matching verifier checks both on audit. Repeat installation, upgrade,
+restore and uninstall stop until any mismatch is resolved.
+
+For a migration from `1.0.0` or `1.1.0`, include the block replacement in
+the authorized migration plan. Use `--allow-major` for both
+[preview and upgrade](installation.md#overview-and-upgrade-preview).
+For either strategy, expect changes to `AGENTS.md`, `.aek/ENTRY.md` and
+`.aek/state.json`. The installer preserves local settings and all bytes
+around the block, including line endings.
+
+### Vendored entry in 2.0.0
+
+The [vendored entry](installation.md#reading-the-installed-instructions)
+shows how to read the project and pinned instructions, then the task router
+and selected procedure. The migration also updates the changed files in
+`.aek/runtime/`.
+
+### Linked entry in 2.0.0
+
+For product work with restricted access, the agent's first question requests
+read access to the path resolved from `.aek/state.json`. It keeps the linked pin
+and waits for actual access before opening the source, reading or editing
+product files or assigning product work. With access it follows the same
+reading order as a vendored project. A [local-only assessment](installation.md#linked)
+excludes commands that access the linked source and reports the limits of
+the available evidence.
+
+Keep the old source intact. Pass a separate project-relative `--source`
+for both preview and upgrade. The migration changes the three project files
+above and leaves both source directories untouched. A switch to a different
+path with the same version and identical runtime bytes changes only
+`.aek/state.json`.
+
+## Version history
+
 Version 1.1.0 updates the instructions, template and example for engineering
 specifications. The CLI, managed entry, 14 core file names and state formats
 stay the same as in 1.0.0. A current approval remains valid for the exact
@@ -89,6 +184,7 @@ requires its own write authority.
 
 Uninstall removes unchanged managed content and the AEK marker and preserves
 user-owned adaptations. Install can reuse those settings by explicit request.
-Removing a host plugin or skill leaves installed projects on their pins.
+Before removing a host plugin or skill, [protect linked projects](#protect-linked-projects)
+that use its files. Vendored projects keep their own copies.
 See [installation and recovery](installation.md) for read-only overview and
 preview, exact-pin restoration and explicit transaction recovery.

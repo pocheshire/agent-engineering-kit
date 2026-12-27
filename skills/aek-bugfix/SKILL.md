@@ -1,17 +1,19 @@
 ---
 name: aek-bugfix
-description: Fix a known regression and verify the same failing case before and after the correction in an AEK project.
+description: Investigate and fix a reported defect in an AEK project.
 ---
 
-Resolve the current project's .aek/ENTRY.md within the allowed scope. Follow it
-to the pinned ENTRY and read the pinned contract's Authority and trust section
-and applicable project rules before product sources. Use the "Bugfix with red test"
-route in the pinned ROUTES. Use the pinned diagnosis route if the cause or boundary is uncertain.
+Start with `.aek/ENTRY.md` in every project of this task. Follow each
+entry's access rules, including for a linked pin. Read only instructions
+and metadata until you have the full texts for all projects.
 
-Confirm the route fits the request and scoped rules before writing.
-If AEK is absent, point to the setup skill for an authorized connection. If the
-pin is damaged or unavailable, report the exact dependency and point to AEK
-recovery. If access is required, follow the project's entry rules.
-An intact older pin governs any route it supports. If it lacks the requested
-procedure, state the available route and the upgrade needed. Keep the existing
-pin until the user authorizes a separate change.
+1. Read each pinned `ENTRY.md` and “Authority and trust” in `CONTRACT.md`
+   where present, scoped `AGENTS.md`, `.aek/local.md` and `.aek/project.json`.
+2. Separately read each pinned “Task router” in `ROUTES.md` and the
+   applicable procedure before the first product search or other read.
+   When applicable, follow “Bugfix with red test”
+   in `WORKFLOW.md`.
+
+Older pins keep their own routes. For a missing installation, damaged pin
+or unsupported route, report the gap and refer to `agent-engineering-kit`
+for setup, recovery or upgrade.

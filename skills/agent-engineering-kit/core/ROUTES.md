@@ -2,35 +2,47 @@
 
 ## Task router
 
-Apply the pinned [authority rules](CONTRACT.md#authority-and-trust) and scoped
-project instructions before product files. Select by outcome and impact. Follow
-the row's procedure and read the pertinent evidence. Expand along a dependency,
-conflict or unresolved decision. Use [Discovery Loops](WORKFLOW.md#discovery-loops)
-for substantial work, including resumption. Use the loop on other tasks when asked.
+First finish the [pinned entry](ENTRY.md), [Authority and trust](CONTRACT.md#authority-and-trust)
+and local rules in **all** projects. A listing or hash cannot tell you what
+they require. Use this table to choose what to read for the requested result.
+Read the [decision rules](CONTRACT.md#workflow-for-changes), the selected
+procedure and [discovery guidance](CONTRACT.md#discovery-contract) before
+the first product request. For substantial work, including resumption,
+use [Discovery Loops](WORKFLOW.md#discovery-loops).
+
+Start with read-only discovery. Check the impact in each project before
+choosing or promising a fix. Until then, describe what you will investigate.
+The full procedure is the default. Even a one-line correction needs explicit
+consent to simplify.
 
 | Request | Read now | Expand when |
 | --- | --- | --- |
-| Question, analysis or review | Named object and evidence for a read-only answer | Sources disagree or a producer lies across a boundary |
-| Editorial or bounded work with a known outcome | [Direct work](#direct-work-and-small-change), target and nearest check | An instruction, interface or consumer changes |
-| Known defect | [Bugfix](WORKFLOW.md#bugfix-with-red-test), expected behavior and reproducer | The check passes unexpectedly or the symptom differs |
+| Question or analysis | [Evidence and conflicting claims](CONTRACT.md#authority-and-trust), then [how to investigate](CONTRACT.md#proceed--investigate--ask) | Sources disagree or a producer lies across a boundary |
+| Review | [Check the result and the evidence](CONTRACT.md#verification-review-and-evidence) against the applicable rules and agreements. Report gaps without edits. | [Investigate](CONTRACT.md#proceed--investigate--ask) when a check could miss a broken promise |
+| Local wording correction | [Check eligibility and ask](#direct-work-and-small-change) | A change of meaning, shared key or new behavior requires the full procedure |
+| Known defect | [Reproduce and diagnose](WORKFLOW.md#bugfix-with-red-test) without edits | A different symptom or unclear cause needs more evidence |
 | Uncertain cause or boundary | [Diagnosis](#escalation-and-diagnosis), closest working and failing cases | The first divergence crosses a boundary |
-| New user-facing capability or caller-facing entry point, public contract change, material product choice or high-impact work | [Feature preparation](WORKFLOW.md#feature-in-two-phases), [Discovery](CONTRACT.md#discovery-contract) and governing requirements | An unresolved choice changes observable results or acceptance |
-| Substantial implementation with an accepted specification | Accepted specification and [approval gates](CONTRACT.md#two-phase-procedure) | Independent work, a material revision or a new affected path emerges |
-| New or revised standalone specification or requirements interview | [Specification interview](DOCUMENTATION.md#specification-interview) and supplied sources | A material choice remains or a check misses a required outcome |
-| Product or QA ticket | [Ticket](DOCUMENTATION.md#ticket-for-humans), request and intended reader | Reporting completed work needs the actual diff and checks |
-| Review feedback | Finding, reviewed revision, governing rule and evidence | A confirmed fix calls for the applicable change route |
+| Other change, material decision or declined shortcut | [Full procedure](CONTRACT.md#two-phase-procedure) and [feature preparation](WORKFLOW.md#feature-in-two-phases) | Check missing states, errors and indirect consumers |
+| Accepted specification or existing plan | [Check the original scenario confirmation, answers and document decisions](WORKFLOW.md#feature-approval-check) | An approval is present but an earlier decision is missing, or an input, outcome or method has changed |
+| Standalone specification or requirements interview | [Specification interview](DOCUMENTATION.md#specification-interview) even when requirements look complete | A material decision or confirmation is still missing |
+| Product or QA ticket | [Ticket](DOCUMENTATION.md#ticket-for-humans), intended reader and actual evidence | Reporting completed work needs the diff and checks |
+| Review feedback | [Check the finding](CONTRACT.md#verification-review-and-evidence) against the reviewed revision, governing rule and evidence | Work outside the agreed result is a new request to assess |
 
-Before writing, confirm the expected result and relevant failure paths from
-the actual entry point and governing requirements. On resumption, verify the
-revision, answers and applicable approvals. Continue at the first pending stage.
-After a requirements answer, check the affected paths and the specification
-before sharing it. For features, check the [relevant gate](WORKFLOW.md#feature-approval-check)
-before each transition. A [named skill](#named-skills) or platform workflow
-carries the same route and approval state.
+Use the same [review guidance](CONTRACT.md#verification-review-and-evidence)
+when checking your own work or combining findings for the owner.
 
-For every patch delivery, state acceptance readiness and a separate release
-recommendation in the final reply. Follow the [patch handoff](CONTRACT.md#patch-handoff)
-and use only the applicable release requirements.
+When a new consumer appears, inspect its contract and actual use before
+describing the dependency. Keep the effect you observed separate from
+what would happen after the change. Before an edit or assignment, verify
+that the observed impact still fits.
+On resumption, [recover the decision and remaining work](WORKFLOW.md#outcome-and-checkpoints).
+A [named skill](#named-skills) or another platform carries the same limits.
+A request for a document stops there. An analysis request stays read-only.
+
+For every patch delivery, read [Patch handoff](CONTRACT.md#patch-handoff)
+in `CONTRACT.md`. In the final reply state acceptance readiness, then
+recommend release or a hold with the reason. Use only the applicable
+release requirements.
 
 ## Named skills
 
@@ -38,7 +50,7 @@ and use only the applicable release requirements.
 | --- | --- |
 | `aek-spec` | [Specification interview](#specification-interview) and the standalone engineering specification. End with the document when the request is limited to it. |
 | `aek-feature` | [Feature in two phases](#feature-in-two-phases). Use the prepare or execute row based on the requested outcome and the status of the specification. |
-| `aek-small-change` | [Direct work and small change](#direct-work-and-small-change) when scope and impact fit that route. |
+| `aek-small-change` | [Direct work and small change](#direct-work-and-small-change) to assess a possible local correction and request consent. |
 | `aek-bugfix` | [Bugfix with red test](#bugfix-with-red-test) for a known defect. Use [diagnosis](#escalation-and-diagnosis) when the cause or boundary is uncertain. |
 
 The selected skill identifies a requested process. Confirm that the process fits
@@ -49,38 +61,60 @@ the contract allows. The named entry alone grants no setup or write authority.
 
 ## Direct work and small change
 
-Use for a clear, bounded outcome. Follow [change authority and impact](CONTRACT.md#workflow-for-changes)
-for choices or changes to permissions, shared contracts, payments, persistence or navigation.
+Locate the exact target and its uses. Check project rules, pending changes,
+references and the nearest relevant check. For a defect follow
+[bugfix](WORKFLOW.md#bugfix-with-red-test). Apply
+[simplification consent](CONTRACT.md#simplification-consent) **before any
+edit or implementation assignment**.
 
-1. Locate the target and affected consumers. Check scoped rules and pending changes.
-2. Make the focused edit within the current task and branch. A bounded request
-   needs no standalone specification or plan unless the user or scoped rules require one.
-3. Check what changed. A heading correction needs its diff and affected links.
-   A behavioral adjustment needs the relevant test or runtime interaction.
-4. Review the diff and report observed results and limits in the
-   [patch handoff](CONTRACT.md#patch-handoff). For a QA handoff, give one to three
-   self-contained cases when results are available.
+Before calling a wording change local, check how others use the text.
+Suppose a saved filter compares a stored category name with the current
+label. Correcting a typo in the label hides matching items. If the filter
+compares stable IDs, the same correction leaves those items visible.
 
-Branch creation, commits, PRs, tracker writes and background QA require task authority.
+If a shared contract is affected, pause and read the
+[full procedure](CONTRACT.md#two-phase-procedure) before investigating
+further. If the request overlooks a consequence, show the evidence.
+Compare options on the same input for both sides. For instance, a separate
+display label could preserve existing matches. The requester may control
+only one side. Explain who can change each agreement and recommend a
+permitted solution before asking the owner to choose.
+
+For an eligible correction, show the exact change and how you will verify
+it. Ask one direct question that includes the three steps to skip. Use the
+complete question wherever the owner can answer it.
+
+> The typo is in the label for category 7. I checked that filters store
+> and compare the ID. I'll review the diff and reopen a saved filter to
+> verify the corrected label and the same list of items.
+>
+> May I change just that label from “Reciepts” to “Receipts” without a
+> separate interview, specification and plan?
+
+Wait for the owner's reply. After consent and any required local decision,
+make only the shown correction. Check the diff and references. For another
+typo outside the request, leave it untouched and mention it separately.
+For a [patch handoff](CONTRACT.md#patch-handoff), report observed results
+and limits. Branches, commits, PRs, tracker writes and background QA
+require their own authority.
 
 ## Escalation and diagnosis
 
-Reassess when consumers expand, a shared contract or persistence boundary changes,
-a new product decision is needed, or permissions, payment, migrations or
-cross-component invariants are involved. Announce the reason and switch to the
-appropriate existing route before dependent implementation. Carry forward valid
-answers, approvals, branch, changes and evidence. A purely technical transition
-within authorized scope does not itself require new permission. Material changes
-to an approved specification or plan follow the contract's revision rules.
-When a decision is missing, ask about the affected outcome and continue independent
-work. An authorized route change needs no separate confirmation.
+Compare the closest working and failing cases through their actual callers.
+Predict an observation that separates the likely causes. Inspect the same
+inputs at each boundary up to the first divergence. For instance, if an
+order appears in the count but disappears from a filtered list, check the
+list input before blaming loading. If present, compare the effective method
+used by the count with the value read by the filter, including its fallback.
+Revise disproved explanations and affected checks.
 
-For diagnosis, state a hypothesis and an observation that distinguishes it from
-alternatives. Trace the first divergence and compare working/failing cases. At a
-material contradiction, verify the observation, revise the hypothesis and Impact,
-and inspect analogous paths before another patch. For review feedback, validate
-the finding against raw evidence, actual callers and the governing contract;
-separate defects, suggestions and owner decisions.
+Before changing course, [reassess impact](CONTRACT.md#discovery-contract).
+Show what has changed and where. For a new dependency, check which
+options comply with all applicable rules before asking for a decision.
+Reapply [the decision rules](CONTRACT.md#workflow-for-changes)
+before further edits or assignments. Preserve valid evidence and decisions
+within scope. For review feedback, verify the finding against actual callers
+and governing rules. A new suggestion does not expand the owner's request.
 
 ## Feature in two phases
 

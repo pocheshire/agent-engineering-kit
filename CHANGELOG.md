@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0
+
+- **Breaking workflow change.** By default, changes start with discovery
+  and an interview. Confirm the scenario and settle material questions before
+  the first specification draft, even with a complete brief. A local
+  correction or isolated, reproduced bug can skip the interview,
+  specification and plan only with explicit consent to that proposal.
+- Explain the solution before listing requirements. Divide the plan into
+  stages with observable results and dependencies. See the [worked export](skills/agent-engineering-kit/core/DOCUMENTATION.md#worked-interview).
+- [Review](docs/workflows.md#review-the-result) each promised outcome separately.
+  Explain which material findings remain open, what resolved earlier
+  objections and whether the evidence is sufficient for acceptance and release.
+- [Upgrading to 2.0.0](docs/compatibility.md#upgrading-to-200) requires an
+  authorized major migration. Existing projects keep their pins until upgraded.
+  The CLI commands and state formats stay the same.
+- Starting at `2.0.0-0`, including prereleases, the [matching installer](docs/compatibility.md#project-entries-in-200)
+  updates both `.aek/ENTRY.md` and the AEK block in `AGENTS.md` for
+  vendored and linked projects. Earlier pins keep their original entries
+  and blocks.
+- Each participant reads [all applicable project rules](docs/workflows.md#before-the-first-search)
+  before searching or assigning work in any project. This includes giving
+  the owner a review request to forward. A restricted linked source requires
+  actual read access for product work. [Strict control](docs/workflows.md#strict-control-of-product-reads)
+  depends on the host.
+- [Consent to simplify](docs/workflows.md#when-a-correction-can-be-simpler)
+  leaves local approval requirements in force. Progress updates and
+  [handoffs](docs/workflows.md#hand-off-a-task) distinguish observed results,
+  reported outcomes and checks still open on the delivered revision.
+
 ## 1.1.0 — 2026-12-25
 
 - Check [specification readiness](skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness)

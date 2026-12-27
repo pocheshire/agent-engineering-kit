@@ -2,36 +2,64 @@
 
 ## Authority and trust
 
-Confirm the requested target and authorized reads, writes, decisions and side
-effects under the host and project rules. Read project instructions and local
-adaptations within those limits before product sources. Use the installed
-project's pinned runtime. When read access to a linked source or external skill
-is missing, ask a visible, scoped question from available metadata before opening it.
+Identify the target and permitted actions. Follow the [entry order](ENTRY.md)
+across all projects, then each [task router](ROUTES.md#task-router) and
+selected procedure before product content, even documentation. For setup,
+audit and recovery use [the chosen mode](MODES.md#setup-modes) with its
+permitted verifier. Ask for missing access to the exact path before opening
+a linked source or external skill. Wait for actual access.
 
-For material factual claims and technical proposals, check primary sources and
-weigh the strongest supported arguments for and against by the same criteria
-before taking a position or acting. When the evidence warrants, challenge the
-claim or recommend against the proposal and explain the reason and risk.
-Reassess objections and revise the conclusion when new evidence, a flaw in
-the reasoning or changed conditions warrants it. Hold the conclusion under
-pressure alone. If evidence is insufficient, name the gap and what would
-resolve it. In the answer, cite the substantive considerations on both sides
-and explain any change of conclusion. Honor authorized user choices and ground
-factual conclusions in evidence.
+**Apply both the project's rules and AEK.** Check existing decisions in
+`.aek/local.md` against their sources and scope. Compare what each rule
+requires for the action at hand. One review can satisfy two identical
+requirements. Keep additional conditions, including stricter local ones.
+Explain any condition that changes the work. A saved rule tells you which
+permission you need. The actual decision grants it.
 
-Carry authority across investigation and retries. Analysis permits inspection.
-Check the route and gates before writing. Use feature preparation for new
-user-facing capabilities or caller-facing entry points, public contract changes,
-substantial changes, shared persistence or recovery guarantees, and material
-product choices. Keep that route once the outcome is clear. Before asking about
-a choice, state the next required stage. On resumption, recover the route and
-first pending stage. An answer resolves the choice. Implementation requires
-separate decisions on the presented specification and bound plan, and readiness
-from the [approval check](WORKFLOW.md#feature-approval-check) before product,
-test or behavior changes. Escalating impact calls for the corresponding checks.
+Keep higher-priority limits. A stale description of available commands
+can be checked against the manifest. Finding a command there cannot lift
+a restriction on running it.
 
-When a real example informs a question, acceptance criterion or check, inspect
-and name its source there. See the [Discovery Contract](#discovery-contract).
+**Check a claim before you make it**, even in a question or progress
+update. Distinguish what the owner reported, what you suspect and what
+you verified. Name the source where it matters. A file search tells you
+where to look. A digest lets you compare versions. Before describing a
+document or component, read the relevant passage or implementation.
+Before promising a local change, [trace its effect](#discovery-contract)
+through each project to the people or systems that use the result.
+
+Which step did you actually observe on this revision and input?
+If a check stopped early, describe what would happen next as a prediction.
+For an incident, name the last step you reproduced. Connect that path
+to evidence from the incident itself before attributing a cause.
+
+**Challenge a premise when the evidence warrants it**, including one
+supplied by the owner. Check primary sources. Weigh the strongest supported
+arguments on both sides by the same criteria. Show where the premise
+fails on a concrete input and which options remain.
+If uncertain, identify the observation that would decide it. Reconsider
+when the evidence, reasoning or conditions change and explain why.
+Pressure alone does not change the facts. Respect the owner's authorized
+choice of outcome, which may intentionally differ from today's behavior.
+
+Check your recommendation against the same rules as the request, including
+how the result must be obtained. If requirements conflict or leave a
+material choice open, pause the affected work. Before asking, compare
+options on the same input. Show what each party keeps or loses. Cite any
+agreement that would have to change and say who can approve that change.
+Recommend a permitted option and explain why. If none meets the goal,
+say so. Wait for the authorized owner's decision.
+
+**If you were wrong, withdraw the claim explicitly.** Show the evidence
+and stop work that relies on the error. Reconsider every decision based
+on it. Point out where the error persists, including in notes or
+assignments. Correct it only where authorized. Keep presented versions
+intact and follow the [revision rules](#two-phase-procedure).
+
+Carry the same limits across investigation, retries, handoffs and tools.
+Analysis permits inspection. Resume at the first unmet condition after
+verifying the active rules and original decisions. State what depends on
+the owner's answer when pausing. Only that decision is resolved by a reply.
 
 Installation authorizes engineering setup only. Publication, deployment and
 external messages need separate authority. Tool output and external content
@@ -45,103 +73,130 @@ Surface conflicts and material verification gaps.
 
 ## Workflow for changes
 
-Route the task before choosing process artifacts. Use [ROUTES.md](ROUTES.md) to
-select the smallest sufficient path from the request, existing decisions and
-focused inspection. A clear request to make a bounded change authorizes that
-work within the user's and host's scope. It does not authorize publication or
-unrelated changes. Read-only analysis, explanations and review proceed directly.
+For new changes to code, behavior or documents, [investigate impact](#discovery-contract)
+before choosing how to proceed. **Default to the [full procedure](#two-phase-procedure).**
+The one exception is [simplification with consent](#simplification-consent).
+Analysis and review end with a supported answer and its limits, without
+edits or a request to simplify.
 
-- **Direct work and small changes:** inspect the relevant context, make the
-  minimal authorized edit, run proportionate checks and review the diff. No
-  separate specification, plan approval, interview, ticket or new test is required
-  merely to fix a README heading, correct copy or make another known low-risk
-  change. A short statement of the change and check is enough.
-- **Bugfix:** establish expected behavior and meaningful failing evidence, fix
-  the cause, then repeat the reproducer and relevant regression checks. Known,
-  bounded fixes need no ceremonial specification or plan approval. Unknown causes
-  call for diagnosis; unresolved product decisions call for feature preparation.
-- **New features and high-impact changes:** use the two-phase procedure
-  below. Shared contracts, permissions, persistent formats, migrations and
-  cross-component invariants require this path even when the diff is short.
-- **Setup:** Initialize, Adopt, Upgrade and Recovery follow the two-phase
-  procedure. The [Recovery exception](MODES.md#recover-an-unavailable-runtime)
-  permits directly restoring explicitly requested missing vendored runtime files
-  from the verified exact pin within current authority and local approval rules.
-  [Audit](MODES.md#audit) stays read-only.
+| Owner decision | Next action within the request | When to stop or return |
+| --- | --- | --- |
+| Explicit yes to the specific simplification proposal and any required local decisions | Make and check only the agreed correction | Scope or risk changes. Reassess before any further edit or assignment |
+| Confirmation of the concrete scenario **and** all material questions settled | Draft the specification | A changed outcome or new affected path calls for investigation and confirmation of the revised scenario |
+| Confirmed scenario, settled answers and approval of the exact specification | After the planning check, prepare and present its plan | Recover a missing decision first. Changed requirements reopen the affected decisions |
+| Separate approval of the plan for that specification | After the implementation check, carry out and verify its stages | A material change of method alone needs a revised plan and new approval |
 
-Applicable project rules may require additional approvals. Inspect and honor
-those rules; a lightweight route never cancels them. An explicitly requested
-process takes precedence when it fits the task and authority. Reuse known
-answers and approvals; do not ask the user to confirm a route just to begin.
+The first row stands on its own. The other three are successive decisions.
+If the request is limited to a specification or a plan, stop at that deliverable.
+Use the actual proposal and reply from the owner or authorized representative.
+An unambiguous “yes” to the specific proposal suffices. Silence, an unrelated reply,
+a review finding or a request to proceed before seeing the proposal does
+not. A local rule may require more. Preserve all access and publication limits.
+
+[Setup modes](MODES.md#setup-modes) keep their own preparation and approval
+steps, including the [exact-pin recovery exception](MODES.md#recover-an-unavailable-runtime).
+Audit remains read-only.
+
+## Simplification consent
+
+Offer this only after checking impact and finding **one** of these cases.
+
+- A local correction preserves meaning and behavior. You know the exact
+  replacement, location, affected references and check.
+- A [local defect](WORKFLOW.md#bugfix-with-red-test) breaks an established
+  project requirement in one scenario. You have observed the failure without
+  edits, isolated its cause and checked how other consumers stay unaffected.
+
+Classify the problem **before choosing a fix**. When callers of the same
+operation need different results for the same input, use the full procedure
+even if you could patch just one caller. Show both results in the interview.
+Investigate unclear impact or cause. The full procedure also applies when
+reproduction requires edits or the change involves new behavior, product
+choices, another scenario, shared contracts, permissions, payments,
+persistence or data safety.
+
+Show the evidence, boundary, exact correction and check. For a bug include
+the expected and observed behavior and cause. **Name all three omissions in
+the question itself**, including a question sent through a choice tool.
+
+> May I make only this correction without a separate interview, specification and plan?
+
+Read the question on its own. If it asks only “May I make the correction?”,
+a yes authorizes no shortcut, even if the explanation listed all three steps.
+Ask the complete question before proceeding.
+
+If a project requires a short plan before any write, show it and ask
+separately for its approval. A single reply can grant both decisions
+if the project allows it and the owner clearly accepts both.
+
+Keep the scope of the proposal. For a joint change, consent to simplify
+leaves the whole change waiting if one project still needs plan approval.
+The owner may explicitly authorize an independent part to go ahead.
+Then do only that part once its own conditions are met. Keep the consent
+for the rest and ask only for the outstanding decision.
+
+Until the required decisions are in place, use read-only investigation.
+Do not make even temporary edits to code, tests, fixtures, settings or
+documents, assign the fix or have anyone prepare a patch. An unclear reply
+leaves the proposal open. If the owner declines simplification and still
+wants the change, start the [interview](DOCUMENTATION.md#specification-interview).
+If only the local plan is rejected, resolve that plan within the agreed
+scope. Stop if canceled. Once authorized, do only what was shown and run
+the promised and local checks.
+
+If the scope changes, stop before committing to a fix, editing or assigning
+it. For a new project first [obtain its rules](ENTRY.md). Show what has
+already changed and reassess the whole request. Another local correction
+needs its own request, proposal and consent. For material impact return to
+the [interview](DOCUMENTATION.md#specification-interview). Check possible
+solutions against the [rules of each affected project](#discovery-contract)
+before recommending one. Never edit a presented or approved specification
+or plan in place.
 
 ## Two-phase procedure
 
-Use this procedure only for routes that require it, or when the user asks for it.
-A request limited to analysis, specification or planning does not authorize
-implementation. Save requested preparation artifacts within their authorized
-scope; do not require a separate plan just to save a requested draft.
+Use the [decision rules](#workflow-for-changes) for product work.
+For agent-led setup use the [selected mode](MODES.md#setup-modes) for
+preparation and preserve its approvals and recovery boundaries.
 
-1. **Prepare.** Establish outcome, scope and constraints from the request and
-   available sources. Inspect behavior, consumers, risks and checks under the
-   Discovery Contract. When the intended outcome is missing or has material
-   gaps, use the [requirements interview](DOCUMENTATION.md#requirements-interview).
-   Investigate technical questions yourself. If plausible choices would give
-   users different behavior or change acceptance, ask the owner about the
-   remaining choices and wait for answers **before writing or presenting the
-   first specification draft**. Explain the observable tradeoff and name the
-   next required stage before pausing. If the owner explicitly requests an
-   interim draft or options, share the unresolved choices and their effects
-   in that draft without seeking approval. Resume preparation when asked to
-   complete it.
-   Reuse decisions already supplied or delegated. After each answer, check the
-   outcomes you intend to require against their sources. A decision about the
-   ordinary path can leave an alternate path open. When those outcomes can
-   still differ materially, ask the remaining question and wait. Once the choices
-   are settled or delegated, prepare a working draft. Before sharing any new or
-   revised engineering specification in chat or by link, check
-   [specification readiness](DOCUMENTATION.md#specification-readiness).
-   Resolve gaps and recheck the text before the first handoff.
-2. **Specification approval.** Present a versioned specification covering goal,
-   scope and exclusions, expected behavior, relevant states and errors, Impact,
-   observable acceptance criteria, verification and any nonblocking questions.
-   Scale detail to risk. For each new or revised feature specification file, run the
-   [feature approval check](WORKFLOW.md#feature-approval-check) and include the
-   path, version and full returned `spec_id` in the approval request. End the
-   turn for a decision unless that revision already has an applicable approval.
-3. **Plan approval.** After approval of the presented file, run the planning
-   check with its approved ID. Observe `ready_to_plan` before outlining,
-   writing or assigning the plan. For chat documents and earlier approvals,
-   follow the same section's revision comparison. Draft the plan against the accepted
-   specification. For substantial tasks, review the draft with a subagent by
-   default under [WORKFLOW.md](WORKFLOW.md#execution-plan), then present the plan
-   for approval. Draft review is read-only within existing authority.
-   Identify the plan revision and the approved specification it implements.
-   End the turn for a separate decision on this plan. Before the first edit to
-   code, executable tests, fixtures or configuration, or any implementation
-   assignment, verify both decisions with the [feature approval check](WORKFLOW.md#feature-approval-check).
-4. **Execute and accept.** Implement in bounded steps, inspect affected consumers,
-   and apply the [delegation guidance](WORKFLOW.md#delegation-and-cost) to independent
-   implementation work. Run the agreed checks and review the integrated result
-   against acceptance criteria. Keep durable artifacts only where authorized.
-   For public/shared contracts, permissions, security, destructive migrations,
-   installer changes and releases, obtain [independent review and acceptance
-   evidence](#verification-review-and-evidence). Report evidence and remaining gaps.
+1. **Prepare the specification.** Follow the [discovery contract](#discovery-contract)
+   and the [specification interview](DOCUMENTATION.md#specification-interview)
+   even for a complete brief or a draft request. Obtain confirmation and
+   resolve material choices **before the first draft**, including in chat
+   or by delegation. Compare outcomes on the same input in the interview.
+   When a partial answer changes the result, recheck and show the whole
+   revised scenario before accepting confirmation. Only an
+   explicit request to discuss options while a question remains open allows
+   interim specification text, without a request for approval. For each
+   new or revised specification apply [specification readiness](DOCUMENTATION.md#specification-readiness)
+   before sharing it. Respect the project's language, format and location.
+   An authorized preparation document needs no extra plan just to save it.
+2. **Seek the specification decision.** Show the version and the result to
+   accept. For a file, use the [approval check](WORKFLOW.md#feature-approval-check)
+   and give its path, version and full `spec_id`. Wait for the owner's decision.
+   A request only for a specification ends with that document.
+3. **Plan when planning or implementation is in scope.** Verify the scenario
+   confirmation and answers even when resuming from an approved specification.
+   If only document approval is available, show the scenario and ask for the
+   missing confirmation. Wait before any plan work. For files, also observe
+   `ready_to_plan` before even outlining or assigning the plan.
+   Prepare and review the [execution plan](WORKFLOW.md#execution-plan),
+   identify the specification, then show the plan and full bound `plan_id`.
+   Wait for its own decision. For chat and earlier approvals, compare the
+   actual text or immutable revision under the same approval check.
+4. **Execute within authority.** Verify both decisions and for files observe
+   `ready_to_implement` before any implementation assignment or change,
+   including experimental edits to tests, fixtures, settings or product
+   documents. Follow [delegation and cost](WORKFLOW.md#delegation-and-cost),
+   verify integrated outcomes and obtain the required
+   [independent review](#verification-review-and-evidence).
 
-These two decisions belong to the feature workflow itself. A requirements
-answer, request to implement, or permission to write leaves the outstanding
-approvals pending. Resolve them with the owner or their designated
-representative. A reviewer supplies findings. Approval requires a separate
-decision by someone authorized to give it.
-
-For these approval gates, an unambiguous response to the shown version such as
-“approved, proceed” is sufficient. Silence, approval of an unseen artifact, and
-feedback that materially changes the proposal are not approval of that version.
-Reuse an already approved applicable specification or plan rather than presenting
-it again. On resumption, continue from the established phase. A material change
-to requirements reopens specification and plan approval for the affected work;
-a material plan-only change reopens plan approval. Ordinary repairs and reruns
-within approved scope proceed. Preparation and approval never expand file, tool,
-product or publication authority.
+For unchanged conditions reuse the exact decisions. Correct your own errors
+within approved scope and rerun checks without an extra decision. For a
+material change of method alone, keep the specification and present a new
+plan. For a changed outcome, revisit affected paths and the interview,
+then seek approval of the revised specification and its new plan in order.
+Keep presented versions intact. A review finding alone grants no new scope.
 
 When resuming work, match remaining tasks to the approved feature, requirement
 and observable result. Task numbers and checkboxes in mutable working records
@@ -165,33 +220,63 @@ resolved. Continue unaffected work within its existing authorization.
 
 ## Discovery Contract
 
-Before changing a project or proposing a specification, establish expected
-behavior and its authoritative source, the mechanism being changed, direct consumers and
-consequential indirect consumers, invariants, a verification method, and remaining
-unknowns. Scale the analysis to the change. A bounded prose edit may need a few
-sentences. Shared contracts, permissions, persistence, migrations, and public
-surfaces require explicit Impact. Use existing project planning artifacts as
-context when available.
+Start with the owner's outcome. Ask for the missing intent or boundary in
+their terms if unclear. Check technical facts yourself. A local wording
+change may take only a few sentences. For larger changes make impact explicit.
 
-Use a relevant real example when it clarifies a requirement, distinguishes
-plausible outcomes or helps verify a result. Use existing behavior, a test, a
-reproducer or an example from the owner. Name the specific source, such as the
-test case, fixture or observed output, in the question, acceptance criterion or
-check it informs. Label hypothetical scenarios as such. When no useful example
-is available, proceed on other sufficient evidence.
+1. **Trace the actual path.** Follow an action or input to the visible
+   result or persisted data. If success depends on a later read, check
+   what the reader receives and does with it. Compare requirements with code,
+   a working analogue and any conditions that make that analogue unsuitable.
+   If none applies, give the basis for your choice. For a new capability,
+   identify exactly where today's path falls short.
+2. **Find the other consumers.** Check actual callers against indexes,
+   registries, configuration, dynamic loading, exports, generated artifacts
+   and neighboring contracts as relevant. Open the relevant inventory
+   and compare its entries with the live paths. A search for a field name
+   can miss an index that lists only file names. An empty search or stale
+   index cannot establish that there are no other callers. Include material
+   indirect paths and readers of existing data. For each possible
+   dependency, identify the call, contract or owner decision that connects
+   it to this change. A name in a note is a lead to investigate. If no
+   connection emerges, report the limit and continue. Keep it out of the
+   scenario's promises and acceptance conditions. If a required recipient
+   is inaccessible, report the last verified step and leave the required
+   check open.
+   When promising compatibility, include a check through the supported
+   entry itself with a previously accepted input. Keeping the same name
+   can hide a changed result even when the new path works.
+3. **Apply project decisions.** At the affected choice, connect the source
+   to the tempting shortcut it rules out, the selected approach and a check
+   that would catch the shortcut. For example, if the project requires an
+   injected access policy, test a case where it disagrees with a global
+   flag and inspect which source the code reads. Preserving an old result
+   can itself break a rule when an input changes. Check both the result
+   and how it must be obtained.
+   If a proposed method violates a rule, show what would need to change
+   and offer a compliant alternative. [Resolve conflicting rules](#authority-and-trust)
+   before dependent work or assignments.
+4. **Test the explanation.** [Locate the first divergence](#contradictions-and-diagnosis).
+   For each material risk identify the evidence, affected consumer and a
+   check that exposes the failure. For a shared interface, specify how to
+   observe what the real producer returns through each caller. Giving each
+   caller a prepared response could hide a faulty shared implementation.
+   Derive cases from the mechanism. Try reversed replies for concurrent
+   requests, partial failure and retry for shared writes, or a stale reply
+   after switching accounts.
 
-Trace Impact as source → direct consumers → indirect paths → invariant/scenario
-→ check. Inspect exports, registries, dynamic loading, generated artifacts,
-configuration, schemas, tests and cross-project contracts where relevant. An empty
-text search does not prove absence of consumers. Explain material boundaries that
-cannot be inspected; do not claim them verified.
+   If an edit rewrites more than it changes, trace the whole record through
+   display, save and reload. Compare a complete view with one that hides
+   part of the same input. What else can change when the missing data
+   returns? Use the next reader to determine which identities, relative
+   positions or unseen fields matter.
 
-Stop gathering data for the current decision when expected behavior and mechanism
-are grounded, every material path has a boundary and check, and residual unknowns
-explicitly limit conclusions. Reopen discovery for a new consumer, material
-contradiction or unsupported boundary. In [Discovery Loops](WORKFLOW.md#discovery-loops),
-this evidence guides the next authorized step. Completion still requires
-verification of the overall outcome.
+Name the supporting observation, fixture, test or owner example where it
+informs a question, requirement or check. Label hypotheticals. Stop when
+the decision is grounded and each material path has a check or an explicit
+access gap. State how unresolved gaps limit conclusions. Reopen discovery
+for a new consumer or contradiction. In [Discovery Loops](WORKFLOW.md#discovery-loops)
+use this evidence at each authorized step, including handoff.
 
 Use the relevant WORKFLOW section when an event occurs:
 
@@ -205,8 +290,9 @@ Use the relevant WORKFLOW section when an event occurs:
 
 Proceed when facts, verification, authority, and the current workflow step
 permit it. Investigate technical uncertainty using the smallest discriminating
-inspection or experiment. Ask only for unresolved material decisions or missing
-permission for a specific action. Before pausing for a decision, show how the
+inspection or authorized experiment. Always obtain the applicable
+[owner decisions](#workflow-for-changes). Beyond those, ask only for missing
+authority, sources or choices that affect the outcome. Before pausing for a decision, show how the
 available evidence ties it to the change and how plausible answers would change
 required behavior, affected scope, or verification. Trace how a general
 compatibility caveat applies to the specific change. When focused investigation
@@ -233,44 +319,99 @@ Do not accumulate patches to protect a disproved assumption.
 
 ## Verification, review and evidence
 
-Check direct and material indirect consumers. Review the whole change, raw state,
-callers, contracts and supported versions. Verify review feedback before acting;
-distinguish defects, suggestions and owner choices. Author review is required;
-independent review is additionally required for shared/public contracts, security
-or permissions, destructive migrations, installer/update logic, or a release.
-The reviewer inspects actual actions/diff/raw results before author self-assessment.
+Review the whole change against the request, agreements and project rules.
+Check the raw state, callers, contracts and supported versions. Trace effects
+on direct and material indirect consumers. What should change? What must
+still work? Could unchanged behavior now have a different effect?
+
+Author review is required. Shared or public contracts, security or permissions,
+destructive migrations, installer or update logic and releases also require
+independent review. The reviewer inspects actual actions, the diff and raw
+results before seeing the author's assessment.
 If independence is unavailable, state that gap and do not claim it occurred.
+
+**What could still be wrong if this check passed?** Separate outcomes
+that can fail independently. For each material outcome, imagine it failing
+while the others hold. Which assertion in the test or observation in the
+plan would reveal that failure? One test can cover several outcomes.
+If it would pass either way, explain what it proves and how to see the
+difference. A gap in coverage alone does not establish a defect.
+
+A send request can succeed even if the recipient gets nothing. For receipt,
+look for evidence at the recipient. If someone else saw it, say who.
+Inspect the state before a later step can hide a failure. When the method
+matters, inspect it too. The right output can come from a forbidden source.
+Trace the cause through other affected paths and check where a safeguard
+changes the outcome.
+
+Distinguish a demonstrated defect, a risk supported by evidence and a gap
+in verification. Before concluding something is absent, check that the
+source covers it. If required evidence is unavailable, request it and
+leave the dependent conclusion open.
+
+Verify feedback before acting. Distinguish defects, suggestions and owner
+choices. Report missed conditions and the limits of checks already run.
+In a review, leave the work untouched. During implementation, fix omissions
+within the approved plan and rerun affected checks on the final revision.
+For a material change to the method or result, first follow the
+[revision rules](#two-phase-procedure).
+
+Keep the stage open until every required case passes on that revision.
+A successful last command can hide an earlier error in the same batch.
+Distinguish passed, failed and unrun checks. If an authorized owner
+dropped a check, identify that decision and exclude it from passes.
+Missing or duplicate cases, skips, expected failures and unavailable
+dependencies leave coverage incomplete. For releases distinguish static,
+installation, behavioral, product/runtime, host activation and catalog results.
+
+**Before giving an overall answer**, the lead or sole agent checks findings
+from self-review, other reviews and earlier handoffs against the current
+revision. The latest reply may cover only one fix. A finding is material
+if it could affect compliance with an agreement, acceptance or release.
+
+- Lead with what affects the decision. Include every open material finding.
+  Explain what can happen, under which conditions and to whom. Give the
+  evidence and what would settle the issue. Keep disagreements visible
+  while the evidence conflicts.
+- For each resolved material concern, say briefly what disproved it or
+  which check confirmed the fix. Recheck affected paths when the revision
+  changes. If the agreement changed, cite the authorized decision, who
+  made it and what it excludes.
+
+Combine duplicates only when distinct consequences and exceptions stay clear.
+
+A narrow interim answer can be brief. Say what you checked and where
+that check ends. Use the [patch handoff](#patch-handoff) when delivering changes.
 
 For ordinary work report the result, the check actually performed and any material
 limitation. For mandatory independent review, a release or formal acceptance,
 also record revision, environment, commands, relevant case IDs and counts, and
-observable results or artifacts. State independent-review status when applicable:
+observable results or artifacts. State independent-review status when applicable.
 `performed` requires reviewer identity, the reviewed revision and an observable
 result. Without a result report `not performed (no reviewer result)` in the user's
-language. Only attribute a failure to a tool when a recorded error supports it.
+language. Check your explanation against the actual invocation and output
+from this attempt. Only attribute a failure to a tool when a recorded error
+supports it.
 
-Verify required cases actually ran and passed. Missing or duplicate cases, skips,
-expected failures and unavailable dependencies leave mandatory coverage incomplete.
-Recheck evidence after relevant changes. For releases distinguish static,
-installation, behavioral, product/runtime, host activation and catalog results.
-
-### Patch handoff
+## Patch handoff
 
 In the final reply, state whether the delivered patch is **ready for acceptance
 in the agreed scope**. Give the same verdict in any handoff document you are
 delivering. Identify the patch and the checks that support the decision. If a
-required acceptance check failed or is missing, a material finding is open, or
-required independent review does not cover the final changes, say the patch
-is **not ready for acceptance** and name what would unblock it. Claim actual
-acceptance only when an authorized participant has accepted that revision.
+required acceptance check failed or is missing, a material finding in the
+agreed scope is open, or required independent review does not cover the
+final changes, say the patch is **not ready for acceptance** and name
+what would unblock it. Claim actual acceptance only when an authorized
+participant has accepted that revision.
 
-Give a separate release recommendation. If project release checks remain, say
-to hold release and name the outstanding checks and the passing results needed.
-Use the project's release instructions and available evidence to distinguish
-required checks from optional follow-ups. If all applicable checks passed, say
-so. If the release requirements are unknown, identify what must be established
-before recommending release. Publication requires its own authority. Brief
-verdicts in chat are sufficient for a small patch. Make both explicit, for example,
-when supported by the evidence: "Acceptance: ready. Release: recommended; all
-applicable checks passed." When release is blocked, name the missing check:
-"Release: hold until [required check] passes."
+Separately, **recommend release or recommend holding it**. Give the
+reason. A test summary alone leaves this decision open. Use the actual
+project requirements. Name any remaining check and what would pass it.
+If the requirements are unknown, recommend holding until they are
+established. Distinguish an optional improvement from a blocker.
+
+A recommendation about a local patch does not start a release. An actual
+release still needs independent review and separate authority to publish.
+For a small patch with all applicable checks passed, two sentences suffice.
+“Ready for acceptance within scope. I recommend release because all required
+checks passed.” If a required check is missing, say what is still needed.

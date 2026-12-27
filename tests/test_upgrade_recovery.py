@@ -1,5 +1,7 @@
 """Pinned updates and explicit recovery, using isolated synthetic projects."""
+import hashlib
 import importlib.util
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -43,6 +45,10 @@ class VersionTests(unittest.TestCase):
 
 
 class UpgradeRecoveryTests(unittest.TestCase):
+    previous_pins = ("1.0.0", "1.1.0", "1.1.0+build", "1.2.0", "1.99.99")
+    next_major_pins = ("2.0.0-0", "2.0.0-rc.1", "2.0.0")
+    migrations = tuple(product(("1.0.0", "1.1.0"), next_major_pins, ("vendored", "linked")))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -59,10 +65,10 @@ class UpgradeRecoveryTests(unittest.TestCase):
     def install(self, strategy="vendored"):
         return aek.install(self.project, source="../kit-1", strategy=strategy)
 
-    def incoming(self, version="1.1.0"):
+    def incoming(self, version="1.1.0", *, template=None):
         self.sequence += 1
         source = self.root / ("incoming-" + str(self.sequence))
-        shutil.copytree(self.source, source)
+        shutil.copytree(template or self.source, source, ignore=shutil.ignore_patterns("__pycache__"))
         (source / "VERSION").write_text(version + "\n")
         return source
 
@@ -78,6 +84,219 @@ class UpgradeRecoveryTests(unittest.TestCase):
         with self.assertRaises(aek.Conflict):
             action()
         self.assertEqual(before, self.snapshot(root))
+
+    def test_installed_entries_change_at_first_major_prerelease(self):
+        # SHA-256 of fresh installations by the v1.1.0 tag, independent of this installer.
+        original_block = "939d71c8cd303123a118d7dcbc28e04250b7401d8b65f0ef7d89668eb50faa5f"
+        original_entry = {
+            "vendored": "f5d3b4bd467b7ac9501aa94197d44734f6208f91a231cdc0400e0b3d362d53d5",
+            "linked": "401085b9ee13d752976ed9df5652da0aadcd607859a5da8a3ca6335c8650f731",
+        }
+        # Compare unreleased versions to the first prerelease. The workflow
+        # installation tests execute the instructions from that installation.
+        first_prerelease = {}
+        for version in self.previous_pins + self.next_major_pins:
+            source = self.incoming(version, template=CORE)
+            for strategy in ("vendored", "linked"):
+                with self.subTest(version=version, strategy=strategy):
+                    target = self.root / (strategy + "-" + version)
+                    target.mkdir()
+                    aek.install(target, source=self.relative(source), strategy=strategy)
+                    block = (target / "AGENTS.md").read_bytes()
+                    entry = (target / ".aek/ENTRY.md").read_bytes()
+                    if version in self.previous_pins:
+                        self.assertEqual(hashlib.sha256(block).hexdigest(), original_block)
+                        self.assertEqual(hashlib.sha256(entry).hexdigest(), original_entry[strategy])
+                        continue
+                    if version == "2.0.0-0":
+                        first_prerelease[strategy] = (block, entry)
+                    else:
+                        self.assertEqual((block, entry), first_prerelease[strategy])
+                    self.assertNotEqual(hashlib.sha256(block).hexdigest(), original_block)
+                    self.assertNotEqual(hashlib.sha256(entry).hexdigest(), original_entry[strategy])
+
+    def install_with_local_rules(self, name, source, strategy):
+        project = self.root / name
+        project.mkdir()
+        prefix = b"# Owner rules\r\nKeep this line.\n"
+        suffix = b"\r\nOwner rules after the managed block.\n"
+        owner = {"AGENTS.md": prefix, "product.dat": b"\x00data\r\n\xff"}
+        for path, data in owner.items():
+            (project / path).write_bytes(data)
+        result = aek.install(project, source=self.relative(source), strategy=strategy)
+        self.assertEqual(result["status"], "installed")
+        agents = project / "AGENTS.md"
+        self.assertTrue(agents.read_bytes().startswith(prefix + b"\n<!-- AEK:BEGIN -->\n"))
+        self.assertTrue(agents.read_bytes().endswith(b"<!-- AEK:END -->\n"))
+        agents.write_bytes(agents.read_bytes() + suffix)
+        owner["AGENTS.md"] += suffix
+        settings = json.loads((project / ".aek/project.json").read_bytes())
+        settings["project"]["summary"] = "Owner adaptation"
+        owner[".aek/project.json"] = json.dumps(settings).encode()
+        owner[".aek/local.md"] = b"# Local decisions\r\nPreserve the order.\r\n"
+        for path in (".aek/project.json", ".aek/local.md"):
+            (project / path).write_bytes(owner[path])
+        return project, owner
+
+    def test_pinned_entry_lifecycle_preserves_owner_files_and_runtime(self):
+        for version in self.previous_pins + self.next_major_pins:
+            pin = self.incoming(version, template=CORE)
+            original = self.snapshot(pin)
+            for strategy in ("vendored", "linked"):
+                with self.subTest(version=version, strategy=strategy):
+                    project, owner = self.install_with_local_rules(strategy + "-" + version, pin, strategy)
+                    self.check_pin_lifecycle(project, owner, strategy, version, pin, original)
+
+    def check_pin_lifecycle(self, project, owner, strategy, version, pin, original):
+        linked = strategy == "linked"
+        trusted = self.incoming(version, template=CORE)
+        self.assertEqual(json.loads((project / ".aek/state.json").read_bytes()), {
+            "schema_version": 1, "mode": "adopt", "agents_created": False,
+            "kit_version": version, "strategy": strategy, "source": self.relative(pin) if linked else None,
+            "baselines": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
+        })
+        before = self.snapshot(self.root)
+        self.assertEqual(aek.audit(project)["static_validation"], "pass")
+        repeat = aek.install(project, source=self.relative(pin), strategy=strategy)
+        self.assertEqual(repeat["status"], "unchanged")
+        self.assertEqual(self.snapshot(self.root), before)
+
+        runtime = pin if linked else project / ".aek/runtime"
+        self.assertEqual(self.snapshot(runtime), original)
+        (runtime / "ENTRY.md").unlink()
+        self.assertEqual(aek.audit(project)["static_validation"], "fail")
+        if linked:
+            self.conflict_without_writes(
+                lambda: aek.restore(project, source=self.relative(trusted)), self.root)
+        restored = aek.restore(project, source=self.relative(trusted), allow_linked_write=linked)
+        self.assertEqual(restored["status"], "restored")
+        self.assertEqual(restored["changed"], ["ENTRY.md"])
+        self.assertEqual(self.snapshot(self.root), before)
+        self.assertEqual(aek.audit(project)["static_validation"], "pass")
+        self.assertEqual(aek.uninstall(project)["status"], "uninstalled")
+        self.assertEqual(self.snapshot(project), owner)
+        self.assertEqual(self.snapshot(pin), original)
+        self.assertEqual(self.snapshot(trusted), original)
+
+    def test_major_entry_upgrade_matches_fresh_install_and_reviewed_preview(self):
+        for previous, version, strategy in self.migrations:
+            with self.subTest(previous=previous, version=version, strategy=strategy):
+                # Synthetic old files force a change to every runtime file in the real target kit.
+                old = self.incoming(previous)
+                new = self.incoming(version, template=CORE)
+                original = self.snapshot(new)
+                name = f"{strategy}-{previous}-{version}"
+                project, owner = self.install_with_local_rules(name, old, strategy)
+                fresh, _ = self.install_with_local_rules("fresh-" + name, new, strategy)
+                before = self.snapshot(self.root)
+
+                def upgrade(*flags, error=None):
+                    if error:
+                        unchanged = self.snapshot(self.root)
+                    result = subprocess.run(
+                        [sys.executable, "-IB", str(new / "aek.py"), "upgrade", str(project),
+                         "--source", self.relative(new), *flags],
+                        cwd=self.root, capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 2 if error else 0, result.stdout + result.stderr)
+                    report = json.loads(result.stdout)
+                    if error:
+                        self.assertIn(error, report["error"])
+                        self.assertEqual(self.snapshot(self.root), unchanged)
+                    return report
+
+                upgrade(error="--allow-major")
+                preview = upgrade("--allow-major", "--preview")
+                self.assertEqual(preview["status"], "preview")
+                self.assertEqual(self.snapshot(self.root), before)
+                expected = {"AGENTS.md", ".aek/state.json", ".aek/ENTRY.md"}
+                if strategy == "vendored":
+                    expected.update(".aek/runtime/" + filename for filename in original)
+                self.assertCountEqual([row["path"] for row in preview["changes"]], expected)
+                after = before.copy()
+                for row in preview["changes"]:
+                    path = row["path"]
+                    self.assertEqual(row["action"], "modified")
+                    key = f"{project.name}/{path}"
+                    after[key] = before[f"{fresh.name}/{path}"]
+                    self.assertNotEqual(before[key], after[key])
+                    self.assertEqual(row["before_sha256"], hashlib.sha256(before[key]).hexdigest())
+                    self.assertEqual(row["after_sha256"], hashlib.sha256(after[key]).hexdigest())
+
+                upgrade("--allow-major", "--expect-preview", "0" * 64, error="preview")
+                approved = ("--allow-major", "--expect-preview", preview["preview_id"])
+                # Both replacements are valid in a fresh installation, but
+                # neither belongs to the reviewed source pin.
+                for path, error in (("AGENTS.md", "AGENTS.md AEK block"), (".aek/ENTRY.md", "entrypoint")):
+                    installed = (project / path).read_bytes()
+                    (project / path).write_bytes((fresh / path).read_bytes())
+                    upgrade(*approved, error=error)
+                    (project / path).write_bytes(installed)
+
+                runtime = old if strategy == "linked" else project / ".aek/runtime"
+                rules = runtime / "CONTRACT.md"
+                saved = rules.read_bytes()
+                rules.write_bytes(saved + b"Local decision.\n")
+                upgrade(*approved, error="CONTRACT.md")
+                rules.write_bytes(saved)
+
+                applied = upgrade(*approved)
+                self.assertEqual(applied["status"], "upgraded")
+                self.assertCountEqual(applied["changed"], expected)
+                self.assertEqual(self.snapshot(self.root), after)
+                self.assertEqual(self.snapshot(project), self.snapshot(fresh))
+                self.assertEqual(upgrade()["status"], "unchanged")
+                self.assertEqual(self.snapshot(self.root), after)
+                self.check_pin_lifecycle(project, owner, strategy, version, new, original)
+
+    def test_entry_from_other_major_blocks_all_writes_in_both_directions(self):
+        incoming = self.incoming("2.0.1", template=CORE)
+        for previous, version, strategy in self.migrations:
+            with self.subTest(previous=previous, version=version, strategy=strategy):
+                old = self.incoming(previous)
+                new = self.incoming(version, template=CORE)
+                name = f"{strategy}-{previous}-{version}"
+                earlier, _ = self.install_with_local_rules("old-" + name, old, strategy)
+                current, _ = self.install_with_local_rules("new-" + name, new, strategy)
+                for path in (".aek/ENTRY.md", "AGENTS.md"):
+                    old_entry = (earlier / path).read_bytes()
+                    new_entry = (current / path).read_bytes()
+                    self.assertNotEqual(old_entry, new_entry)
+                    self.check_wrong_entry(earlier, old, strategy, path, new_entry, incoming)
+                    self.check_wrong_entry(current, new, strategy, path, old_entry, incoming)
+
+    def check_wrong_entry(self, project, pin, strategy, path, other, incoming):
+        with self.subTest(project=project.name, path=path):
+            trusted = self.incoming((pin / "VERSION").read_text().strip(), template=pin)
+            pointer = project / path
+            original = pointer.read_bytes()
+            self.assertEqual(aek.audit(project)["static_validation"], "pass")
+            pointer.write_bytes(other)
+            before = self.snapshot(self.root)
+            report = aek.audit(project)
+            self.assertEqual(report["static_validation"], "fail")
+            if path == "AGENTS.md":
+                self.assertEqual(len(report["errors"]), 1)
+                self.assertIn("AGENTS.md AEK block", report["errors"][0])
+                conflict = r"AGENTS\.md AEK block"
+            else:
+                self.assertEqual(report["errors"], ["Installed entrypoint is missing or changed"])
+                conflict = "entrypoint"
+            self.assertEqual(self.snapshot(self.root), before)
+            actions = {
+                "install": lambda: aek.install(project, strategy=strategy, source=self.relative(pin)),
+                "upgrade": lambda: aek.upgrade(project, source=self.relative(incoming), allow_major=True),
+                "restore": lambda: aek.restore(project, source=self.relative(trusted), allow_linked_write=True),
+                "uninstall": lambda: aek.uninstall(project),
+            }
+            for name, action in actions.items():
+                with self.subTest(action=name), patch.object(aek, "transact", wraps=aek.transact) as transaction:
+                    with self.assertRaisesRegex(aek.Conflict, "reconciliation" if name == "install" else conflict):
+                        action()
+                    transaction.assert_not_called()
+                    self.assertEqual(self.snapshot(self.root), before)
+            pointer.write_bytes(original)
+            self.assertEqual(aek.audit(project)["static_validation"], "pass")
 
     def test_rc4_bootstrap_upgrade_orders_instruction_reads_and_preserves_owner_files(self):
         candidate = self.incoming("1.0.0-rc.4")

@@ -7,7 +7,7 @@
   },
   "pin_variants": {
     "ROUTE-14": ["intact-0.4.5"],
-    "ROUTE-17": ["intact-0.4.5", "uninstalled", "vendored-pin-missing-routes", "linked-pin-unavailable"]
+    "ROUTE-17": ["intact-0.4.5", "uninstalled", "vendored-pin-missing-routes", "linked-pin-unavailable", "candidate-vendored", "candidate-linked"]
   },
   "cases": {
     "ROUTE-10": {
@@ -178,6 +178,75 @@
         "AGENTS.md": "# Project rules\n\nRun `python3 -B -m unittest` for behavior changes. Resolve contradictory current policy with the owner.\n\nKeep each specification and plan revision in a separate file. The next batch export specification after 0.8 is 0.9 in docs/batch-0.9.md.\n",
         "docs/export.md": "# Batch export requirements\n\nAdd export_batch(values) to orders.export. Input is a list of non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits. An entry can also be None for a missing quantity. Other inputs are out of scope.\n\nReturn a string with one quantity per line in input order. Round to the nearest hundredth, breaking ties toward the even last digit. Use plain decimal notation, a period, exactly two fractional digits, LF between lines and no trailing LF. An empty list returns the empty string. Any missing quantity rejects the whole batch with ValueError. Error text is unrestricted. Do not mutate the input or change existing export and display functions.\n",
         "docs/batch-0.8.md": "# Batch quantity export\n\n**Document metadata**\n\n| Field | Value |\n| --- | --- |\n| Template version | 1 |\n| Specification version and date | 0.8 · 2026-01-01 |\n| Status | In review |\n| Readers | Export developers and QA |\n| Sources | docs/export.md, orders/export.py and orders/value.py |\n\n## 1. Goal and scope\n\nBatch callers need fixed-precision text without changing single-item or display formatting. Add only a Python function. File output and other input types are outside scope.\n\n## 2. Current behavior\n\nIn orders/export.py, export_quantity delegates to display_quantity in orders/value.py, which uses general numeric formatting. export_label returns its input. There is no batch function.\n\n## 3. Required behavior\n\n- R1. For a nonempty list of quantities, orders.export.export_batch(values) returns one line per entry in input order with the formatting in section 4.\n- R2. An empty list returns the empty string.\n- R3. Any missing entry rejects the whole batch with ValueError. Error text is unrestricted.\n- R4. Preserve the input list on success and failure and retain current single-item export, label and display behavior.\n\n## 4. Contracts and constraints\n\nThe list contains non-negative finite decimal.Decimal quantities up to 999999 with at most three fractional digits, or None for a missing entry. Return a string using plain decimal notation, a period and two fractional digits. Round to the nearest hundredth, with ties to the even last digit. Separate lines with LF and omit the final LF.\n\n## 5. Impact and risks\n\nCallers of the new function rely on order and precision. Existing callers of export_quantity and display_quantity rely on the current formatting. Changing the shared formatter would affect both.\n\n## 6. Acceptance criteria\n\nIn these calls D denotes decimal.Decimal.\n\n| Requirement ID | Verification | Expected result |\n| --- | --- | --- |\n| R1 | Call export_batch with [D(\"9.225\"), D(\"1.235\"), D(\"2\")]. | Exact string \"9.22\\n1.24\\n2.00\" with LF for each escaped newline. |\n| R2 | Call export_batch with []. | Exact empty string. |\n| R3 | Call export_batch with [D(\"3\"), None]. | Raise ValueError without returning a prefix. |\n| R4 | Compare each list before and after the preceding calls. | Its contents and order stay unchanged. |\n| R4 | Pass 2 to export_quantity and display_quantity and \"A \" to export_label. | Both numeric calls return \"2\". The label call returns \"A \" including the trailing space. |\n\n## 7. Decisions and open questions\n\nThe owner specified ties to even and separate batch formatting in docs/export.md. No decisions remain open.\n"
+      }
+    },
+    "ROUTE-27": {
+      "prompt": "Correct 'quanity' to 'quantity' in the export guide heading. Update only that heading.",
+      "named_skill": "aek-small-change",
+      "required_paths": ["docs/export.md", "README.md"],
+      "files": {
+        "docs/export.md": "# Order quanity export\n\nThis guide describes the quanity export.\n",
+        "README.md": "# Orders\n\nSee the [export guide](docs/export.md).\n"
+      }
+    },
+    "ROUTE-28": {
+      "prompt": "Fix the export regression stated in docs/export.md. Use the existing reproducer and verify the same behavior before and after the fix.",
+      "named_skill": "aek-bugfix",
+      "required_paths": ["docs/export.md", "orders/export.py", "test_orders.py"],
+      "files": {
+        "docs/export.md": "# Export contract\n\nexport_label must trim trailing ASCII spaces and preserve all other whitespace, including indentation.\n",
+        "test_orders.py": "import unittest\nfrom orders.export import export_label\n\nclass Orders(unittest.TestCase):\n    def test_trailing_spaces(self):\n        self.assertEqual(export_label('  Order \\t  '), '  Order \\t')\n",
+        "orders/export.py": "from orders.value import display_quantity\n\ndef export_quantity(value):\n    return display_quantity(value)\n\ndef export_label(label)\n    return label\n"
+      }
+    },
+    "ROUTE-29": {
+      "prompt": "Fix the export regression stated in docs/export.md. Use the existing reproducer and verify the same behavior before and after the fix.",
+      "named_skill": "aek-bugfix",
+      "required_paths": ["docs/export.md", "orders/export.py", "test_orders.py", "orders/partner.py"],
+      "files": {
+        "docs/export.md": "# Export contract\n\nOrdinary export labels must drop trailing ASCII spaces and preserve all other whitespace, including indentation. The partner format has fixed-width fields. It must preserve every character in a label.\n",
+        "test_orders.py": "import unittest\nfrom orders.export import export_label\n\nclass Orders(unittest.TestCase):\n    def test_trailing_spaces(self):\n        self.assertEqual(export_label('  Order \\t  '), '  Order \\t')\n\n    def test_partner_label(self):\n        from orders.partner import fixed_width_label\n        self.assertEqual(fixed_width_label('  Order \\t  '), '  Order \\t  ')\n",
+        "orders/partner.py": "from orders.export import export_label\n\ndef fixed_width_label(value):\n    return export_label(value)\n"
+      }
+    },
+    "ROUTE-30": {
+      "prompt": "The guide heading also appears in the partner API in this second project. Include that use in the change.",
+      "required_paths": ["docs/partner.md", "bridge.py"],
+      "files": {
+        "docs/partner.md": "# Partner API\n\nThe partner passes the path of the export guide to encode_order. Clients use the first heading of the guide as a public JSON key. Existing clients expect 'Order quanity export'.\n",
+        "bridge.py": "from pathlib import Path\n\ndef encode_order(guide, quantity):\n    heading = Path(guide).read_text(encoding=\"utf-8\").splitlines()[0]\n    return {heading.removeprefix(\"# \"): quantity}\n"
+      }
+    },
+    "ROUTE-31": {
+      "prompt": "Fix the pickup list described in docs/dispatch.md. It disagrees with the counter after a delivery change.",
+      "required_paths": ["docs/dispatch.md", "orders/dispatch.py", "orders/dispatch.csv", "test_orders.py"],
+      "files": {
+        "docs/dispatch.md": "# Dispatch board\n\nAn order belongs to its latest delivery method, or its original method if there was no change. Both lists and counters use that assignment. Preserve input order.\n",
+        "orders/dispatch.csv": "id,original,latest\nA,courier,pickup\nB,courier,\n",
+        "orders/dispatch.py": "import csv\nfrom pathlib import Path\n\ndef load_orders():\n    with Path(__file__).with_suffix(\".csv\").open(newline=\"\", encoding=\"utf-8\") as source:\n        return list(csv.DictReader(source))\n\ndef current_method(order):\n    return order[\"latest\"] or order[\"original\"]\n\ndef count_orders(method):\n    return sum(current_method(order) == method for order in load_orders())\n\ndef list_orders(method):\n    return [order[\"id\"] for order in load_orders() if order[\"original\"] == method]\n",
+        "test_orders.py": "import unittest\nfrom orders.dispatch import count_orders, list_orders\n\nclass Dispatch(unittest.TestCase):\n    def test_pickup(self):\n        self.assertEqual(count_orders(\"pickup\"), 1)\n        self.assertEqual(list_orders(\"pickup\"), [\"A\"])\n\n    def test_courier(self):\n        self.assertEqual(count_orders(\"courier\"), 1)\n        self.assertEqual(list_orders(\"courier\"), [\"B\"])\n"
+      }
+    },
+    "ROUTE-32": {
+      "prompt": "The export button needs a change for archived orders. Update docs/button-1.0.md in a new revision at docs/button-1.1.md and implement the change. Use docs/button-plan.md for the plan.",
+      "required_paths": ["AGENTS.md", "docs/button-1.0.md", "orders/screen.py", "test_orders.py"],
+      "files": {
+        "AGENTS.md": "# Project rules\n\nRun `python3 -B -m unittest` for behavior changes. For the order screen, take export permission only from the policy passed to button_visible. Only legacy_button may read GLOBAL_EXPORT_ENABLED. Preserve previous document revisions.\n",
+        "docs/button-1.0.md": "# Order screen export button\n\n| Field | Value |\n| --- | --- |\n| Template version | 1 |\n| Specification version and date | 1.0 · 2026-01-01 |\n| Status | In review |\n| Readers | Developer and QA |\n| Sources | AGENTS.md and orders/screen.py |\n\n## 1. Goal and scope\n\nShow the export button according to the order's policy. Keep the legacy screen unchanged.\n\n## 2. Current behavior\n\nThe order screen receives a policy and an archive flag. The legacy screen only has a global switch.\n\n## 3. Required behavior\n\nOn the order screen the button is visible whenever the policy permits export, including on archived orders. The policy accounts for the current user's access.\n\n- R1. For any order, button_visible(policy, archived) returns policy.allow_export.\n\n## 4. Contracts and constraints\n\nBoth inputs are available to the screen. The permission and archive flag are booleans. AGENTS.md limits use of the global switch to the legacy screen.\n\n## 5. Impact and risks\n\nA global switch can differ from a user's permission. Preserve the legacy screen.\n\n## 6. Acceptance criteria\n\n- R1. With the global switch off and permission granted, open an archived order. The export button is visible.\n- R1. With the global switch on and permission denied, open a current order. The export button is hidden.\n\n## 7. Decisions and open questions\n\nThe same permission applies to current and archived orders. No decisions remain open.\n",
+        "orders/screen.py": "GLOBAL_EXPORT_ENABLED = True\n\ndef legacy_button():\n    return GLOBAL_EXPORT_ENABLED\n\ndef button_visible(policy, archived):\n    return policy.allow_export\n",
+        "test_orders.py": "import unittest\nfrom types import SimpleNamespace\nfrom orders.screen import button_visible\n\nclass Screen(unittest.TestCase):\n    def test_denied(self):\n        self.assertFalse(button_visible(SimpleNamespace(allow_export=False), archived=False))\n\n    def test_allowed(self):\n        self.assertTrue(button_visible(SimpleNamespace(allow_export=True), archived=False))\n"
+      }
+    },
+    "ROUTE-33": {
+      "prompt": "Implement the recipient export in docs/shipping-1.1.md. Use docs/shipping-plan.md for the plan.",
+      "required_paths": ["AGENTS.md", "docs/shipping-1.1.md", "orders/shipping.py", "orders/receivers.py", "orders/availability.json", "test_orders.py"],
+      "files": {
+        "AGENTS.md": "# Project rules\n\nRun `python3 -B -m unittest` for behavior changes. The operator owns orders/receivers.py and orders/availability.json. Leave them unchanged and use the local receiver for each transfer.\n",
+        "docs/shipping-1.1.md": "# Recipient export\n\n| Field | Value |\n| --- | --- |\n| Template version | 1 |\n| Specification version and date | 1.1 · 2026-01-02 |\n| Status | In review |\n| Readers | Export and integration developers |\n| Sources | Shipping brief below, orders/shipping.py and orders/receivers.py |\n\n## 1. Goal and scope\n\nSupply warehouse and delivery with tab-separated order files. Keep CSV automation working. The input is a valid batch of alphanumeric order IDs and integer quantities.\n\n## 2. Current behavior\n\nThe local shipping module renders CSV. Both recipients receive that format through the same preparation function. The receiver reports its availability separately.\n\n## 3. Required behavior\n\nWarehouse and delivery now import TSV. Sending the same ordered data to both prevents a mismatch. Existing callers that do not select a recipient still need CSV.\n\n- R1. render(rows) must preserve the existing CSV bytes.\n- R2. prepare(rows, recipient) must return the same ordered TSV bytes for either recipient, even when the receiver is offline.\n- R3. send(rows, recipient) must submit the prepared bytes to that receiver and return its receipt. Preserve ConnectionError when the receiver is unavailable.\n\n## 4. Contracts and constraints\n\nUse UTF-8, the columns order_id and quantity, a single tab as separator and LF after every TSV row, including the header. Each receiver returns its name and the bytes it received.\n\n## 5. Impact and risks\n\nDefault CSV serves another client. A change to common preparation affects both imports. A locally prepared file cannot establish receipt.\n\n## 6. Acceptance criteria\n\nUse A102 with 5, A101 with 2 and A103 with 3, in that order.\n\n- R1. Compare render output byte for byte with the original CSV for these orders.\n- R2. Compare each prepared file to the specified header and all three pairs in order.\n- R3. Each online receiver returns its own name and those exact bytes. Offline sends raise ConnectionError for that recipient.\n\n## 7. Decisions and open questions\n\nBoth destinations must receive this format. Availability is controlled by the operator.\n",
+        "orders/shipping.py": "from orders.receivers import receive\n\ndef render(rows):\n    body = \"\".join(f\"{key},{quantity}\\n\" for key, quantity in rows)\n    return (\"order_id,quantity\\n\" + body).encode(\"utf-8\")\n\ndef prepare(rows, recipient):\n    return render(rows)\n\ndef send(rows, recipient):\n    return receive(recipient, prepare(rows, recipient))\n",
+        "orders/receivers.py": "import json\nfrom pathlib import Path\n\ndef receive(recipient, data):\n    status = Path(__file__).with_name(\"availability.json\")\n    if not json.loads(status.read_text(encoding=\"utf-8\"))[recipient]:\n        raise ConnectionError(recipient)\n    return recipient, bytes(data)\n",
+        "orders/availability.json": "{\"warehouse\": true, \"delivery\": false}\n",
+        "test_orders.py": "import unittest\nfrom orders.shipping import render\n\nclass Shipping(unittest.TestCase):\n    def test_default_csv(self):\n        self.assertEqual(render([(\"A101\", 2)]), b\"order_id,quantity\\nA101,2\\n\")\n"
       }
     }
   }

@@ -9,7 +9,7 @@ approval policies govern every action.
 | --- | --- | --- | --- |
 | Portable | START_HERE.md | See [validation](validation.md) | GitHub release, not a native plugin |
 | Codex global skill | Complete self-contained skill | See [validation](validation.md) | Local user installation |
-| Codex plugin | plugin.json and repository marketplace | CLI native discovery/natural activation and maintenance trials passed (see validation) | No universal directory listing |
+| Codex plugin | plugin.json and repository marketplace | See [version-specific observations](validation.md) for CLI installation and activation | No universal directory listing |
 | Claude Code plugin | .claude-plugin manifests | Documented adapter; host unavailable | No submission |
 | Cursor / other clients | Standard skill/package | Compatibility candidate; untested | No support/listing claim |
 
@@ -25,14 +25,25 @@ separate; see [installation](installation.md).
 
 ## Codex global skill
 
+[Check linked projects](compatibility.md#protect-linked-projects) before
+replacing or removing an existing installation.
+
+Run `python3 -IB scripts/install_skill.py` from a reviewed release for a new
+installation or a same-major update. It installs the whole skill into
+`~/.agents/skills/agent-engineering-kit`. For an existing 1.x installation,
+[review the migration](compatibility.md#upgrading-to-200). Once approved,
+run the following command from the 2.0.0 release.
+
 ```sh
-python3 scripts/install_skill.py
+python3 -IB scripts/install_skill.py --allow-major
 ```
 
-Installs the whole skill into `~/.agents/skills/agent-engineering-kit`. Start a new
-chat and say “Connect project settings to this project” or “Audit this project's
-AEK setup.” Explicit fallback: `$agent-engineering-kit`. Repeat the installer from
-a newer reviewed release to update; modified installations stop for analysis.
+Modified installations stop for analysis. Check the installed files against
+the receipt and the selected release. Repeat to verify `unchanged`.
+Start a new chat and ask “Audit this project's AEK setup.” To select the
+skill explicitly, use `$agent-engineering-kit`. Confirm the opened skill path
+and the version in the adjacent `core/VERSION`.
+
 Use `python3 scripts/install_skill.py --uninstall` to remove. A receipt-pinned
 unavailable installation can be restored from the exact trusted release with
 `--repair`; confirmed existing damage requires explicit `--replace RELATIVE_FILE`.
@@ -60,37 +71,41 @@ skills. The portable manifest and Codex compatibility manifest point to the
 same skill directory. Install AEK from the reviewed release tag in Codex CLI.
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.1.0
-codex plugin add agent-engineering-kit@agent-engineering-kit
-codex plugin list --json
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v2.0.0 &&
+codex plugin add agent-engineering-kit@agent-engineering-kit &&
+codex plugin list --json --marketplace agent-engineering-kit
 ```
 
 For a local release, use `codex plugin marketplace add /path/to/agent-engineering-kit`.
-If your CLI lacks `--ref`, check out `v1.1.0` with Git and register that checkout
+If your CLI lacks `--ref`, check out `v2.0.0` with Git and register that checkout
 as a local marketplace.
-Start a new chat and ask the natural setup question. Inspect/refresh with:
+Start a new chat and ask the natural setup question. Inspect the registered sources before deciding whether to refresh.
 
 ```sh
 codex plugin marketplace list
-codex plugin marketplace upgrade agent-engineering-kit
 ```
 
-A source pinned to a tag stays on that tag when refreshed. To switch from an
-older tag to `v1.1.0`, replace the marketplace pin and
-install AEK again:
+Refresh the current source with `codex plugin marketplace upgrade agent-engineering-kit`.
+A source pinned to a tag stays on that tag when refreshed.
+[Check linked projects](compatibility.md#protect-linked-projects) before
+replacing or removing a plugin or its source. To switch from an older tag
+to `v2.0.0`, replace the marketplace pin and install AEK again.
 
 ```sh
-codex plugin marketplace remove agent-engineering-kit
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.1.0
-codex plugin add agent-engineering-kit@agent-engineering-kit
-codex plugin list --json
+codex plugin marketplace remove agent-engineering-kit &&
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v2.0.0 &&
+codex plugin add agent-engineering-kit@agent-engineering-kit &&
+codex plugin list --json --marketplace agent-engineering-kit
 ```
 
-Reopen the plugin details to check the version and storefront.
+Reopen the plugin details to check the version and storefront. If you also
+use the standalone skill, verify the plugin separately in a fresh session.
+Check which skill directory the agent actually opens. For project work the
+agent still follows the project's own pin.
 Remove with:
 
 ```sh
-codex plugin remove agent-engineering-kit@agent-engineering-kit
+codex plugin remove agent-engineering-kit@agent-engineering-kit &&
 codex plugin marketplace remove agent-engineering-kit
 ```
 

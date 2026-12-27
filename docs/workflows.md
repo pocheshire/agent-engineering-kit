@@ -2,134 +2,211 @@
 
 ## Select a workflow
 
-Two-phase features use separate decisions on the specification and the plan
-before the first implementation edit. When project sources leave a material
-product choice open, the agent asks before the first specification draft.
-After your answer, it checks [specification readiness](#when-a-specification-is-ready).
-Each approval request for a new or revised feature specification file includes
-its path, version and full `spec_id`. After approval, the agent checks for `ready_to_plan`
-before drafting or assigning the plan. The project-pinned `aek.py work gate`
-compares current files with the previously approved version identities. The
-[feature approval check](../skills/agent-engineering-kit/core/WORKFLOW.md#feature-approval-check)
-shows the commands, how to reuse an existing decision and where an execution
-host can restrict writes. Independent technical review of a shared contract
-uses the resulting patch and its actual checks.
+These instructions describe **AEK 2.0.0**. Each project follows its installed
+pin. See [upgrading from an earlier version](compatibility.md#upgrading-to-200)
+for the changes to approvals and project instructions.
 
-Keep a presented specification or plan unchanged while it awaits a decision or
-serves as an approved input. Its status remains the status at presentation;
-record the owner's decision and progress in the existing conversation, task or
-handoff. No separate progress file or snapshot is required. An intentional edit
-to that file, even a checkbox or typo, changes its ID and needs the applicable
-decisions before the next dependent transition. Ordinary mutable documents keep
-their normal editing workflow.
+Describe the outcome in your own words. The agent first checks the
+[rules of all projects involved](#before-the-first-search). It then traces
+actual callers and checks what must stay compatible. A request for an
+explanation or review ends with the findings.
+A new edit follows the [decision rules](../skills/agent-engineering-kit/core/CONTRACT.md#workflow-for-changes).
 
-At delivery the agent gives its recommendation on accepting the exact patch
-within the agreed scope, followed by the checks still needed for release.
-For example, a handoff might say “Ready for acceptance. Both API paths passed
-the agreed tests and the reviewer verified this revision. Hold release until
-the project's Windows CI job passes.” The same verdict appears in the final
-reply and any delivered handoff document. Optional follow-up checks can be
-listed separately when useful. For a small patch, one sentence may suffice:
-“Ready to accept this copy edit after the spelling and link checks; the project
-requires no further release checks for documentation-only changes.”
-[Patch handoff](../skills/agent-engineering-kit/core/CONTRACT.md#patch-handoff)
-
-| Goal | Codex skill | Result |
+| Goal | Optional Codex skill | First decision |
 | --- | --- | --- |
-| Write or reconcile a specification | `aek-spec` | Versioned document, proposed changes and approval summary |
-| Deliver a substantial feature | `aek-feature` | Accepted specification, separately approved plan and integrated checks |
-| Make a small change | `aek-small-change` | Focused diff and proportionate verification |
-| Repair a defect | `aek-bugfix` | Relevant reproducer before and after the change |
+| Prepare or revise a specification | `aek-spec` | Confirm the scenario before drafting. Stop at the requested document. |
+| Implement a feature | `aek-feature` | Start at the first missing decision. Reuse an approved specification if it still applies. |
+| Correct a typo | `aek-small-change` | Decide whether to simplify after the agent checks the wording, references and impact. |
+| Fix a bug | `aek-bugfix` | Consider simplification only after the agent reproduces and isolates a local defect without edits. |
 
-The native entries in 0.5.0 follow the same project pin and
-scope as a request in ordinary language. An older pin retains its procedures
-until the project upgrades. Portable and global setup keep their existing entry.
+The four skills introduced in 0.5.0 use the same project pin as a request
+in plain language. Selecting a skill grants no extra authority. For setup,
+follow the [installation procedures](installation.md).
 
-Ask for the outcome in ordinary language: “Fix this regression and verify its
-consumers”, “Modernize this one workflow while preserving its output”, or
-“Continue from the last verified checkpoint”. Installed project instructions
-route development; the setup skill does not need to activate for every edit.
+### Before the first search
+
+In ordinary chat the agent handles permitted reads without asking you to
+approve each one. The lead, workers and reviewers must each read the
+[installed instructions](installation.md#reading-the-installed-instructions)
+for **all known projects** before using product content from **any** of
+them. Even a search with no matches, hashing code or reading a single line
+of a guide counts. If a [linked source](installation.md#linked) is
+restricted, the agent [asks you for read access](installation.md#reading-the-installed-instructions)
+and waits for the path to become available.
+
+The same rule applies before the agent assigns work. It can tell you
+it plans to involve a reviewer after checking the rules. A review request
+you can forward must wait. The reviewer could start immediately, and
+another project's rules may limit what they can inspect.
+
+On handoff or resumption each participant reads the rules again. If another
+project comes into scope, the agent pauses dependent work, reads its rules
+and rechecks the affected decisions. If it started too early, it reports
+the mistake, finishes reading and verifies its conclusions again.
+
+The agent checks [what each rule requires](../skills/agent-engineering-kit/core/CONTRACT.md#authority-and-trust)
+for the action at hand. If both AEK and the project require the same
+independent review, one review suffices. Extra local conditions still apply.
+Decisions in `.aek/local.md` explain which permissions the agent needs.
+The agent checks their sources and the actual approvals for your task.
+If mandatory rules conflict, it shows you the consequences, recommends
+a way forward and pauses the affected work for the owner's decision.
+
+### Full workflow
+
+1. **Confirm the scenario.** The [interview](#documents-interviews-and-task-descriptions)
+   follows discovery even for a complete brief. Once you confirm the example
+   and resolve material choices, the agent prepares a
+   [reviewed specification](#when-a-specification-is-ready).
+2. **Approve the specification.** To continue to a plan, approve the exact
+   version shown. For a file, look for its path, version and full `spec_id`.
+   The file check must return `ready_to_plan` before the agent can outline
+   or assign the plan.
+3. **Approve the plan separately.** Each stage delivers something you can
+   accept on its own or resolves a material risk. For a file, the full
+   `plan_id` binds the plan to the specification. After approval, the file
+   check must return `ready_to_implement` before any work on implementation,
+   including assignments.
+4. **Review the result.** The agent checks each affected consumer and reports
+   what passed, what remains open and whether to accept the patch. It gives
+   a separate [release recommendation](../skills/agent-engineering-kit/core/CONTRACT.md#patch-handoff).
+
+The project-pinned `aek.py work gate` compares file identities. The agent
+checks the actual decisions in the conversation or task. Preserve presented
+files unchanged, even for a checkbox. Record progress separately. The
+[approval check](../skills/agent-engineering-kit/core/WORKFLOW.md#feature-approval-check)
+also covers exact chat text and earlier decisions. If the expected result
+changes, revisit the scenario. If only the method changes materially, seek
+approval of a revised plan against the same approved specification.
+
+### When a correction can be simpler
+
+A spelling mistake in a heading can qualify. Renaming that same word in a
+shared API requires the full workflow. So do new capabilities and changes to
+permissions, payments or data safety. For a bug, the agent also shows the
+existing requirement, failure and cause, and checks that other scenarios
+keep their behavior. If reproducing it takes edits, use the full workflow.
+
+Suppose you request the same correction in two projects. The second
+requires a plan before any edit. The agent can ask both questions at once.
+
+> In both guides, “Reciepts” appears only in the heading. I propose to
+> change it to “Receipts”, compare the changed lines and check links.
+>
+> May I make just these two corrections without a separate AEK interview,
+> specification and plan?
+>
+> Do you also approve the proposed change and checks as the second
+> project's required plan?
+
+If you [agree to simplify](../skills/agent-engineering-kit/core/CONTRACT.md#simplification-consent)
+but leave the local plan pending, both edits wait. You can authorize the
+first correction separately. The agent then changes only the first guide.
+One clear reply can settle both decisions if the project permits it.
+The agent keeps valid decisions and waits for missing ones before even a
+temporary edit or an assignment to make the change.
+
+If you decline simplification but still want the change, the agent starts
+the interview. If the heading also names a field in an API response, the
+agent pauses and shows how existing clients could lose that field. The
+change now needs the full workflow.
+
+### Strict control of product reads
+
+Ordinary chat relies on the agent following the rules. For
+[strict access control](../skills/agent-engineering-kit/core/ENTRY.md#strict-access-control),
+the host must restrict each participant to instructions and necessary
+metadata from the start of the session. This includes the initial context,
+attachments, tools, connected services and child processes. Once the host
+confirms a participant received the full rules and procedures for every
+project, it can enable that participant's authorized reads. Others must
+receive the rules themselves. Write access stays closed. The same
+protection must cover each new project before any product access there.
+
+| Environment | Limit of the available evidence |
+| --- | --- |
+| Codex CLI 0.169.0 on macOS | [Command profiles](validation.md#codex-app-server-command-profiles) restricted local commands and their child processes. A separate client request returned a file those commands could not open. Strict control across a live chat remains unverified. |
+| Codex Desktop | The App Server checks did not cover the Desktop interface. Enforcement for each participant in the app remains unverified. |
+| Claude Code | No live session was tested. Enforcement remains unverified. |
+
+If the requested protection is missing, unverified or interrupted, the
+agent stops, explains the gap and waits for verified protection or your
+explicit choice to continue in ordinary chat. Project rules still apply.
+If product content arrived before the rules, strict control requires a
+fresh session.
 
 ### Enforcing the boundary in an execution host
 
-For a feature that must be technically unable to edit the product during
-preparation, start its agent with a read-only product checkout. The host can
-accept drafts in chat or grant a separate drafts directory. Keep the presented
+To restrict **writes** during preparation, start the agent with a read-only
+product checkout. This still exposes product content. The host can accept
+drafts in chat or grant a separate drafts directory. Keep the presented
 versions, the owner's decisions and the trusted helper outside every writable
 root of the agent, including temporary directories and additional workspaces.
 Apply the same restrictions to any other enabled tools that can modify the
-checkout. A second terminal or controller operated by the owner can use these
-transitions:
+checkout. The owner can run each Codex CLI launch separately from a trusted
+terminal or controller.
+
+In both sessions, `INTERVIEW_REF` points to the concrete scenario, the owner's
+original confirmation and the material answers in the existing conversation
+or task. Verify each approval before launching its session. `SPEC_DECISION`
+and `PLAN_DECISION` refer to the separate approval messages. Use trusted
+references the session can open within its permissions. Keep untrusted text
+out of shell commands. File IDs identify exact revisions. They carry none of
+these [decisions](../skills/agent-engineering-kit/core/WORKFLOW.md#outcome-and-checkpoints).
 
 ```sh
-# The operator sets SPEC_ID and PLAN_ID from separate verified decisions.
 # CHECKOUT is the product workspace. SPEC and PLAN are stable read-only paths.
+# Use the SPEC_ID shown with the specification the owner approved.
 python3 "$AEK_HELPER" work gate plan --spec "$SPEC" --approved-spec "$SPEC_ID" &&
   codex --ask-for-approval never exec --cd "$CHECKOUT" --sandbox read-only \
-    "Decision $SPEC_DECISION approved $SPEC ($SPEC_ID). Present its implementation plan for review."
+    "Check the scenario confirmation and answers at $INTERVIEW_REF.
+     Verify that $SPEC_DECISION approves $SPEC ($SPEC_ID).
+     If these decisions still apply, present the implementation plan for review."
+```
 
+After the owner approves the plan for that specification, use the `PLAN_ID`
+shown with that plan.
+
+```sh
 python3 "$AEK_HELPER" work gate implement --spec "$SPEC" --plan "$PLAN" \
   --approved-spec "$SPEC_ID" --approved-plan "$PLAN_ID" &&
   codex --ask-for-approval never exec --cd "$CHECKOUT" --sandbox workspace-write \
-    "Decision $SPEC_DECISION approved $SPEC ($SPEC_ID). Decision $PLAN_DECISION approved $PLAN ($PLAN_ID) against it. Implement that plan."
+    "Check the scenario confirmation and answers at $INTERVIEW_REF.
+     Verify that $SPEC_DECISION approves $SPEC ($SPEC_ID) and
+     $PLAN_DECISION approves $PLAN ($PLAN_ID) for that specification.
+     If these decisions still apply, implement the plan."
 ```
 
-The example uses Codex CLI. Pass the actual decision references to the sessions
-alongside the documents. Only the second launch grants write access to product
-files and tests. Keep the approved inputs
-immutable during execution and recheck on a changed scope or revision.
-For ordinary write-enabled sessions the portable instructions and ID checks
-guide the agent; operating-system write protection requires the host policy.
+Only the second launch requests write access to product files and tests.
+Keep the approved inputs immutable and recheck any change in scope or revision.
+In ordinary write-enabled sessions, the instructions and ID checks guide
+the agent. Operating-system write protection requires a host policy.
 
 ## Proportionate delivery in 0.4
 
-The agent selects a route before creating process artifacts. A clear request to
-fix a README heading leads to a focused edit, relevant checks and a short result.
-A known low-risk UI adjustment uses the same compact path with applicable runtime
-checks. Neither requires a separate specification, approval turn, interview or
-ticket unless the user or project rules require them.
-
-A bugfix establishes expected behavior, reproduces the failure, corrects its
-cause and repeats the check. A substantial feature or high-impact change uses two
-phases: prepare a source-backed specification and resolve material decisions;
-then approve the specification and execution plan before implementation. Setup uses these approvals except for [explicit, exact-pin recovery of missing vendored files](../skills/agent-engineering-kit/core/MODES.md#recover-an-unavailable-runtime). A one-line change to permissions, a shared
-contract or persistent data can qualify as high impact.
-
-Technical questions are researched first. Owner questions concern real unresolved
-decisions. Deep specification interviews ask one question at a time when that
-method is requested or needed. QA/product ticket descriptions use plain language,
-actionable cases and observed results; they are optional artifacts, not automatic
-tracker writes. Preparation-only requests never authorize implementation.
-
-The installed [task router](../skills/agent-engineering-kit/core/ROUTES.md#task-router)
-lists the starting sources, minimum outcome and conditions for expanding each search.
-A technical route change preserves answers, evidence and authority. A material
-revision to an approved specification or plan reopens only the affected approval.
-File-based approvals still require matching bytes; use the
-[file identity rules](../skills/agent-engineering-kit/core/WORKFLOW.md#feature-approval-check)
-for any intentional revision of an approved input.
-The [contract](../skills/agent-engineering-kit/core/CONTRACT.md) defines these
-boundaries; the [workflow](../skills/agent-engineering-kit/core/WORKFLOW.md) covers
-sustained work, delegation, modernization and evaluation.
+**Historical note.** In 0.4, the managed `AGENTS.md` entry routed work
+through the project's pin. That workflow let an agent make a bounded change
+directly when project rules permitted it. See [0.4 validation](validation.md#040-release-validation) and the
+[current workflow](#select-a-workflow).
 
 ## Documents, interviews and task descriptions
 
-The [writing rules](../skills/agent-engineering-kit/core/DOCUMENTATION.md) distinguish
-specifications, system references, how-to guides and decision records. They cover
-reader needs, source-backed claims, concrete prose, adaptable outlines and keeping
-documents consistent with implementation. They apply when documentation is needed;
-they do not require a new document or approval for a small edit.
+The [interview](../skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-interview)
+uses the outcome you described. The agent shows where the project matches
+your expectations, where it differs and what a user would observe on one
+concrete input. It compares alternatives on that same input. One reply can
+resolve the choices and confirm the scenario. After a correction the agent
+rechecks affected calls, failure and recovery, then asks you to confirm the
+revised scenario. Switching tools or workers preserves applicable decisions.
 
-The [requirements interview](../skills/agent-engineering-kit/core/DOCUMENTATION.md#requirements-interview)
-starts with the intended outcome when the owner still needs to define it. The
-agent uses the outcome already described and follows up on material gaps that
-remain after research. Ordinary preparation groups independent questions into
-small batches. Dependent questions and deep interviews proceed one question at
-a time. Record answers and deferred decisions in the relevant artifact.
+A request to “write a draft” still includes the interview. If you explicitly
+ask to compare options while a decision is open, the agent can show those
+options and their consequences without requesting approval.
 
-The [Discovery Contract](../skills/agent-engineering-kit/core/CONTRACT.md#discovery-contract)
-uses relevant real examples to clarify requirements, compare possible outcomes
-or verify results. Use the example in the question, criterion or check it informs.
+The [writing rules](../skills/agent-engineering-kit/core/DOCUMENTATION.md)
+cover specifications, references, guides and decision records. A required
+local format that conflicts with the template needs resolution before
+writing. A chat-only request produces no file.
 
 The [task description style](../skills/agent-engineering-kit/core/DOCUMENTATION.md#task-description-style)
 applies to any issue tracker or local task file. Describe observable changes in
@@ -138,35 +215,58 @@ acceptance cases self-contained. Technical tasks use their actual API, command
 or operating surface without inventing a user interface. Writing a description
 does not authorize publishing it or creating a tracker task.
 
-The 0.4 managed AGENTS.md entry points to this decision process. Upgrade replaces
-the exact older entry and preserves surrounding owner instructions. Existing
-installations keep their pinned behavior until an authorized upgrade. See
-[release validation](validation.md#040-release-validation); historical 0.3
-agent evaluations do not establish 0.4 behavior.
-
 ### When a specification is ready
 
-Before sharing the first text or link, the agent checks
-[specification readiness](../skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness).
-It traces requirements to sources and decisions, checks where an implementer
-might have to guess and looks for mistakes the acceptance criteria would miss.
-It revises and rechecks the document, including any draft you supply.
+The seven sections of the [template](../skills/agent-engineering-kit/core/SPEC_TEMPLATE.md)
+start with the goal and current behavior. Section 3 explains the whole
+solution before the list of requirements. The agent checks
+[readiness](../skills/agent-engineering-kit/core/DOCUMENTATION.md#specification-readiness)
+before sharing any new or revised specification, including supplied drafts
+and resumed work. It looks for plausible mistakes that the checks could miss.
 
-For example, the [TSV specification](../skills/agent-engineering-kit/core/SPEC_EXAMPLE.md#r3)
-requires empty output when an order lacks a quantity. Testing an invalid first
-order alone would miss an exporter that writes each valid row immediately.
-The specification includes a second test with a valid order first.
+In the [export interview](../skills/agent-engineering-kit/core/DOCUMENTATION.md#worked-interview),
+one missing quantity rejects the whole batch. The [specification](../skills/agent-engineering-kit/core/SPEC_EXAMPLE.md)
+tests an error on the last order to catch a writer that emits rows too early.
+A valid batch in the order A102, A101, A103 catches sorting in either
+direction. Both the specification and its [plan](../skills/agent-engineering-kit/core/WORKFLOW.md#worked-plan)
+include the complete cases for the same revision. A reviewer can work
+from either document.
 
-Working drafts stay internal. You can ask for options or an interim draft with
-the open choices and their consequences. The agent skips the approval request
-for that draft and repeats the readiness check when you ask it to finish.
+The warehouse and delivery service both need the verified file. Either
+can test it first. That order depends on which environment is available.
+The owner approves one plan for all stages. If project rules require
+the agent to invite you to supply extra examples, it does so and prepares
+its own cases. If a particular set is required, the dependent work waits
+for it.
 
 The first ready version defaults to **1.0** with status **In review**. Project
 rules and existing approved revision numbering take precedence. A file ID
 identifies the exact contents. Approval comes from your decision about that
 version. If an approved version 0.8 still applies, the agent reuses it
-unchanged. A material change requires approval of the revised specification
+unchanged. Changed requirements need a revised, approved specification
 before the agent can prepare a new plan.
+
+## Review the result
+
+Authors and reviewers [check the actual change](../skills/agent-engineering-kit/core/CONTRACT.md#verification-review-and-evidence)
+against your request, project rules and agreements. What must change?
+What must still work? Could existing behavior now cause a problem?
+For each promise that can fail on its own, which observation would
+expose that failure even if everything else worked?
+
+In the [export example](../skills/agent-engineering-kit/core/SPEC_EXAMPLE.md#r4),
+a receipt confirms arrival. If an adapter converts line endings, that
+check still passes. To close the gap, compare the bytes at each
+destination with the original export. A mismatch at the warehouse
+would establish a defect. The reviewer would trace the cause and check
+whether it also affects delivery or a safeguard prevents it there.
+If a required source is incomplete, the reviewer asks for the missing
+evidence before drawing a conclusion.
+
+A brief update or answer to a narrow question about code or a document
+can focus on what the agent checked. A review alone ends with findings.
+During approved implementation the agent fixes omissions within scope
+and rechecks the affected paths.
 
 ## Choose roles deliberately
 
@@ -177,7 +277,7 @@ the cost. After approval, the lead delegates
 independent implementation items when the work can be scoped cleanly and the host
 supports it. Weigh the expected quality and time gains against the full cost of
 coordination and verification. The lead writes the briefs, integrates the changes
-and owns final acceptance. See the [workflow](../skills/agent-engineering-kit/core/WORKFLOW.md#delegation-and-cost).
+and verifies the result. See the [workflow](../skills/agent-engineering-kit/core/WORKFLOW.md#delegation-and-cost).
 
 | Work | Starting choice | Escalate when |
 | --- | --- | --- |
@@ -260,6 +360,32 @@ differences explicitly. `template modernization` supplies example record fields.
 Readiness requires executed checks of the candidate revision.
 
 ## Hand off a task
+
+The lead checks all findings against the current revision, including
+those from self-review, other reviewers and earlier handoffs. A solo
+agent does the same. A finding is material if it could change whether
+the work meets an agreement, can be accepted or can be released. Pass
+on the evidence for each open issue and what resolved each earlier
+objection. A link to an accessible discussion or review suffices.
+
+Start the overall answer with what affects the decision. Include every
+open material finding. Say who is affected, when and how. Give the
+evidence, any disagreement and the next check. For each material
+objection you close, say briefly what disproved it or which check
+confirmed the fix. If an authorized decision changed the scope, say
+who made it and what it excludes. Never count an excluded check as passed.
+
+When [delivering a patch](../skills/agent-engineering-kit/core/CONTRACT.md#patch-handoff),
+state whether it is ready for acceptance. An open material finding within
+that scope blocks acceptance. An optional improvement can wait. Give a
+separate release recommendation under the project's rules.
+
+In progress updates and at handoff, report only what the evidence already
+shows. An agent that inspected only the local export can describe the
+file. If you confirm receipt, the agent credits your report. Independent
+verification requires a check at the receiving end. Distinguish failures
+from checks never run. After a fix, repeat affected checks on the delivered
+revision, including older ways of using the feature that must still work.
 
 Record the current revision, pin, applicable approvals, observed checks, open
 review requests and remaining budget in the existing task or conversation.

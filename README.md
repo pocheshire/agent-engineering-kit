@@ -2,22 +2,24 @@
 
 AEK is a **spec-driven development (SDD) framework for coding agents**.
 Start with one request in plain language. Your agent inspects the project,
-asks about unresolved product choices and runs the workflow for you.
+checks who relies on the current behavior and follows the project's rules.
 Each repository pins its own AEK version and chooses when to upgrade.
 
 [![AEK checks](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/pocheshire/agent-engineering-kit/actions/workflows/ci.yml)
 
-**Version 1.1.0** · [Release and checksums](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v1.1.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
+**AEK 2.0.0** · [Release and checksums](https://github.com/pocheshire/agent-engineering-kit/releases/tag/v2.0.0) · [Changelog](CHANGELOG.md) · [Privacy policy](PRIVACY.md) · [MIT license](LICENSE)
 
 [Quick start](#quick-start-with-codex) · [Workflow](#how-work-moves-through-aek) · [Release installation](#release-installation) · [Project setup and maintenance](#what-happens-in-your-project)
 
 ## Quick start with Codex
 
-Use a reviewed `v1.1.0` checkout or extract the release ZIP.
-Use the ZIP and matching `SHA256SUMS` from the same package build:
+Use a reviewed `v2.0.0` checkout or extract the release ZIP.
+Use the ZIP and matching `SHA256SUMS` from the same package build.
+Extract into a new directory and stop if any step fails.
 
 ```sh
-shasum -a 256 -c SHA256SUMS && unzip agent-engineering-kit-1.1.0.zip -d ./aek-release
+shasum -a 256 -c SHA256SUMS &&
+unzip agent-engineering-kit-2.0.0.zip -d ./aek-release &&
 cd ./aek-release/agent-engineering-kit
 ```
 
@@ -26,7 +28,7 @@ the projects you intend to use. This example examines two neighboring project
 directories. Use the actual paths you have chosen.
 
 ```sh
-python3 -IB scripts/validate.py
+python3 -IB scripts/validate.py &&
 python3 -IB skills/agent-engineering-kit/core/aek.py overview ../example-a ../example-b
 ```
 
@@ -42,8 +44,8 @@ The [platform guide](docs/platforms.md#codex-repository-plugin) covers marketpla
 inspection and replacement.
 
 ```sh
-codex plugin marketplace add "$PWD"
-codex plugin add agent-engineering-kit@agent-engineering-kit
+codex plugin marketplace add "$PWD" &&
+codex plugin add agent-engineering-kit@agent-engineering-kit &&
 codex plugin list --json --marketplace agent-engineering-kit
 ```
 
@@ -70,44 +72,38 @@ with the repository. A linked pin needs access to its recorded relative source.
 
 ## How work moves through AEK
 
-For a substantial feature, the agent checks **what to build** and how to
-verify it before sharing the first specification. Once you approve that
-version, the agent proposes a plan for **how to build it**. Coding starts
-after you approve the plan.
+This example uses AEK 2.0.0. Each project follows its installed workflow
+until you [upgrade its pin](docs/compatibility.md#upgrading-to-200).
+Updating the plugin alone leaves existing projects on their previous version.
 
-[![You describe a feature. Your agent uses AEK to draft the specification, plan the work, coordinate subagents and verify the integrated feature against the specification. You get the feature, test and review results, and a recommendation on whether to accept it.](docs/aek-workflow.svg)](docs/aek-workflow.svg)
+Suppose you ask for a tab-separated order export. The agent checks the
+command and finds a scheduled job that relies on the current CSV output.
+It shows you what would happen if the last order lacked a quantity. Should
+the export skip that order or reject the batch before writing even a header?
 
-Suppose you want to export orders as tab-separated values (TSV). The agent
-inspects the exporter and asks how to handle missing quantities if the project
-leaves that choice open. You decide that one missing quantity must block the
-whole export. The first specification already covers a valid order followed
-by an invalid one. Even the header must stay out of the output. This catches
-an exporter that writes rows too early.
+**You confirm the scenario before the first draft**, even if your request
+already covered every case. The agent reuses your decisions. If you ask for
+implementation, you then approve the specification and its plan separately.
 
-The first [ready specification](docs/workflows.md#when-a-specification-is-ready)
-defaults to **1.0, In review**. You can explicitly ask for an interim draft or
-options to discuss open choices without approving anything.
+[![After discovery, the agent interviews you before drafting, then seeks separate approvals for the specification and plan. Only explicit consent permits a shorter route for a local correction. Both routes end with verified results and open checks.](docs/aek-workflow.svg)](docs/aek-workflow.svg)
 
-The agent chooses a workflow based on your request. You can also name a
-skill directly. A small edit can go straight to a focused change and check.
+Ask in plain language or choose a skill. Both use the project's
+[decision rules](skills/agent-engineering-kit/core/CONTRACT.md#workflow-for-changes).
 
-| Your request | Codex skill | What comes back |
+| Your request | Codex skill | What to expect |
 | --- | --- | --- |
-| “Read the export command and prepare a specification for tab-separated output.” | `aek-spec` | A versioned specification with scope, observable requirements, acceptance checks and decisions for approval. A supplied draft goes through the same template with proposed changes shown to the owner. |
-| “Implement the new export format.” | `aek-feature` | For substantial work, a specification for approval, then a plan for separate approval. Implementation follows plan approval. The lead integrates the work and reports check results. |
-| “Rename this command in the help text.” | `aek-small-change` | A focused edit and a check of the affected help output. |
-| “The exporter drops the last row. Fix it.” | `aek-bugfix` | A reproducer that shows the missing row, a fix and the result of rerunning the same check. |
+| “Prepare a specification for tab-separated orders.” | `aek-spec` | After the interview, a [ready specification](docs/workflows.md#when-a-specification-is-ready) with observable checks. Work stops at the document. |
+| “Implement the new export format.” | `aek-feature` | The agent plans against the approved specification. After you approve the plan, it implements and checks each stage. |
+| “Correct this typo in the help text.” | `aek-small-change` | The agent checks the wording and its uses, then waits for your consent to make just that edit without a separate interview, specification and plan. |
+| “The exporter drops the last row. Fix it.” | `aek-bugfix` | The agent traces the failure. A reproduced, isolated bug can take the same short route with your explicit consent. Wider impact calls for the full workflow. |
 
-If you ask only for a specification, the agent stops there. If you later
-request implementation, it reuses the approved specification and proposes
-a plan for your approval. Substantial plans normally get an independent
-review first. After approval, the lead agent delegates independent work when
-the host and project permit it, integrates the changes and verifies the
-result against the specification for each affected consumer.
-
-[Worked export specification](skills/agent-engineering-kit/core/SPEC_EXAMPLE.md) ·
-[Specification template](skills/agent-engineering-kit/core/SPEC_TEMPLATE.md) ·
-[Workflow and delegation](docs/workflows.md#select-a-workflow)
+In the [worked interview](skills/agent-engineering-kit/core/DOCUMENTATION.md#worked-interview)
+the owner adds two recipients. Either the [specification](skills/agent-engineering-kit/core/SPEC_EXAMPLE.md)
+or the [plan](skills/agent-engineering-kit/core/WORKFLOW.md#worked-plan)
+gives you the inputs, expected bytes and checks at both destinations.
+The plan also shows which work can proceed while one test environment is offline.
+See the [template](skills/agent-engineering-kit/core/SPEC_TEMPLATE.md) and
+[workflow guide](docs/workflows.md#select-a-workflow).
 
 ## AEK and GitHub Spec Kit
 
@@ -134,12 +130,12 @@ same engineering core. AEK's local tools require Python 3.9 or later.
 
 ### Repository plugin
 
-To install the 1.1.0 plugin in Codex CLI, run
+To install the 2.0.0 plugin in Codex CLI, run
 
 ```sh
-codex plugin marketplace add pocheshire/agent-engineering-kit --ref v1.1.0
-codex plugin add agent-engineering-kit@agent-engineering-kit
-codex plugin list --json
+codex plugin marketplace add pocheshire/agent-engineering-kit --ref v2.0.0 &&
+codex plugin add agent-engineering-kit@agent-engineering-kit &&
+codex plugin list --json --marketplace agent-engineering-kit
 ```
 
 Next, open the repository you want to connect as the primary project in Codex.
@@ -151,16 +147,18 @@ readiness for AEK.” If you already use an older marketplace tag, follow the
 
 ### Global skill
 
-Install the published standalone skill from a reviewed release checkout.
+For a first installation, use a reviewed release checkout.
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git
-cd agent-engineering-kit
-python3 -B scripts/install_skill.py
+git clone --branch v2.0.0 --depth 1 https://github.com/pocheshire/agent-engineering-kit.git &&
+cd agent-engineering-kit &&
+python3 -IB scripts/install_skill.py
 ```
 
-The installer uses `~/.agents/skills/agent-engineering-kit`. You can rerun it safely.
-Conflicting local changes stop the operation. Remove it with
+The installer uses `~/.agents/skills/agent-engineering-kit`. For an existing
+1.x installation, [review the migration](docs/compatibility.md#upgrading-to-200)
+and use `python3 -IB scripts/install_skill.py --allow-major` after approval.
+Conflicting local changes stop the operation. Remove the skill with
 `python3 -B scripts/install_skill.py --uninstall` from the reviewed checkout.
 
 After installing the skill, open the target project in a new chat and ask it to
@@ -208,14 +206,17 @@ uses the exact recorded version. [Installation and recovery guide](docs/installa
 
 ## Updating AEK
 
-1. Update the Codex entry. For the repository plugin, switch the
-   marketplace to the new tag and reinstall the plugin. For the standalone
-   skill, rerun its installer from the new tagged checkout. [Tag-switch commands](docs/platforms.md#codex-repository-plugin)
-2. Open the target project in a new chat and ask for an upgrade preview against
-   the release you selected. Review the project-pin changes and applicable
-   migration approval before applying them. For a linked installation, review
-   the shared source first. [Preview](docs/installation.md#overview-and-upgrade-preview)
-   · [Compatibility policy](docs/compatibility.md)
+1. [Review what changes](docs/compatibility.md#upgrading-to-200). If a linked
+   project uses a core inside the skill or plugin you are about to replace,
+   [move that dependency first](docs/compatibility.md#protect-linked-projects).
+2. Update each Codex entry you use. [Switch the plugin tag](docs/platforms.md#codex-repository-plugin)
+   or [upgrade the standalone skill](docs/platforms.md#codex-global-skill).
+   Start a fresh session and check which entry it opens.
+3. Ask for a [preview](docs/installation.md#overview-and-upgrade-preview)
+   in each project. For a linked installation, select the new relative source.
+   Check the proposed changes to `AGENTS.md`, `.aek/ENTRY.md` and the pin.
+4. Reconcile local instructions with the new workflow. After approval, apply
+   the reviewed preview. Audit the result and try a task that uses the changed rule.
 
 ## Sustained development and evaluation
 

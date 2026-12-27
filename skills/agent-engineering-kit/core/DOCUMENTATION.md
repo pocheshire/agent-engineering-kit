@@ -1,9 +1,9 @@
 # Writing and maintaining documents
 
-Apply these rules when a selected route or the user calls for documentation.
-They govern the requested artifact; they do not create a specification, interview,
-approval gate or ticket for every edit. Routing and authority remain in
-[CONTRACT.md](CONTRACT.md) and [ROUTES.md](ROUTES.md).
+Use the [task router](ROUTES.md#task-router) and the
+[workflow for changes](CONTRACT.md#workflow-for-changes) to establish what
+you may prepare or change. Analysis alone is read-only. For a specification,
+begin with the [interview](#specification-interview).
 
 ## Reader and purpose
 
@@ -50,10 +50,12 @@ does. Record discrepancies and resolve material changes through the existing rou
 
 ## Adaptable outlines
 
-Use the [specification template](SPEC_TEMPLATE.md) for a standalone specification
-or the preparation phase of a substantial feature. For other documents, select
-the sections that answer real questions. Keep the effort proportionate to the
-task. A wording fix needs the direct-work route and its ordinary checks.
+Use the [specification template](SPEC_TEMPLATE.md) for standalone and feature
+specifications. For other documents, select the sections that answer real
+questions. Even a single wording fix is subject to the
+[workflow for changes](CONTRACT.md#workflow-for-changes). Check
+[simplification consent](CONTRACT.md#simplification-consent) before taking
+the shorter route.
 
 For a system reference, explain purpose, responsibilities, interaction/data flow,
 public contracts, operating constraints and known limitations, grounded in the
@@ -70,12 +72,11 @@ significant deviations with their reasons and effects. Preserve unresolved
 questions with an owner or next action when known. A follow-up link alone
 cannot resolve a blocking decision.
 
-For files currently presented for approval or used as approved specification/plan
-inputs, follow the [file identity rules](WORKFLOW.md#feature-approval-check).
+Preserve presented and approved specifications and plans under the
+[file identity rules](WORKFLOW.md#feature-approval-check), even for a typo.
 Their metadata describes the state at presentation. Record later decisions and
-progress in the existing conversation, task or handoff, without changing those
-bytes or requiring a new file. Intentional revisions use the existing approval
-procedure even when the file path stays the same.
+progress in the existing conversation, task or handoff. Preserve the earlier
+version when preparing a revision.
 
 After implementation, compare affected documents with the actual diff and check
 results. Update mutable descriptions, links and relevant metadata, preserving
@@ -84,11 +85,10 @@ and remaining gaps; do not mark completion merely because the document was writt
 Check affected dependent documents for conflicting
 contracts or instructions, within authorized access and edit scope.
 
-Use project version/status conventions for substantive documents. Revise material
-requirements and approvals under CONTRACT; routine corrections to mutable
-documents within accepted scope need no extra approval. Preserve useful decision
-history without logging every typo. Do not introduce mandatory Git tags, additional
-reviewers, age-based deletion or automatic publication as documentation rituals.
+Follow project conventions for versions and status. Distinguish fixing your
+own error within the agreed result from a new request to edit a document.
+Check the [workflow for changes](CONTRACT.md#workflow-for-changes) for the next
+permitted action. Preserve useful decision history without logging every typo.
 
 Before handoff, check that the intended reader can act, claims match their sources,
 terms and links are clear, acceptance is observable, and unresolved decisions and
@@ -98,154 +98,228 @@ into the handoff and final reply. Report only checks actually performed.
 
 ## Engineering specification
 
-Apply [specification readiness](#specification-readiness) to every new or revised
-specification before sharing its first text or link, including on resumption.
-Use the [template](SPEC_TEMPLATE.md) from the pinned runtime and its
-[worked example](SPEC_EXAMPLE.md). Preserve the document metadata, seven section
-headings and their order. Translate the headings and content consistently into
-the project's document language. Use the same term for each concept, short
-sentences and an explicit subject for each action. These plain technical writing
-principles draw on ASD-STE100. Keep exact identifiers, units, values and the
-meaning of agreed wording across languages.
+Before drafting, follow the [workflow for changes](CONTRACT.md#workflow-for-changes)
+and [specification interview](#specification-interview). Use the pinned
+[template](SPEC_TEMPLATE.md) and [worked example](SPEC_EXAMPLE.md). Preserve
+the metadata and the seven section headings in order. Translate headings and
+content consistently. Use one term for each concept, short sentences and an
+explicit subject for each action. These writing principles draw on ASD-STE100.
+Preserve identifiers, units, values and agreed meanings across languages.
 
-When the user supplies a specification or draft, compare it with the template
-and confirm its applicability to the current request. Keep the source reference,
-exclusions, requirement IDs and recorded decisions. Fill factual gaps from named
-sources. In the revision, distinguish retained content, source-backed additions
-and changes to behavior. List editorial rearrangements separately from decisions
-about behavior. Include a concise list of changes with the ready revision.
-Reuse a complete, applicable approved specification unchanged, even if its
-version is below 1.0. A material requirements change reopens
-approval for the affected scope under the [contract](CONTRACT.md#two-phase-procedure).
+Open with the result, why it matters and the exceptions. Keep technical
+detail where it explains a decision, a constraint or a check. State the
+rule in the requirement and give the full scenario once in the specification.
+Refer to it where needed. A second description can silently drop an exception.
 
-When presenting a version for approval, give its version and text or link.
-For a new or revised file on the two-phase feature route, include the full
-`spec_id` from the [feature approval check](WORKFLOW.md#feature-approval-check)
-in the same message. A request limited to the document ends with that document.
+Before assigning a requirement ID, decide where the promise ends. Preserve
+the documented contract at its observable interface. A passing mention of
+a consumer belongs in context or constraints. Record the unconfirmed link
+there and continue. If the owner or contract requires an outcome at that
+consumer, keep it as a requirement and describe the check. Name any missing
+access and mark that check open. Resolve material choices about scope or
+acceptance with the owner in the interview.
+
+Compare supplied documents with the request and template. Reuse an applicable
+approved specification unchanged, even below version 1.0. In a requested
+revision, preserve the original, its references, exclusions, requirement IDs
+and decisions. Distinguish retained content, additions backed by named sources
+and changes to behavior. Summarize substantive and editorial changes separately.
+
+Check [specification readiness](#specification-readiness) before sharing the
+first text or link. When seeking approval, show the version and the exact chat
+text or file path. For a file, include the full `spec_id` from the
+[feature approval check](WORKFLOW.md#feature-approval-check) in that message.
+A specification-only request ends with the document.
 
 ## Specification readiness
 
-Keep working drafts internal, even for discussion. Share observations, focused
-questions and brief comparisons while investigating. Continue available checks
-without asking permission for each pass. If the owner explicitly requests an
-interim draft or options, label it a draft, explain the gaps and consequences
-and omit the approval request. Apply the full procedure when finishing it.
+Apply these checks to new, supplied and resumed work before the first handoff
+of each revision. Keep working drafts internal.
 
-1. **Check assumptions.** Compare the goal with current behavior, constraints,
-   decisions and affected consumers. Reuse valid evidence. For each material
-   gap, identify what would confirm or refute the assumption and check the
-   available sources. Revise dependent requirements when evidence contradicts
-   them. If inconclusive, seek the next observation that separates the options.
-2. **Resolve choices.** Make and justify decisions the owner delegated. Before
-   drafting or saving the first revision, use the
-   [requirements interview](#requirements-interview) for remaining material
-   choices and wait for answers. After each answer, recheck affected paths.
-   If a source or permission is missing or the budget runs out, name the
-   dependent conclusion and what remains to check. Pause only the affected
-   work and continue independent checks within budget.
-3. **Test the working text.** As an implementer, trace each requirement from
-   its source or decision to the observable result. Where could two readers
-   choose different defaults, boundaries, error handling or behavior for an
-   existing consumer? As a tester, check each requirement's conditions, action
-   and expected result. For each material risk, look for a plausible faulty
-   implementation that would pass. Refine the input and expected result to
-   expose it. For complex work, use a separate reader when feasible and verify
-   findings. Investigate or ask about newly discovered gaps, revise the text,
-   recheck affected scenarios and reread the whole document for consistency.
-4. **Present when ready.** The implementer can plan without guessing required
-   behavior. Each requirement has a check, those checks catch the identified
-   material errors, and no remaining question changes scope, feasibility or
-   acceptance. Leave internal implementation choices to the plan. Default to
-   version **1.0** and **In review** for the first ready specification. Respect
-   explicit project rules and existing approved revision numbering. In the
-   conversation's language, summarize the outcome, boundaries, decisions for
-   approval and a decisive check with its source. Match remaining questions to
-   the document and explain why they can wait.
+1. **Check the basis for writing.** Verify the [interview](#specification-interview)
+   and the [workflow for changes](CONTRACT.md#workflow-for-changes). Before
+   writing, check the project's document language, location, permissions and
+   format. Resolve any conflict between a mandatory format and template
+   version 1 with the owner first. For chat-only delivery, create no file.
+2. **Read as an implementer.** From the opening of section 3 alone, can you
+   explain who acts, how the result follows, why this approach fits and what
+   it preserves? Trace each requirement to evidence or a decision. Where could
+   two readers infer different defaults, limits or failure behavior? Explain
+   each material rule where it shapes the solution. Cite its source, show
+   which option it rules out and say how to check compliance. Illustrate
+   the choice once and refer back to it elsewhere.
+   Does a requirement promise more than its check can establish?
+   For example, [matching output bytes](SPEC_EXAMPLE.md#r2) cannot establish
+   that another system imported them.
+3. **Read as a tester.** For each promise on each branch, imagine a specific
+   implementation that breaks it while the other promises hold. Apply the
+   checks in section 6 using only the specification. Can you identify the
+   starting data, permissions, steps and expected result for every case?
+   State shared conditions once before a group. Which check fails for the
+   mistake you imagined and why? If none does, fix the input, expected
+   result or observation point before sharing.
+   Check each material risk this way. If a
+   [project rule](CONTRACT.md#discovery-contract) specifies the source of a
+   decision, check that source as well as the visible result.
 
-Use the existing conversation or document. No fixed number of passes, questions
-or additional reports is required. Distinguish proposed checks from actual results.
+   For partial views, can readers predict the saved result from section 3?
+   Check the edit and affected guarantees in storage and on reuse.
+4. **Recheck the whole revision.** For complex work, use a separate reader
+   when feasible. Verify findings, fix confirmed gaps and recheck affected
+   examples before sharing. After a decision changes, align the summary,
+   requirements, exceptions, contracts and QA cases. Mark superseded choices
+   as history. Return to the interview for a changed scenario. If a source,
+   permission or budget is missing, name the affected conclusion and what
+   remains to check. Continue independent checks within scope and budget.
+
+Present when the implementer can plan without guessing and no unresolved
+question changes scope, feasibility or acceptance. Default to **1.0** and
+**In review** for the first ready specification unless project conventions
+or existing numbering apply. When delivering a file, keep the chat summary
+brief. Give the proposed decision, outcome, boundaries and a decisive check
+with its source in the conversation's language. Explain why any remaining
+question can wait. Distinguish proposed checks from actual results.
 
 ## Specification interview
 
-Use for a requested standalone specification or when requirements need focused
-owner discussion, not as an obligatory opening for every task.
+Use the same interview for standalone and feature specifications. A complete brief
+or a request to “write a draft” still calls for this conversation. On resumption
+reuse the confirmed scenario and answers that still apply under the
+[workflow for changes](CONTRACT.md#workflow-for-changes).
 
-Research supplied documents, designs and affected code before preparing the
-[engineering specification](#engineering-specification). For a relevant UI
-flow, inspect nested states and trace data through its service to the actual
-endpoint/method where accessible. For other platforms, trace the corresponding
-boundary. Record inaccessible sources as limits rather than inventing details.
-Reuse earlier analysis and answers before preparing questions.
-For a standalone specification, use the [Discovery Contract](CONTRACT.md#discovery-contract)
-to ground acceptance criteria and checks in relevant real examples.
+1. **Check the brief.** Ask the owner about missing intent or scope before
+   detailed research. Investigate technical facts yourself. Use the
+   [Discovery Contract](CONTRACT.md#discovery-contract) to check the brief
+   against sources, calls and consumers. Look for a call or explicit
+   requirement before asking about an external consumer. A mention alone
+   is background. Trace nested UI states through the service to its
+   endpoint where accessible.
 
-For both standalone and feature specifications, follow
-[specification readiness](#specification-readiness). Limit discussion to the
-requested scope. A requirements answer settles a choice. Approval of the
-presented specification remains a separate decision.
+   Compare the intended edit with the actual write. Who reads it next?
+   Suppose a form shows `20` for a stored price of `19.95`. If renaming
+   the product saves the displayed values, the form still shows `20` but
+   the next order reads `20` instead of `19.95`. A write confined to the
+   name rules this out.
+2. **Show your understanding.** Before the first scenario question, check
+   each option against the affected projects' rules. Even keeping a result
+   unchanged can violate the rule that determines it. Cite any rule an option
+   would break and say who would need to amend it or approve an exception.
+   After discovery, explain the goal, the evidence, any discrepancy and a
+   condition the owner might miss. Cite real examples and label hypothetical
+   ones. On the same input, show the starting state, what the requested
+   action alone changes and what stays the same. Support objections with
+   evidence and explain who would be affected and how. For material choices,
+   compare viable options and the guarantees at risk. Recommend a compliant
+   option and explain why. Give reasons for delegated choices too.
+   Resolve consequential [questions](#requirements-interview) and ask the
+   owner to confirm or correct the scenario before you draft.
+3. **Wait for the owner.** Apply the
+   [rule for starting a specification](CONTRACT.md#workflow-for-changes).
+   One reply can explicitly confirm the scenario and settle all material
+   questions. Silence, a partial answer or delegation of a technical choice
+   cannot supply a missing decision. Until both conditions hold, do not draft
+   in chat or a file, assign the draft or present it disguised as a question.
+4. **Recheck after each answer.** Keep answers that still apply and ask only
+   for outstanding decisions. After a correction or discovery of a new path,
+   inspect the relevant call or data again. Trace a concrete input through
+   the affected path, including failure and recovery. Do this before showing
+   the revised scenario or asking another question. Cite any new evidence,
+   explain what changes and what stays the same, then wait for explicit
+   confirmation of the revised scenario.
+
+**Discussion while blocked.** Request a missing authoritative source and
+name the decision it blocks. Continue independent research. Share interim
+text comparing options before resolution only when the owner explicitly
+asks for it. Explain the gap and consequences, omit any approval request
+and return to the interview when the evidence arrives.
+
+Once permitted, write the [engineering specification](#engineering-specification)
+with the decisions, reasons and checks. Omit the transcript. Apply
+[specification readiness](#specification-readiness) before sharing it.
+See the [worked interview](#worked-interview).
 
 ### Requirements interview
 
-For a substantial task, use the outcome the owner has already described. If the
-outcome still needs the owner's definition, start the interview by asking what
-a user should be able to do or observe, or what technical result should be
-verifiable. If the description is partial, ask only about gaps that affect the
-outcome, scope or acceptance. Investigate technical facts in the available
-sources.
+These questions are part of the [specification interview](#specification-interview).
+The [workflow for changes](CONTRACT.md#workflow-for-changes) governs drafting.
 
-Use the research to identify ambiguities, contradictions, missing scenarios and
-gaps that prevent acceptance. Check the purpose, relevant success measures,
-variants, errors, interruptions, reused behavior, Impact and architectural
-choices. For acceptance, establish the surface the reader uses, the conditions
-they need, the action they take and the result they can observe. Being part of an
-epic is not itself a scope defect.
+- First resolve anything that prevents describing a testable result. Then
+  address choices that change scope, design or acceptance. If a consumer
+  can preserve the outcome independently, explain what its owner could
+  change and which actions or checks lie outside your scope.
+  Invite alternatives. Give units and boundaries where relevant. Ask
+  dependent questions in order. Reuse decisions. Background details can wait.
+- Check who has access, which journey they can complete and how they recognize
+  success. Cover relevant variants, empty states, errors and interruptions.
+  Keep supplied measures. Ask for missing required measures, thresholds
+  or comparisons. Leave unspecified optional metrics unset. A defect usually
+  needs a reproducer and regression check. Include analytics only when supplied
+  or required.
 
-| Priority | Consequence | Handling |
-| --- | --- | --- |
-| Blocking | A safe or testable requirement cannot be decided | Ask before dependent conclusions or implementation |
-| Material | Changes scope, architecture or acceptance | Resolve with the owner or under explicit delegation |
-| Contextual | Adds background without changing the task | Optional, never delay a ready specification |
+## Worked interview
 
-Present a short summary of consequential gaps, not the entire investigation.
-In ordinary preparation, group related independent questions into small batches,
-typically up to three. Ask dependent questions in sequence. In an
-explicitly requested or necessary deep interview, ask one question at a time.
-Explain the gap and consequence, propose a source-backed option when available,
-and invite a choice or alternative. Use a relevant real example when it helps
-explain the choice. See the [Discovery Contract](CONTRACT.md#discovery-contract).
-Make each question self-contained. Name the affected object and property, give
-alternatives with units, and specify when a duration starts or where a limit applies.
+This fictional example follows an order export through a change in scope.
 
-After each answer, check which material scenarios still need a decision,
-including relevant empty, failure and recovery paths. Identify the source, answer
-or delegation that settles each material outcome. Ask a follow-up when different
-plausible answers would change the outcome, scope or acceptance.
+> **Owner** — We need tab-separated values (TSV) for manual exports. Keep
+> the CSV output used by our scheduled job unchanged.
 
-Do not manufacture a metric or treat "improve" as a measured success condition.
-When a metric is required, identify its measure and threshold, baseline or
-comparison. Otherwise mark it not set without blocking independently testable
-behavior. A bug's acceptance normally concerns the reproducer and regression;
-ask for a product KPI only when the task requires one.
+**Discovery.** The scheduled job calls `orders export` without options and reads
+comma-separated values (CSV). The command supports only CSV. Its writer sends
+rows to standard output as it reads them. Reusing that approach for TSV could
+leave a partial file if a later order lacks a quantity. An older guide also
+mentions a sales spreadsheet. Neither the job nor its configuration shows
+where that spreadsheet gets its data.
 
-Record answers in the relevant specification and requested task description,
-including why a significant choice was made. Preserve unanswered decisions with
-their priority, consequence and owner/next action when known. Pause only dependent
-work. Once material choices are settled, prepare the working text and check
-[specification readiness](#specification-readiness) before sharing it.
+> **Agent** — I checked the job. It relies on the default, so `orders export`
+> should still write the same CSV bytes and exit with status `0`. An operator
+> could choose `orders export --format tsv` to get order IDs and quantities
+> in input order.
+>
+> Suppose the batch contains `A102 × 5`, `A101 × 2` and `A103` with no quantity.
+> Skipping the last order would leave a file that looks complete. I recommend
+> checking the whole batch first. Standard output would stay empty, with no
+> header. The command would name `A103` and the missing quantity on
+> standard error and exit with status `2`. After you set the quantity to `3`,
+> retrying would give the header and all three rows in that order, with status
+> `0`. Before I draft the specification, does that match what you need?
+>
+> **Owner** — Yes, I confirm that scenario. Reject the whole batch if a
+> quantity is missing.
 
-Use source-backed requirement IDs, scenarios, relevant state tables, data/error
-contracts, flags, nonfunctional constraints and acceptance checks. Include
-analytics only when supplied or required. Label unknown metrics honestly. Save
-requested documents only within authorized paths. A document request does not
-authorize code.
+The owner's answer permits [drafting](CONTRACT.md#workflow-for-changes).
+The three orders expose sorting by ID in either direction. A missing final
+quantity also exposes a writer that emits two valid rows before failing.
+The owner approves specification 1.0, then expands the request before
+implementation.
+
+> **Owner** — Send that file to the warehouse and the delivery service too.
+
+**Further discovery.** Both adapters can send a file. The receiver contracts
+provide access to the received bytes and a receipt. The warehouse test
+environment is online. The delivery test environment is offline.
+
+> **Agent** — A receipt alone could hide a change to the line endings.
+> I recommend checking the actual file at each receiver. With the same
+> missing quantity on `A103`, TSV would still fail before the header.
+> After you restore `3`, the warehouse and delivery service should each
+> receive the exact TSV bytes for `A102`, `A101`, `A103` in that order
+> and confirm receipt. The scheduled job would still get its original CSV.
+> If only the warehouse is online when we test, we can verify its receipt
+> and leave delivery open. Does that cover the revised scenario?
+>
+> **Owner** — Yes. Keep the export rules and verify both receipts and files
+> independently.
+
+The agent preserves 1.0 and presents [specification 1.1](SPEC_EXAMPLE.md)
+for a separate decision. Its approval and the planning check precede the
+[worked plan](WORKFLOW.md#worked-plan).
 
 ## Ticket for humans
 
-Use when drafting or updating a project task for its intended readers: QA,
-product, operators or engineers. The method works for issues, tickets and local
-task files, regardless of tracker. Use the user's or project's language. A tracker is
-optional: return a draft in chat or an authorized local file when no external
-write is requested. Do not create a ticket for every engineering change.
+Use when drafting or updating a task for QA, product, operators or engineers.
+Follow the [workflow for changes](CONTRACT.md#workflow-for-changes) for project
+edits. Use the user's or project's language. When no external write is requested,
+return the requested ticket in chat or an authorized local file.
 
 For preparation, use requirements and recorded decisions. After implementation,
 use the original ticket, owner answers, actual diff and executed case results.

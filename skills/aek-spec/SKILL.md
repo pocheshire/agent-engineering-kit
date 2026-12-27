@@ -1,17 +1,20 @@
 ---
 name: aek-spec
-description: Prepare or update a standalone engineering specification or conduct a requirements interview in an AEK project.
+description: Prepare or revise an engineering specification or conduct a requirements interview in an AEK project.
 ---
 
-Resolve the current project's .aek/ENTRY.md within the allowed scope. Follow it
-to the pinned ENTRY and read the pinned contract's Authority and trust section
-and applicable project rules before product sources. Use the "Specification interview"
-route in the pinned ROUTES. Keep the scope to the document when the request is for a specification.
+Start with `.aek/ENTRY.md` in every project of this task. Follow each
+entry's access rules, including for a linked pin. Read only instructions
+and metadata until you have the full texts for all projects.
 
-Confirm the route fits the request and scoped rules before writing.
-If AEK is absent, point to the setup skill for an authorized connection. If the
-pin is damaged or unavailable, report the exact dependency and point to AEK
-recovery. If access is required, follow the project's entry rules.
-An intact older pin governs any route it supports. If it lacks the requested
-procedure, state the available route and the upgrade needed. Keep the existing
-pin until the user authorizes a separate change.
+1. Read each pinned `ENTRY.md` and “Authority and trust” in `CONTRACT.md`
+   where present, scoped `AGENTS.md`, `.aek/local.md` and `.aek/project.json`.
+2. Separately read each pinned “Task router” in `ROUTES.md` and the
+   applicable procedure before the first product search or other read.
+   Follow “Specification interview” in the project's pinned `DOCUMENTATION.md`.
+   Before presenting a document, apply that pin's “Specification readiness”
+   section when present. Earlier pins use their own interview procedure.
+
+Older pins keep their own routes. For a missing installation, damaged pin
+or unsupported route, report the gap and refer to `agent-engineering-kit`
+for setup, recovery or upgrade.

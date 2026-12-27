@@ -1,16 +1,28 @@
 # Planning and bounded autonomous work
 
-Use the execution plan for the two-phase routes under [CONTRACT.md](CONTRACT.md).
-Direct work and small changes need only a brief action/check summary when useful.
-Read the section for the event in the [Discovery contract](CONTRACT.md#discovery-contract).
-Reuse the conversation or existing project artifacts for checkpoints. Persistent
-records need write authority and applicable approval.
+Read the [decision rules](CONTRACT.md#workflow-for-changes) for the next
+action within the request. Start a new change with [discovery](CONTRACT.md#discovery-contract).
+For a handoff or a resumed task first [recover the decision](#outcome-and-checkpoints).
+Use the conversation or existing project records. Persistent notes require
+write authority and applicable approvals.
 
 ## Feature approval check
 
-For a two-phase feature, identify the two owner decisions in order. For each,
-keep the artifact location, version or ID, the decision maker and the message
-or record containing the decision. The plan identifies its approved specification.
+Before drafting a plan or resuming implementation, find the owner's
+confirmation of the **scenario** and the material answers. Then check
+the applicable document approvals in order. One message can contain
+distinct decisions about a scenario and an existing document.
+
+If you have only “I approve this specification” and its ID, keep that
+approval. Read the actual requirements and verify the relevant paths
+before showing the concrete scenario. Ask for the missing confirmation
+or answer. Wait before outlining, saving or assigning a plan, even if
+`work gate` reports `ready_to_plan`. If the owner confirms the same
+outcome, reuse the approval. A changed outcome requires a revision.
+
+For each document decision, keep the artifact location, version or ID,
+decision maker and message or record containing the decision.
+The plan identifies its approved specification.
 Reuse that evidence at handoff and on resumption. Keep the presented files
 unchanged while they await a decision or serve as approved inputs. Record
 decisions, checkbox updates and test results in the existing conversation, task
@@ -22,12 +34,13 @@ continue while a decision is pending.
 
 Any byte change, including a status, checkbox or whitespace correction, changes
 the file identity. Note an incidental correction in the existing working record
-without changing the approved input. When a revision is requested, edit within
-authority and present it through the same procedure; the path may stay the same.
+without changing the approved input. When a revision is requested, preserve
+the presented file, create a separate revision within authority and present
+it through the same procedure.
 Before the next dependent transition, obtain the decisions for the new IDs.
 Changing the specification also changes the bound plan ID. Never transfer an
-approval automatically to newly calculated IDs. Ordinary corrections to documents
-outside an active presentation or approval remain ordinary document edits.
+approval automatically to newly calculated IDs. For a new change to an ordinary
+document use the [decision rules](CONTRACT.md#workflow-for-changes).
 
 For new file-based documents, run the pinned `aek.py work gate` at presentation
 and again before crossing the corresponding boundary. For a vendored install:
@@ -38,14 +51,14 @@ and again before crossing the corresponding boundary. For a vendored install:
    the ID in the message so the presented file's bytes stay unchanged.
 2. After approval, repeat with `--approved-spec SPEC_ID` using the ID from that
    presentation. Read the result before any plan action, including a chat
-   outline, creating a draft file or assigning its author. On `ready_to_plan`,
-   begin drafting. If the check is pending or fails, resolve it first. A check
-   performed on an existing draft cannot establish this order.
+   outline, creating a draft file or assigning its author. Prepare the
+   [execution plan](#execution-plan) only with both the decisions above
+   and `ready_to_plan`. Checking an existing draft cannot establish this order.
 3. Present the reviewed plan with the `plan_id` from
    `python3 .aek/runtime/aek.py work gate implement --spec SPEC --approved-spec SPEC_ID --plan PLAN`.
    This ID binds both files. Wait for the separate decision on that presentation.
-4. Before implementation or delegation, repeat step 3 with `--approved-plan PLAN_ID`
-   from the approved plan presentation. Proceed only on `ready_to_implement`.
+4. Before implementing or assigning implementation, repeat step 3 with
+   `--approved-plan PLAN_ID` from the approved plan presentation. Proceed only on `ready_to_implement`.
 
 A pending check prints the identity to present and exits 1; invalid input exits
 2. Exit 0 applies only to the requested transition. A linked install resolves
@@ -74,23 +87,66 @@ change follow the [two-phase procedure](CONTRACT.md#two-phase-procedure).
 
 ## Execution plan
 
-Use a compact table or similarly scannable layout. Refer to the approved
-specification version. Show work items, owners, dependencies, what can run in
-parallel, and how each result will be checked. Add a small diagram if it helps
-explain dependencies. For each proposed worker, show their task, allowed scope,
-expected result, model, and reasoning effort. Where model or effort is inherited,
-host-selected, or unknown, report that accurately.
+The specification settles the outcome. The current project tells you
+which work can start. Before describing a dependency or drafting stages,
+trace the implementation and check the condition that sets the order.
+The same requirements can lead to a different plan when that condition
+changes. If you cannot check it, make the dependency conditional.
+
+**Where should the examples come from?** The specification can settle
+what to test while the project still calls for input from someone else.
+Check which material they supplied and what the local rule asks you to do.
+
+- If a required set is inaccessible, explain what depends on it and ask
+  for it in a permitted form, such as pasted text. Pause only the dependent
+  work and use the examples when they arrive.
+- If you must invite the owner to supply examples but the reply is optional,
+  invite them while they can still contribute. Prepare complete cases from
+  the approved requirements and continue without waiting.
+
+Build **one plan in work order**. Start with the approved specification
+revision, the intended result, its exceptions and a short explanation of
+the approach. Separate technical dependencies from your choice of schedule.
+Which work could start earlier with another maintainer? Which check still
+needs a particular input or environment? Renumbering requirements leaves
+those dependencies intact. See the [worked plan](#worked-plan).
+
+Test each boundary. If the next stage never starts, what useful result
+can the owner accept or which concrete uncertainty is now settled?
+For [one correction with one outcome](#when-one-stage-is-enough), put the
+reproducer, fix, regression checks and review in one stage. A failing test
+can be its starting point and integrated verification its exit. Split off
+a test or review only when it has an independent outcome. Keep unrelated leads from
+[discovery](CONTRACT.md#discovery-contract) out of the critical path.
+
+Give each stage a concrete title. Show its starting conditions, owner,
+what to change and where, the observable check and what the result unlocks.
+Keep changes with their checks. Identify requirement IDs, allowed writes
+and safe parallel work beside the stages or in a small table afterwards.
+For each proposed worker give the expected result, model and reasoning
+effort. Report inherited, host-selected or unknown settings accurately.
+
+Write each agreed scenario in full **once in the plan**, including exceptions,
+failures and recovery. Place it with the relevant stage or point from the
+stage to the case elsewhere in this plan. Give shared conditions once per
+group. Before presentation, walk through each case on paper using only
+the plan. Then compare inputs, permissions, steps and expected results with
+the approved specification. Restore omissions, remove repeated descriptions
+and check that the text and tables agree on prerequisites. A change to
+the agreed outcome needs the
+[revision procedure](CONTRACT.md#two-phase-procedure).
 
 For substantial tasks, launch a read-only subagent by default after drafting
 the plan and before presenting it for approval. Before assigning the review,
 make its scope visible as described in [Discovery Loops](#discovery-loops).
 Provide the draft, the approved specification and the review scope.
-Ask the reviewer to check for missing work, dependency and ownership conflicts,
-risks, and gaps in verification. Ask them to
-map requirements to plan items and identify an incorrect implementation that
-could pass the proposed checks. Fix a confirmed gap so the check distinguishes
-the incorrect result. Get the review result and resolve material findings before
-presenting the plan.
+Ask the reviewer to map requirements to stages, walk through them in order
+and check for missing work, ownership conflicts and unavailable inputs.
+Identify a plausible wrong result that could pass every stage together,
+including a failure of a previous consumer. Fix a confirmed gap so the
+check distinguishes the incorrect result. Resolve material findings before
+presenting the plan. After changes, have the reviewer recheck the affected
+parts against the final revision. State which revision was reviewed.
 Use a solo review for small tasks or when host limits, project rules, or the
 expected benefit relative to cost make delegation a poor fit. For a substantial
 task, state the reason when presenting a plan reviewed by the lead alone.
@@ -98,6 +154,108 @@ task, state the reason when presenting a plan reviewed by the lead alone.
 If the contract requires independent review of the implemented result, show who
 will review it or identify the obstacle to arranging that review. Final
 acceptance depends on the evidence required by the contract.
+
+Before presenting the plan, [check the handoff](#outcome-and-checkpoints),
+including what the project required you to discuss with the owner.
+For a file, summarize the approach, boundaries and a decisive check in chat
+with the [required identities](#feature-approval-check). Obtain one decision
+on the whole plan. Track progress outside the presented file.
+
+## When one stage is enough
+
+A pickup order appears in the count but is missing from the list.
+The owner confirmed that the latest method takes precedence, falling back
+to the original. With the specification approved, one stage is enough.
+The list maintainer reuses the count's selection rule in the filter and
+checks both lists. A courier order switched to pickup appears only under
+pickup. A second order with no override remains only under courier.
+Checking just the pickup count would miss a duplicate.
+
+## Worked plan
+
+**Order export for two recipients.** After the
+[interview](DOCUMENTATION.md#worked-interview), the owner separately
+approved [specification 1.1](SPEC_EXAMPLE.md) and the planning check
+passed. The operator needs a complete file of
+tab-separated values (TSV) in input order for manual use. The warehouse
+and delivery service need identical copies. A missing quantity must stop
+TSV output before even the header appears. A header alone could pass
+for an empty batch.
+The scheduled job still needs its default comma-separated values (CSV).
+Stored orders and spreadsheet imports stay outside this change.
+
+**Approach.** Validate the batch once and send the same bytes through both
+adapters. Rebuilding the rows could change line endings. After stage 1,
+both adapter maintainers can work in parallel. Each checks what the shared
+writer already supplies before changing the adapter. The warehouse test
+environment is online and delivery is offline, so we can verify stage 2
+first. If only delivery is available, verify stage 3 first.
+
+| Stage and owner | Starting point and work | Check and usable result |
+| --- | --- | --- |
+| 1. Produce TSV · export maintainer | Start with the unchanged command and capture the CSV baselines. Update the format selector and validate the whole batch before the TSV writer starts. | Run R1–R3 below. A verified file is ready for manual use and both adapters. |
+| 2. Connect warehouse · warehouse maintainer | After stage 1, connect the warehouse adapter to the verified export. | With warehouse access, run R4 below. Warehouse receipt can be accepted independently. |
+| 3. Connect delivery · delivery maintainer | After stage 1, connect the delivery adapter to the verified export. | With delivery access, run R5 below. Delivery receipt can be accepted independently. |
+
+The host chooses model and effort for each worker. An independent reviewer
+reviews the draft plan without edits before presentation. Wait for plan
+approval and the implementation check before assigning or starting work
+on the change. Each maintainer may edit only the named component and its
+tests. With one maintainer, do the same work in sequence. The lead and an
+independent reviewer check the combined change before acceptance.
+
+**Checks for the three stages**
+
+**Inputs and access.** The operator needs permission to export test orders.
+The reviewer needs read access to the command's implementation. Use these
+order IDs and integer quantities in the order shown. The pair is
+`A101 × 2`, `A102 × 5`. The triple is `A102 × 5`, `A101 × 2`, `A103 × 3`.
+Capture standard output (`stdout`) and standard error (`stderr`) separately
+and record the exit status.
+
+**Default CSV · R2.** Before any edits, run `orders export` without options
+on each valid batch. Save the original CSV bytes from stdout for each input.
+After the change, repeat both runs. Each must match its own baseline byte
+for byte. Expect status `0` on every run.
+
+**Valid TSV · R1.** Run `orders export --format tsv` on each batch.
+Expect status `0` and the exact UTF-8 bytes below. Each `\t` denotes one
+tab and each `\n` one line feed (LF), including the final LF.
+
+| Input | Exact stdout |
+| --- | --- |
+| Pair | `order_id\tquantity\nA101\t2\nA102\t5\n` |
+| Triple | `order_id\tquantity\nA102\t5\nA101\t2\nA103\t3\n` |
+
+**Missing quantity · R3.** Inspect the TSV path for validation of the
+whole batch before the first write. Run `orders export --format tsv` five
+times, leaving only the indicated quantity missing in each run.
+
+1. A single order `A101` with no quantity.
+2. The pair with the quantity missing from `A102`.
+3. Three fresh copies of the triple, removing the quantity from `A102`,
+   `A101` and `A103` in turn.
+
+Each run must return status `2`, write zero bytes to stdout (no header)
+and name the affected order ID and the missing quantity on stderr.
+
+**Retry · R1.** In the last triple, restore the quantity of `A103` to `3`.
+Rerun the TSV command. Expect the exact triple output above and status `0`.
+
+**Receipt at each destination.** Use accounts allowed to send test files
+and inspect them at the receiver. In each independent case, send the
+verified TSV output for the triple through the indicated adapter. At the
+destination, compare the received file byte for byte with that output
+and obtain confirmation of receipt for the same file.
+
+| Available test environment | Action | Acceptance |
+| --- | --- | --- |
+| Warehouse only · R4 | Send through the warehouse adapter. | Accept the warehouse after both checks. Delivery stays open. |
+| Delivery only · R5 | Repeat through the delivery adapter. | Accept delivery after both checks. The warehouse stays open. |
+
+After integration, export the triple again and verify its exact TSV output.
+Repeat the file and receipt checks at both destinations. Recheck default
+CSV for both batches against the original bytes.
 
 ## Discovery Loops
 
@@ -115,15 +273,19 @@ requested result and state what remains unimplemented.
 
 1. **Collect data.** Name the target outcome and its source. Establish the
    baseline at a known revision, including environment limits. Reuse valid
-   evidence and gather only what is missing.
+   evidence and gather only what is missing. Trace the actual path and
+   check a working analogue against current project rules.
 2. **Analyze.** Compare observations with the target. Separate assumptions
-   from facts. Choose a gap and explain its priority by impact and dependencies.
+   from facts. Locate where behavior diverges or a new outcome becomes
+   impossible. Check callers outside the obvious path. Choose a gap by
+   impact and dependencies.
 3. **Form a hypothesis.** Propose a cause or a change that could close the
    gap. Before checking, state a prediction and what would refute it in the
    conversation, assignment or check itself. For an integration discrepancy,
    explain the observed gap and the prediction together in chat as below.
 4. **Test the hypothesis.** Run the smallest authorized check that separates
-   the alternatives. Compare the observation with the prediction. If refuted,
+   the alternatives on the same input. Inspect the first divergent value
+   and compare the observation with the prediction. If refuted,
    skip that change and return to step 1 with the new fact. Reconsider the
    explanation and affected paths. If inconclusive, identify the observation
    needed to decide and return to step 1 to seek it within scope. Avoid blind retries.
@@ -136,7 +298,8 @@ requested result and state what remains unimplemented.
    release, distinguish local results from the missing observation and state
    how it affects acceptance.
 
-During specification preparation, apply steps 5 and 6 to the working text.
+During specification preparation, apply steps 5 and 6 to the working text
+only after the [interview](DOCUMENTATION.md#specification-interview) permits drafting.
 For example, if a list must preserve insertion order, a check with sorted
 input would also pass if the list sorted every item alphabetically. Revise
 the example to use out-of-order names and verify the expected sequence
@@ -192,6 +355,41 @@ without another cycle when completion is already verified.
 
 ## Outcome and checkpoints
 
+For any handoff, even a short fix, provide the goal, permitted actions,
+project rules and revision, verified state and next check. Carry the
+original [proposal and consent](CONTRACT.md#simplification-consent)
+or the confirmed scenario, answers and applicable document decisions.
+A summary such as “simple fix” cannot authorize a write. Follow the
+[entry order](ENTRY.md) again across all projects before any product
+read. Match each answer to the proposed action and its scope. Keep
+outstanding local decisions with the joint request unless the owner
+explicitly separated the work. If conditions match, continue at the
+first unfinished step. Ask only for missing decisions. Reconfirm a
+changed scenario after investigation.
+Use the [revision rules](CONTRACT.md#two-phase-procedure) for material changes.
+
+**At the start of a stage or on handoff**, recover what you owe from
+the applicable rules, the conversation and the accepted documents.
+Include constraints on how the work is done and any exceptions.
+Read the relevant passages yourself. A summary can omit a condition
+that changes the result. Check which work a shared change already
+covers before editing a second consumer.
+
+**Before handing over a document or code**, check each obligation
+where you can see whether it was met. Use the text or diff and the
+[evidence on this revision](CONTRACT.md#verification-review-and-evidence)
+for the result. For required interactions check the conversation.
+A reviewer can verify a complete plan without knowing whether the owner
+had the chance to contribute.
+
+Pass on the evidence for open findings, any unresolved disagreement and
+what resolved earlier material objections. An accessible link to the
+discussion or review suffices. A new lead should be able to explain
+why a finding was closed. If required evidence is missing, repeat the
+check within scope or request the evidence and leave the question open.
+Recheck affected earlier paths after integration. Keep progress in the
+current conversation or task, outside presented documents.
+
 Before a long task, record the outcome, authoritative requirements, invariants,
 mandatory check IDs, environment/commands, read/write/publication scopes, review
 requirement and bounded attempt/time budget. Use a token cap only when usage is
@@ -244,6 +442,9 @@ and stop rules; never emulate an unlimited background service.
    before starting repairs. Repair the supported cause within authority.
    Reopen Discovery when a material contradiction invalidates the hypothesis.
 3. Validate mandatory cases and indirect consumers at the current revision.
+   Revisit each affected finding. Record the observation that confirmed a
+   fix or refuted the concern. If scope changed, retain the authorized
+   decision and exclude dropped checks from passes.
    Bind evidence and any independent reviewer result to that revision. Update the
    checkpoint with actual failed and successful usage.
 
@@ -289,16 +490,16 @@ edits, input locations, authorized read/write scope, expected result, acceptance
 checks, budget, model and effort, and when to stop or escalate. For implementation,
 include the approved specification and plan versions when the route requires
 them. The lead inspects the actual changes, resolves conflicts, and verifies the
-integrated result against the specification.
+integrated result against the approved proposal or specification, as applicable.
 
-Provide the project root and resolved paths to the applicable AEK entry and
-contract, using the pinned runtime for installed project work. Instruct the
-subagent to use its first tool call to read only the pinned entry and CONTRACT's
-Authority and trust section. Before product sources, apply scoped project rules
-and local adaptations and read the applicable route and any required gates.
-Provide the applicable decisions, approvals and checking scope in the brief.
-Give each implementer and reviewer the same resolved reference and pinned revision
-for every applicable rule set, including separately attached project packages.
+Before assigning product work, finish the [entry steps](ENTRY.md) for all
+known projects. Give each implementer and reviewer the roots, permitted
+scope, applicable decisions and the same resolved reference and revision
+for every rule set, including separately attached packages. Each worker
+must obtain the rules and selected procedures for **all** projects before
+their first product read. The lead's summary cannot supply those texts.
+Start from each project's `.aek/ENTRY.md`. In the kit source tree without
+an installed pointer, start with ENTRY and Authority and trust.
 If an applicable package or rule changes during the task, reread it and check
 its effect on scope and approvals. Give affected workers the updated references
 and the resulting instructions before they resume dependent work. Reuse existing
@@ -312,6 +513,10 @@ Do not use a weaker review merely to meet a price target. If the host cannot
 select a model/effort, report the inherited/unknown setting rather than claiming
 a cheap profile. Keep roles independent of the implementation author where
 independent review is required. An actual reviewer result is mandatory evidence.
+
+A reviewer can finish running checks and still be weighing a finding.
+Before reporting their verdict, confirm you received it for this revision.
+If you have only the check results, report those and leave the review open.
 
 Compare total tokens, elapsed time, tool calls, known price and cost per accepted
 outcome, including failures and retries. A smaller model can cost more overall.
@@ -367,65 +572,63 @@ artifacts; no extra skill or compulsory orchestrator is needed.
 
 ## Feature in two phases
 
-Apply the same route for a plain-language request and for a named feature entry.
-Choose the phase from the requested outcome and the state of the specification.
-Use [Discovery Loops](#discovery-loops) for substantial work or on request
-in either phase, including when resuming an approved plan.
+Whether called by name or in ordinary language, follow the
+[two-phase procedure](CONTRACT.md#two-phase-procedure). Start at the first
+unresolved decision in the requested work. Use [Discovery Loops](#discovery-loops)
+for substantial tasks, including resumption.
 
-**Prepare:** apply the [Discovery Contract](CONTRACT.md#discovery-contract).
-Compare requirements with current code and designs. Identify conflicts, missing
-states, errors and unfinished user journeys. When a real example helps verify
-the result, name its specific source in the relevant acceptance criterion or check.
-Resolve technical facts from sources. Use the
-[requirements interview](DOCUMENTATION.md#requirements-interview) when the
-intended outcome is missing or has material gaps. Reuse the owner's description
-and settle material choices with the owner or under their delegation before
-the first draft. Include success metrics when supplied or required. Keep an
-architectural decision record when a significant choice warrants one.
+**Prepare.** Follow the [discovery contract](CONTRACT.md#discovery-contract).
+Compare the owner's description with actual callers, designs, failures and
+recovery. Hold the [specification interview](DOCUMENTATION.md#specification-interview)
+before any draft, even if the request supplies every answer. A supplied
+draft can be inspected before confirmation. Apply [specification readiness](DOCUMENTATION.md#specification-readiness)
+to the first handoff of every new or revised document. If only a specification
+was requested, end there.
 
-Use the [engineering specification procedure](DOCUMENTATION.md#engineering-specification)
-for new and supplied drafts. Before the first handoff of each revision, check
-[specification readiness](DOCUMENTATION.md#specification-readiness), including
-after an answer or on resumption. Look for an incorrect implementation that
-would pass the criteria. Close any gaps and recheck before presenting the
-specification for approval. Only an explicit request for an interim draft
-or options permits sharing unresolved choices in a draft without approval.
-A request only for the specification ends with the document, even if an
-accepted version exists.
-
-**Execute:** when implementation is requested, confirm the applicable specification
-through the [feature approval check](#feature-approval-check) before drafting
-or assigning the plan. Reuse existing approvals. Follow
-the [execution plan](#execution-plan) procedure and present the plan for separate
-approval before changing product behavior or delegating implementation. Then
-implement in coherent steps with dependencies and checks. When resuming
-[Discovery Loops](#discovery-loops), use any integration gap in the handoff
-to explain the next prediction before testing it. Review the integrated result
-against the approved scenarios and their requirement IDs. End with the
-[patch handoff](CONTRACT.md#patch-handoff) in the final reply and in any
-delivery record, including the independent review of the delivered revision
-when required. Use existing task authority for any commit, PR or publication.
+**Plan and execute.** Use the [approval check](#feature-approval-check)
+before preparing or assigning the [execution plan](#execution-plan), and
+again before acting on the approved plan. For each stage
+[recover the obligations and check the result](#outcome-and-checkpoints).
+If an external check is blocked, verify the local output and proceed with
+independent stages. Keep the external check open. Recheck the most
+vulnerable existing guarantee at its actual consumer. Use the
+[patch handoff](CONTRACT.md#patch-handoff) in the final reply and any
+delivery record.
 
 ## Bugfix with red test
 
-1. Establish expected behavior from authoritative requirements and inspect
-   existing fixes or triage evidence. Reuse a valid reproducer when available.
-2. Trace the symptom to a causal hypothesis. Use [systematic diagnosis](ROUTES.md#escalation-and-diagnosis) when cause,
-   timing or affected boundaries remain uncertain.
-3. Before changing product behavior, run the smallest reproducer asserting the
-   correct outcome. A compilation error, unrelated crash or test that never
-   reaches the affected path is not red evidence. For an unexpectedly green test,
-   inspect the executed ID, fixture, environment, reached path and assertion.
-4. If an automated test is unsuitable, record the reason and an observed runtime
-   scenario using the real platform (browser, API, isolated database, simulator
-   or device). Do not restructure production code solely to manufacture a test.
-   If reproduction is unavailable, state the gap and strongest observation;
-   do not claim a confirmed cause or red/green that was not observed.
-5. Make the minimal supported correction. A bounded known fix needs no separate
-   specification or plan approval. High-impact fixes use the contract's two-phase
-   procedure before implementation; reproduction and diagnosis may proceed within
-   existing authority. Product ambiguity returns to preparation.
-6. Repeat the same reproducer, relevant regression cases and applicable build or
-   type checks. Distinguish pre-existing unrelated failures. Review the diff and
-   record passed, failed and unverified cases. Keep unrelated fixes separate.
-   Finish with the [patch handoff](CONTRACT.md#patch-handoff).
+1. Locate the existing requirement and every material caller. Inspect the
+   actual implementation before reporting a cause, even in a progress update.
+   Label unverified explanations as hypotheses. Compare working and failing
+   inputs. Use [diagnosis](ROUTES.md#escalation-and-diagnosis) to isolate the
+   first wrong value. An example in this guide is never project evidence.
+2. Run an existing reproducer without edits. If automation is unsuitable,
+   observe the same path on the actual platform and state why. A build
+   failure, unrelated crash or unreachable assertion cannot establish the
+   defect. For an unexpected pass, inspect the test ID, fixture, environment,
+   path and assertion.
+3. Check [eligibility](CONTRACT.md#simplification-consent) before proposing a
+   fix. Compare the same input across callers. Different required results
+   mean the [full procedure](CONTRACT.md#two-phase-procedure), even for a
+   caller-only patch. If the cause is unknown, investigate further. For an
+   eligible local fix, **wait for consent before editing or assigning it**.
+   Use the full procedure if reproduction needs edits.
+   When a run stops early, say where. In the [interview](DOCUMENTATION.md#specification-interview),
+   use a specific input from the blocked case. Ask the owner to confirm
+   the expected output and what must survive the fix. For example, “The
+   import stopped before parsing. When importing product code `007`,
+   should the catalog show `007` with both zeros intact?” Keep the
+   proposed repair separate from this behavior. Never claim an unobserved failure.
+
+   > The countdown test shows −3 minutes for an overdue task. The guide
+   > requires zero. The formatter displays the raw difference and only
+   > this label uses it. I'll clamp negative minutes to zero there, rerun
+   > the test and check tasks due now and later. May I make only this
+   > correction without a separate interview, specification and plan?
+
+4. After the applicable decisions, correct the cause within scope. Rerun
+   the same reproducer, project checks and boundary cases. Distinguish
+   pre-existing failures. Review the diff and give a
+   [patch handoff](CONTRACT.md#patch-handoff) with observed results, limits,
+   acceptance readiness and an explicit recommendation to release or hold.
+   Check that the recommendation names a reason grounded in this project.

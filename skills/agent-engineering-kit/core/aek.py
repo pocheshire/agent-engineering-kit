@@ -229,6 +229,129 @@ ORDERED_LINKED_ENTRY = (
     b"assess only local evidence. Wait for the decision before opening the source.\n"
 )
 
+GUIDED_ENTRY_FROM = "2.0.0-0"
+_GUIDED_LOCAL = (
+    b"If the owner asks for a project-local assessment only, report what\n"
+    b"the permitted local files show. Identify any linked runtime as\n"
+    b"unverified. Stop without opening it or requesting access to it.\n\n"
+)
+GUIDED_BLOCK = (
+    b"\n<!-- AEK:BEGIN -->\n"
+    b"Use the first update to say what you will check. Reserve any promise\n"
+    b"of a fix until you know the rules and who relies on today's behavior.\n"
+    b"An apparently local edit can change another user's result.\n\n"
+    b"Start with .aek/ENTRY.md in every known project before issuing any\n"
+    b"assignment or accessing product content. Even a read-only brief you\n"
+    b"give the owner to relay can start work that another project's rules\n"
+    b"restrict. Each participant must complete the entry steps for all\n"
+    b"projects first. Use paths and metadata to find instructions. Resolve\n"
+    b"a linked `source` in .aek/state.json relative to the project root.\n\n"
+    + _GUIDED_LOCAL +
+    b"Check access before each read. If blocked, ask the owner in chat to\n"
+    b"resume with read access to the exact required path. Explain which\n"
+    b"decision depends on it. Respect the host's limits on commands. If the\n"
+    b"owner agrees, wait for actual access. Explain any missing step without\n"
+    b"asking again. A pasted copy can differ.\n\n"
+    b"Read the scoped rules, .aek/local.md, .aek/project.json, pinned entry\n"
+    b"and Authority and trust in place before the task routers and selected\n"
+    b"procedures. Keep product searches and reads separate until those steps finish.\n"
+    b"<!-- AEK:END -->\n"
+)
+_GUIDED_START = (
+    b"Each participant starts here in **every known project** of the task,\n"
+    b"including on handoff or resumption. Use only paths, metadata and\n"
+    b"instructions until you finish all the steps for all projects. One\n"
+    b"project's rules can change what you may do in another. Hold even a\n"
+    b"read-only assignment until then. Sending it through someone else\n"
+    b"could start work before you know which files are in scope.\n\n"
+    b"On handoff, matching hashes tell you that you have the same files.\n"
+    b"To learn what you may do, read the instructions yourself. Check that\n"
+    b"the output shows the actual text before moving to the next step.\n\n"
+    b"If strict access control was requested, the host must enforce that order\n"
+    b"from session start. If coverage is missing, unverified or lost, stop.\n"
+    b"Explain the gap and wait for protection or the owner's explicit choice\n"
+    b"of ordinary chat. Early product exposure requires a clean strict session.\n\n"
+    b"Check host permissions and project rules before opening each path.\n\n"
+)
+_GUIDED_ACCESS = (
+    b"If a required path is blocked, **ask the owner in chat to continue\n"
+    b"with read access**. A status report can leave the task waiting on\n"
+    b"both sides. Use the exact path in a direct question in the user's\n"
+    b"language. Explain the decision at stake. If the host forbids tool\n"
+    b"approval requests, leave the command alone. The owner may have a\n"
+    b"session where the read is already permitted. For example,\n\n"
+    b"> Could you resume this task in a session with read access to\n"
+    b"> `<resolved path>` so I can check which files are in scope?\n\n"
+    b"Wait for actual access. While blocked, do not probe the path, even\n"
+    b"with `audit` or `overview`. If the owner agrees but the host still\n"
+    b"blocks the read, explain which restriction remains and how to resume\n"
+    b"with the required access. Keep the existing agreement.\n\n"
+    b"A pasted copy or another installation could give you different rules.\n"
+    b"Read the pin in place once allowed. Ask for other inputs in a different\n"
+    b"form only if project rules permit it.\n\n"
+)
+_GUIDED_ROUTER = (
+    b"Read any required instructions linked from AGENTS.md or other local\n"
+    b"files. The link alone may not show which paths are restricted.\n\n"
+    b"Once you have the full local rules, pinned entry and authority text for\n"
+    b"every project, read this table in a separate step.\n\n"
+)
+_GUIDED_PROCEDURE = (
+    b"\nRead the whole table, then follow its links to the selected procedure.\n"
+    b"A lookup can succeed with an empty or incomplete section. Retrieve\n"
+    b"any missing text separately. Only then may you search, read, run or\n"
+    b"assign product work. Start with read-only discovery.\n"
+)
+GUIDED_VENDORED_ENTRY = (
+    b"# Installed AEK (vendored)\n\n"
+    + _GUIDED_START +
+    b"## 1. Read the rules in an instruction-only step\n\n"
+    + _GUIDED_ACCESS +
+    b"With access, run this block alone from the project root or use file tools.\n\n"
+    b"```sh\n"
+    b"cat .aek/runtime/ENTRY.md .aek/local.md .aek/project.json AGENTS.md\n"
+    b"sed -n '/^## Authority and trust[[:space:]]*$/,/^## /p' .aek/runtime/CONTRACT.md\n"
+    b"```\n\n"
+    b"Read other applicable project instructions. Check for the full text of\n"
+    b"the [pinned entry](runtime/ENTRY.md), [Authority and trust](runtime/CONTRACT.md#authority-and-trust),\n"
+    b"project rules, [local.md](local.md) and [project.json](project.json).\n"
+    b"Read any missing lines. For a missing or changed pin, report the\n"
+    b"affected file and follow authorized exact-pin recovery.\n\n"
+    b"For an audit, follow the pinned entry's Audit route.\n\n"
+    b"## 2. For product work, read the router next\n\n"
+    + _GUIDED_ROUTER +
+    b"```sh\n"
+    b"sed -n '/^## Task router[[:space:]]*$/,/^## /p' .aek/runtime/ROUTES.md\n"
+    b"```\n"
+    + _GUIDED_PROCEDURE
+)
+LINKED_ACCESS_ENTRY = (
+    b"# Installed AEK (linked)\n\n"
+    + _GUIDED_START +
+    b"## 1. Locate the pin without opening it\n\n"
+    b"First read the permitted local files, including AGENTS.md, scoped\n"
+    b"rules, .aek/local.md and .aek/project.json. Resolve `source` in\n"
+    b".aek/state.json relative to this project root. Use that directory\n"
+    b"for the access check and any request to read the linked runtime.\n\n"
+    + _GUIDED_LOCAL
+    + _GUIDED_ACCESS +
+    b"## 2. With access, read the pinned instructions alone\n\n"
+    b"Use file tools or set PIN to that permitted directory and run this block.\n\n"
+    b"```sh\n"
+    b"cat \"${PIN:?}/ENTRY.md\"\n"
+    b"sed -n '/^## Authority and trust[[:space:]]*$/,/^## /p' \"${PIN:?}/CONTRACT.md\"\n"
+    b"```\n\n"
+    b"Check for the complete entry and Authority and trust text. Read missing\n"
+    b"lines before continuing.\n"
+    b"For an audit, follow the pinned entry's Audit route.\n\n"
+    b"## 3. For product work, read the router next\n\n"
+    + _GUIDED_ROUTER +
+    b"```sh\n"
+    b"sed -n '/^## Task router[[:space:]]*$/,/^## /p' \"${PIN:?}/ROUTES.md\"\n"
+    b"```\n"
+    + _GUIDED_PROCEDURE
+)
+
 class Conflict(Exception):
     pass
 
@@ -269,6 +392,8 @@ def required_for(version):
 
 def block_for(version):
     parsed = parse_version(version)
+    if parsed >= parse_version(GUIDED_ENTRY_FROM):
+        return GUIDED_BLOCK
     if parsed >= parse_version(ORDERED_BOOTSTRAP_FROM):
         return ORDERED_BOOTSTRAP_BLOCK
     if parsed >= parse_version("1.0.0-rc.1"):
@@ -297,6 +422,10 @@ def block_for(version):
 
 def entry_for(version, strategy):
     parsed = parse_version(version)
+    if strategy == "vendored" and parsed >= parse_version(GUIDED_ENTRY_FROM):
+        return GUIDED_VENDORED_ENTRY
+    if strategy == "linked" and parsed >= parse_version(GUIDED_ENTRY_FROM):
+        return LINKED_ACCESS_ENTRY
     if parsed >= parse_version(ORDERED_BOOTSTRAP_FROM):
         return ORDERED_VENDORED_ENTRY if strategy == "vendored" else ORDERED_LINKED_ENTRY
     if parsed >= parse_version("1.0.0-rc.1"):
